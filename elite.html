@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261128171124';
+var BUILD='20261128202206';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1492,7 +1492,7 @@ function potmCands(ym){
   var c=potmRec(ym).c; if(Array.isArray(c))return c.filter(function(id){return P(id);});
   var st=monthStats(ym); return vals(st).filter(function(x){return x.apps>0;}).sort(function(a,b){return b.score-a.score||b.mvp-a.mvp||b.goals-a.goals||pname(a.id).localeCompare(pname(b.id),'ar');}).slice(0,3).map(function(x){return x.id;});
 }
-function potmTally(ym){var c=potmCands(ym), v=potmRec(ym).v||{}, n={}; c.forEach(function(id){n[id]=0;}); Object.keys(v).forEach(function(k){if(n[v[k]]!=null&&v[k]!==k)n[v[k]]++;}); return n;}
+function potmTally(ym){var c=potmCands(ym), v=potmRec(ym).v||{}, n={}; c.forEach(function(id){n[id]=0;}); Object.keys(v).forEach(function(k){if(n[v[k]]!=null)n[v[k]]++;}); return n;} // يحق للاعب يصوّت لنفسه
 function potmWinner(ym){
   if(ym<POTM_FROM||Date.now()<potmCloseTs(ym))return null;
   var w=potmRec(ym).w; if(w&&P(w))return w;
@@ -1510,7 +1510,7 @@ function potmHomeH(){
     var n=potmTally(ym), h='<div class="card potm-card" id="potmVote" style="margin-top:10px"><div class="cell ind">'+tile('#D4A93C','trophy')+'<div class="body"><div class="t">صوّت للاعب شهر '+ymName(ym)+'</div><div class="s">'+(me?'اختر واحد من أفضل '+c.length+' في الشهر':'سجّل اسمك في التطبيق عشان تصوّت')+' · ينتهي التصويت '+potmEndDay(ym)+'</div></div></div>';
     c.forEach(function(id){var x=st[id]||{goals:0,assists:0,mvp:0,apps:0}, on=mine===id, self=me===id;
       h+='<div class="cell ind">'+avatar(id,true)+'<div class="body tap" onclick="openPlayer(\''+id+'\')"><div class="t">'+esc(pname(id))+'</div><div class="s">'+potmLine(x)+(isCoach?' · <b>'+cnt(n[id],'صوت')+'</b>':'')+'</div></div>'+
-        (me?(self?'<span class="small muted">أنت مرشّح</span>':'<button class="btn sm'+(on?'':' tinted')+'" id="potm-'+id+'" onclick="potmVote(\''+ym+'\',\''+id+'\')">'+(on?ic('check','xs')+'صوتك':'صوّت')+'</button>'):'')+'</div>';});
+        (me?('<button class="btn sm'+(on?'':' tinted')+'" id="potm-'+id+'" onclick="potmVote(\''+ym+'\',\''+id+'\')">'+(on?ic('check','xs')+'صوتك':'صوّت')+'</button>'):'')+'</div>';});
     return h+'</div>';
   }
   var w=potmWinner(ym); if(!w)return '';
@@ -1523,7 +1523,7 @@ function potmFreeze(){ // نثبّت المرشحين أول ما يفتح ال�
   var c=potmCands(ym); if(c.length>=2) putVote('potm/'+ym+'/c',c);
 }
 function potmVote(ym,id){
-  var me=myId(); if(!me){askMe();return;} if(me===id||Date.now()>=potmCloseTs(ym))return;
+  var me=myId(); if(!me){askMe();return;} if(Date.now()>=potmCloseTs(ym))return;
   if(!Array.isArray(potmRec(ym).c)) putVote('potm/'+ym+'/c',potmCands(ym));
   putVote('potm/'+ym+'/v/'+me,id); toast('تم تسجيل صوتك لـ '+pname(id));
 }
