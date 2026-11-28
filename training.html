@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261128162525';
+var BUILD='20261128171124';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -4174,10 +4174,12 @@ function openGoal(){
 function renderGoalModal(first){
   var s=openSession(), g=window._g;
   var gt=g.og?(g.t==='A'?'B':'A'):g.t; // العكسي: اللاعب من الفريق الثاني
-  var teamIds=teamPlayers(s,gt).filter(function(id){return P(id);});
+  var half=tmActive(s)?tmOf(s).half:0, sw=s.h2swap||{}; // التبديل بين الشوطين: في الشوط الثاني اللاعب مع فريقه الجديد
+  var swIn=Object.keys(sw).filter(function(id){return P(id)&&sw[id]===gt&&teamOf(s,id)&&teamOf(s,id).t!==gt;});
+  var teamIds=teamPlayers(s,gt).filter(function(id){return P(id)&&!(half===2&&sw[id]&&sw[id]!==gt);}).concat(half===1?[]:swIn);
   var bench=attendees(s).filter(function(id){return P(id)&&!teamOf(s,id);});
   var opts=function(sel,exclude){return '<option value="">'+(exclude!==undefined?'بدون':'غير محدد')+'</option>'+
-    (teamIds.length?'<optgroup label="'+esc(s.teams[gt].name)+'">'+teamIds.filter(function(id){return id!==exclude;}).map(function(id){return '<option value="'+id+'"'+(sel===id?' selected':'')+'>'+esc(pname(id))+'</option>';}).join('')+'</optgroup>':'')+
+    (teamIds.length?'<optgroup label="'+esc(s.teams[gt].name)+'">'+teamIds.filter(function(id){return id!==exclude;}).map(function(id){return '<option value="'+id+'"'+(sel===id?' selected':'')+'>'+esc(pname(id))+(swIn.indexOf(id)>=0?' 🔄':'')+'</option>';}).join('')+'</optgroup>':'')+
     (bench.length?'<optgroup label="الاحتياط">'+bench.filter(function(id){return id!==exclude;}).map(function(id){return '<option value="'+id+'"'+(sel===id?' selected':'')+'>'+esc(pname(id))+'</option>';}).join('')+'</optgroup>':'');};
   var h=mh('تسجيل هدف');
   h+='<span class="lbl">الفريق</span><div class="seg">'+['A','B'].map(function(t){return '<button type="button" class="'+(g.t===t?'on':'')+'" onclick="window._g.t=\''+t+'\';window._g.s=\'\';window._g.a=\'\';renderGoalModal()"><span class="dot '+t+'"></span>'+esc(s.teams[t].name)+'</button>';}).join('')+'</div>';
