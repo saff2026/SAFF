@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261128214016';
+var BUILD='20261128214322';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -3522,6 +3522,7 @@ function openShare(sid){
   var opt=function(id,icon,color,t,sub,fn,off){return '<div class="cell tap ind shareopt" id="'+id+'" style="'+(off?'opacity:.45;pointer-events:none':'')+'" onclick="closeModal();setTimeout(function(){'+fn+'},250)">'+tile(color,icon)+'<div class="body"><div class="t">'+t+'</div><div class="s">'+sub+'</div></div>'+chev()+'</div>';};
   var h=mh('مشاركة')+'<div class="card">';
   if(!done) h+=opt('sh-invite','plus','#34C759','رسالة الدعوة','نص الدعوة للقروب: الرقم والتاريخ والوقت جاهزة','openInvite(\''+s.id+'\')');
+  var pym=potmCurYm(); if(pym>=POTM_FROM&&potmCands(pym).length>=2&&Date.now()<potmCloseTs(pym)) h+=opt('sh-potm','trophy','#D4A93C','مرشحي لاعب الشهر','صورة المرشحين '+(potmReady(pym)?'':'(تتحدث بعد إنهاء آخر تمرين في الشهر)'),'posterShare(\'potm\',\''+s.id+'\')');
   h+=opt('sh-wa','people','#25D366','رسالة واتساب خاصة للاعبين','لكل لاعب في القائمة: الكل، أو اللي ما حضّروا، أو المتأخرين، أو اللي ما دفعوا','openWaMsg(\''+s.id+'\')');
   if(done) h+=opt('sh-sum','trophy','#D4A93C','ملخص التمرين','النتيجة والأهداف وأفضل لاعب والتقييمات','posterShare(\'sum\',\''+s.id+'\')');
   var ended=done||liveState(s)==='ended'||(liveState(s)==='live'&&Object.keys(s.goals||{}).length>0);
@@ -3538,11 +3539,11 @@ function openShare(sid){
 function posterShare(kind,sid){
   var s=S.sessions[sid]; if(!s)return;
   toast('جارِ تجهيز الصورة…');
-  var ids=participants(s).concat(teamPlayers(s,'A'),teamPlayers(s,'B')).filter(function(id,i,a){return P(id)&&a.indexOf(id)===i;});
+  var ids=(kind==='potm'?potmCands(potmCurYm()):[]).concat(participants(s),teamPlayers(s,'A'),teamPlayers(s,'B')).filter(function(id,i,a){return P(id)&&a.indexOf(id)===i;});
   var fontP=(document.fonts&&document.fonts.load)?Promise.all(['900 90px Tajawal','800 34px Tajawal','700 24px Tajawal'].map(function(f){return document.fonts.load(f).catch(function(){});})):Promise.resolve();
   Promise.all([fontP,loadImg('saff-white.png')].concat(ids.map(function(id){return loadImg(photoSrc(P(id)));}))).then(function(r){
     var ph={}; ids.forEach(function(id,i){ph[id]=r[i+2];});
-    var url, name={sum:'summary',list:'players',rot:'rotation',mvp:'mvp',attr:'attributes',post:'after-match',final:'mvp-ratings',rates:'ratings'}[kind]+'-'+s.date+'.png', title={sum:'ملخص التمرين',list:'قائمة اللاعبين',rot:'ترتيب التبديل',mvp:'أفضل لاعب والتصويت',attr:'تغيّر الطاقات',post:'بعد المباراة',final:'أفضل لاعب والتقييمات',rates:'التقييمات وتغيّر الطاقات'}[kind];
+    var url, name={sum:'summary',list:'players',rot:'rotation',mvp:'mvp',attr:'attributes',post:'after-match',final:'mvp-ratings',rates:'ratings',potm:'player-of-month'}[kind]+'-'+s.date+'.png', title={sum:'ملخص التمرين',list:'قائمة اللاعبين',rot:'ترتيب التبديل',mvp:'أفضل لاعب والتصويت',attr:'تغيّر الطاقات',post:'بعد المباراة',final:'أفضل لاعب والتقييمات',rates:'التقييمات وتغيّر الطاقات',potm:'مرشحي لاعب الشهر'}[kind];
     try{ url=drawPoster(kind,s,r[1],ph); }catch(e){console.error(e);toast('⚠️ تعذّر تجهيز الصورة');return;}
     showShareImg(url,name,title);
   });
@@ -3589,7 +3590,7 @@ function drawPoster(kind,s,logo,ph){
     txt('تمرين ساف',bx-20,y-12,F(900,26),'#fff'); txt(sessLabel(s)||(esc2(s.teams.A.name)+' × '+esc2(s.teams.B.name)),bx-20,y+20,F(700,18),PST.gold); }
   var dstr=niceDate(s.date)+' · '+fmtStart(s); txt(dstr,P0,y,F(800,21),PST.mute,'left');
   // العنوان: الكلمة الأولى أبيض والثانية ذهبي
-  var T={sum:['ملخص','التمرين'],list:['قائمة','اللاعبين'],rot:['ترتيب','التبديل'],mvp:['أفضل','لاعب'],attr:['تغيّر','الطاقات'],post:['انتهت','المباراة'],final:['أفضل','لاعب']}[kind];
+  var T={potm:['مرشحي','لاعب الشهر'],sum:['ملخص','التمرين'],list:['قائمة','اللاعبين'],rot:['ترتيب','التبديل'],mvp:['أفضل','لاعب'],attr:['تغيّر','الطاقات'],post:['انتهت','المباراة'],final:['أفضل','لاعب']}[kind];
   if(kind==='post'||kind==='final'||kind==='mvp'||kind==='rates'){ y+=110; } // بدون العنوان الكبير
   else { y+=170; c.font=F(900,92); txt(T[0],R,y,F(900,92),'#fff'); var w0=c.measureText(T[0]+' ').width; txt(T[1],R-w0,y,F(900,92),PST.gold);
   y+=110; }
@@ -3740,6 +3741,25 @@ function drawPoster(kind,s,logo,ph){
         y+=hh+10; });
       y+=44;
     });
+  }
+  if(kind==='potm'){
+    var pym=potmCurYm(), pc=potmCands(pym), pst=monthStats(pym);
+    txt('شهر '+ymName(pym)+' · أعلى '+pc.length+' تقييم من اللي لعبوا كل تمارين الشهر',R,y-14,F(700,26),PST.mute); y+=40;
+    pc.forEach(function(id,i){ var x=pst[id]||{apps:0,goals:0,assists:0,mvp:0,rN:0,rSum:0}, rh=170, cy=y+rh/2, av=x.rN?Math.round(x.rSum/x.rN*10)/10:null;
+      rrect(c,P0,y,W-2*P0,rh,26); c.fillStyle=i===0?'rgba(230,204,120,.12)':PST.row; c.fill(); c.strokeStyle=i===0?'rgba(230,204,120,.5)':PST.rowEdge; c.lineWidth=1.5; c.stroke();
+      txt(String(i+1),R-34,cy+2,F(900,40),i===0?PST.gold:PST.faint,'center');
+      circleImg(id,R-70-62,cy,62,i===0?PST.gold:'rgba(255,255,255,.25)');
+      var tx=R-70-124-28; c.font=F(900,40); txt(fitTxt(c,pname(id),tx-P0-200),tx,cy-22,F(900,40),'#fff');
+      var bits=[cnt(x.apps,'تمرين')]; if(x.goals)bits.push(cnt(x.goals,'هدف')); if(x.assists)bits.push(cnt(x.assists,'صناعة')); if(x.mvp)bits.push(x.mvp>1?'أفضل لاعب '+cnt(x.mvp,'مرة'):'⭐ أفضل لاعب');
+      c.font=F(700,24); txt(fitTxt(c,bits.join(' · '),tx-P0-200),tx,cy+28,F(700,24),PST.mute);
+      if(av!=null){ var bw=150; rrect(c,P0+26,cy-44,bw,88,22); c.fillStyle=i===0?'rgba(230,204,120,.2)':'rgba(255,255,255,.08)'; c.fill();
+        txt(String(av),P0+26+bw/2,cy-8,F(900,40),i===0?PST.gold:'#fff','center'); txt('التقييم',P0+26+bw/2,cy+26,F(700,19),PST.mute,'center'); }
+      y+=rh+16; });
+    y+=30;
+    var vb=150; rrect(c,P0,y,W-2*P0,vb,26); var vg=c.createLinearGradient(P0,y,W-P0,y+vb); vg.addColorStop(0,'rgba(230,204,120,.26)'); vg.addColorStop(1,'rgba(230,204,120,.06)'); c.fillStyle=vg; c.fill(); c.strokeStyle='rgba(230,204,120,.7)'; c.lineWidth=2.5; c.stroke();
+    txt('صوّت للاعب الشهر من التطبيق 🏅',W/2,y+56,F(900,38),'#fff','center');
+    txt('التصويت مفتوح لين '+niceDate(fmtD(new Date(potmCloseTs(pym)-1))),W/2,y+106,F(700,26),PST.gold,'center');
+    y+=vb+40;
   }
   if(kind==='mvp'||kind==='final'){
     var mv=mvpOf(s), tal=voteTally(s), vtot=0; Object.keys(tal).forEach(function(id){vtot+=tal[id];});
