@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261128212724';
+var BUILD='20261128214016';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1489,7 +1489,7 @@ function monthStats(ym){
 }
 function potmRec(ym){return (S.potm||{})[ym]||{};}
 function potmCands(ym){
-  var c=potmRec(ym).c; if(Array.isArray(c))return c.filter(function(id){return P(id);});
+  var rec=potmRec(ym), c=rec.c; if(Array.isArray(c)&&rec.r===2)return c.filter(function(id){return P(id);}); // r=2: الطريقة الجديدة (القوائم القديمة تنحسب من جديد)
   var st=monthStats(ym), n=doneSessions().filter(function(s){return String(s.date||'').slice(0,7)===ym;}).length, need=Math.max(1,n-1);
   var avg=function(x){return x.rN?x.rSum/x.rN:-1;};
   return vals(st).filter(function(x){return x.apps>=need&&P(x.id)&&!P(x.id).hidden;}).sort(function(a,b){return avg(b)-avg(a)||b.mvp-a.mvp||b.goals-a.goals||b.assists-a.assists||pname(a.id).localeCompare(pname(b.id),'ar');}).slice(0,5).map(function(x){return x.id;});
@@ -1523,12 +1523,13 @@ function potmHomeH(){
 function potmReady(ym){return !sessArr().some(function(s){return s.status!=='done'&&String(s.date||'').slice(0,7)===ym;});}
 function potmFreeze(){ // نثبّت المرشحين أول ما يفتح التصويت عشان ما يتغيرون
   var ym=potmCurYm(), now=Date.now();
-  if(ym<POTM_FROM||now<potmOpenTs(ym)||now>=potmCloseTs(ym)||Array.isArray(potmRec(ym).c)||!potmReady(ym))return;
-  var c=potmCands(ym); if(c.length>=2) putVote('potm/'+ym+'/c',c);
+  if(ym<POTM_FROM||now<potmOpenTs(ym)||now>=potmCloseTs(ym)||(Array.isArray(potmRec(ym).c)&&potmRec(ym).r===2)||!potmReady(ym))return;
+  var c=potmCands(ym); if(c.length>=2) potmSetCands(ym,c);
 }
+function potmSetCands(ym,c){ var rec=clone(potmRec(ym)||{}); rec.c=c; rec.r=2; putVote('potm/'+ym,rec); } // كتابة وحدة (المرشحين + رقم الطريقة)
 function potmVote(ym,id){
   var me=myId(); if(!me){askMe();return;} if(Date.now()>=potmCloseTs(ym)||!potmReady(ym))return;
-  if(!Array.isArray(potmRec(ym).c)) putVote('potm/'+ym+'/c',potmCands(ym));
+  if(!(Array.isArray(potmRec(ym).c)&&potmRec(ym).r===2)) potmSetCands(ym,potmCands(ym));
   putVote('potm/'+ym+'/v/'+me,id); toast('تم تسجيل صوتك لـ '+pname(id));
 }
 
