@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261128112931';
+var BUILD='20261128162525';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1873,7 +1873,7 @@ function computeStats(all){ // all: مع المخفيين (لصفحة اللاع
     participants(s).forEach(function(id){
       var x=st[id]; if(!x)return; x.apps++;
       var r=s.ratings[id]; if(typeof r==='number'&&ratingsVisible(s)){x.rSum+=r;x.rN++;x.ratings.push({sid:s.id,date:s.date,r:r});}
-      var tm=teamOf(s,id); if(tm){var my=sc[tm.t],op=sc[tm.t==='A'?'B':'A']; if(my>op)x.w++;else if(my<op)x.l++;else x.d++;}
+      var tm=teamOf(s,id), t2=h2TeamOf(s,id); if(tm&&!(t2&&t2!==tm.t)){var my=sc[tm.t],op=sc[tm.t==='A'?'B':'A']; if(my>op)x.w++;else if(my<op)x.l++;else x.d++;} // اللي تبدّل بين الشوطين ما ينحسب له فوز/خسارة
     });
     vals(s.goals).forEach(function(g){ if(g.og){if(g.s&&st[g.s])st[g.s].og=(st[g.s].og||0)+1;return;} if(g.s&&st[g.s])st[g.s].goals++; if(g.a&&st[g.a])st[g.a].assists++; });
     if(m&&st[m])st[m].mvp++;
@@ -1910,9 +1910,10 @@ function sessionChanges(s){
     var base=typeof r==='number'?r:exp;
     var ev=evOf(id)-evAvg;
     var resT=0;
-    if(tm){ var my=sc[tm.t], op=sc[tm.t==='A'?'B':'A'], S=my>op?1:my<op?0:.5;
-      var Ew=1/(1+Math.pow(10,(str[tm.t==='A'?'B':'A']-str[tm.t])/20));
-      resT=(S-Ew)*.8*(1+Math.min(Math.abs(my-op),3)*.15); }
+    var resOf=function(t,ss){var ot=t==='A'?'B':'A', my=ss[t], op=ss[ot], S=my>op?1:my<op?0:.5, Ew=1/(1+Math.pow(10,(str[ot]-str[t])/20)); return (S-Ew)*.8*(1+Math.min(Math.abs(my-op),3)*.15);};
+    if(tm){ var t2=h2TeamOf(s,id);
+      if(t2&&t2!==tm.t) resT=.5*resOf(tm.t,halfScore(s,1))+.5*resOf(t2,halfScore(s,2)); // تبدّل بين الشوطين: كل شوط بنتيجة فريقه
+      else resT=resOf(tm.t,sc); }
     var late=(s.checkin&&s.checkin[id]&&isLate(s,id))?-.25:0;
     var perf=base+ev+resT+late;
     var apps=stats[id]?stats[id].apps:0, K=apps<5?.9:apps<15?.7:.55;
@@ -2602,7 +2603,7 @@ function renderSession0(el){
   h+=(C?'<div class="foot" style="margin:12px 2px 0">اضغط على أي مركز في الملعب لاختيار لاعب.</div>':'')+'</div>';
   if(C) h+=lineupInfoHTML(s);
 
-  h+=rotationHTML(s,C);
+  h+=rotationHTML(s,C); h+=h2HTML(s,C);
 
   var tmH=C?gh('المؤقت')+timerHTML(s):'';
   if(C){
@@ -3146,6 +3147,37 @@ function rotPrimStats(plan,sl){
   per.forEach(function(asg){ if(!asg)return; Object.keys(asg).forEach(function(k){var id=asg[k];if(!P(id))return; st[id]=st[id]||{play:0,prim:0}; st[id].play++; if(pos[k]===P(id).pos)st[id].prim++;}); });
   return st;
 }
+/* ---------- تبديل لاعبين بين الفريقين في الشوط الثاني ---------- */
+function h2TeamOf(s,id){var t=((s&&s.h2swap)||{})[id];return t==='A'||t==='B'?t:null;}
+function halfScore(s,h){var a=0,b=0;vals(s.goals).forEach(function(g){if((+g.h||1)!==h)return; if(g.t==='A')a++;else if(g.t==='B')b++;});return {A:a,B:b};}
+function h2Pairs(s){var sw=s.h2swap||{}, seen={}, out=[]; Object.keys(sw).forEach(function(id){ if(seen[id]||!P(id))return; var tm=teamOf(s,id); if(!tm)return;
+  var mate=Object.keys(sw).filter(function(x){return !seen[x]&&x!==id&&sw[x]===tm.t&&teamOf(s,x)&&teamOf(s,x).t===sw[id];})[0];
+  seen[id]=1; if(mate)seen[mate]=1; out.push(mate?(tm.t==='A'?[id,mate]:[mate,id]):(tm.t==='A'?[id,null]:[null,id])); }); return out;}
+function h2HTML(s,C){
+  var pr=h2Pairs(s); if(!C&&!pr.length)return '';
+  var h=gh('تبديل بين الشوطين')+'<div class="card" id="h2Card">';
+  h+=pr.length?pr.map(function(x){return '<div class="cell h2row"><div class="body"><div class="t">'+(x[0]?'<span class="dot A"></span> '+esc(pname(x[0])):'')+(x[0]&&x[1]?' <span class="muted">⇄</span> ':'')+(x[1]?esc(pname(x[1]))+' <span class="dot B"></span>':'')+'</div><div class="s">في الشوط الثاني كل واحد يلعب مع الفريق الثاني</div></div>'+(C?'<button class="m-x" aria-label="إلغاء التبديل" onclick="h2Del(\''+(x[0]||'')+'\',\''+(x[1]||'')+'\')">'+ic('x','xs')+'</button>':'')+'</div>';}).join('')
+    :'<div class="cell"><div class="body"><div class="s">لو بدّلت لاعب من فريق لفريق في الشوط الثاني، سجّله هنا عشان تنحسب طاقاته: كل شوط مع الفريق اللي لعب له.</div></div></div>';
+  if(C) h+='<div class="cell tap ind" id="h2Add" onclick="openH2()">'+tile('#AF52DE','undo')+'<div class="body"><div class="t">بدّل لاعبين بين الفريقين</div><div class="s">للشوط الثاني</div></div>'+chev()+'</div>';
+  h+='</div>';
+  if(C&&pr.length&&vals(s.goals).some(function(g){return !g.h;})) h+='<div class="foot" style="color:var(--orange)">⚠️ فيه أهداف بدون شوط (انسجلت والمؤقت مو شغّال)، وتنحسب على الشوط الأول.</div>';
+  return h;
+}
+var H2S={a:'',b:''};
+function openH2(){ H2S={a:'',b:''}; openModal(''); h2Inner(); }
+function h2Inner(){
+  var s=openSession(); if(!s)return; var sw=s.h2swap||{};
+  var opts=function(t,sel){return '<option value="">— اختر —</option>'+teamPlayers(s,t).filter(function(id){return P(id)&&!sw[id];}).sort(function(a,b){return pname(a).localeCompare(pname(b),'ar');}).map(function(id){return '<option value="'+id+'"'+(sel===id?' selected':'')+'>'+esc(pname(id))+'</option>';}).join('');};
+  var h=mh('تبديل للشوط الثاني')+'<div class="foot" style="margin:0 4px 10px">اختر لاعب من كل فريق: في الشوط الثاني كل واحد يروح للفريق الثاني. وتقدر تختار لاعب واحد بس لو انتقل بدون تبديل.</div>';
+  h+='<span class="lbl"><span class="dot A"></span> من '+esc(s.teams.A.name)+' (يروح لـ'+esc(s.teams.B.name)+')</span><select class="field" id="h2A" onchange="H2S.a=this.value">'+opts('A',H2S.a)+'</select>';
+  h+='<span class="lbl"><span class="dot B"></span> من '+esc(s.teams.B.name)+' (يروح لـ'+esc(s.teams.A.name)+')</span><select class="field" id="h2B" onchange="H2S.b=this.value">'+opts('B',H2S.b)+'</select>';
+  h+='<div class="m-foot" style="margin-top:14px"><button class="btn" id="h2Save" onclick="h2Save()">حفظ</button></div>';
+  setModal(h);
+}
+function h2Save(){ var s=openSession(); if(!s)return; if(!H2S.a&&!H2S.b){toast('⚠️ اختر لاعب واحد على الأقل');return;}
+  var m={}, b='sessions/'+s.id+'/h2swap/'; if(H2S.a)m[b+H2S.a]='B'; if(H2S.b)m[b+H2S.b]='A';
+  putSync(s,m); closeModal(); toast('🔄 تم التبديل للشوط الثاني'); }
+function h2Del(a,b){ var s=openSession(); if(!s)return; var m={}, base='sessions/'+s.id+'/h2swap/'; if(a)m[base+a]=null; if(b)m[base+b]=null; putSync(s,m); }
 function rotationHTML(s,C){
   var dir=s.rotDir||'att', h='';
   var any=['A','B'].some(function(t){return subsOf(s,t).length;});
@@ -4331,6 +4363,7 @@ function sessionDetailInner(id){
   }
   if(hasLineup(s)) h+=gh('التشكيلة',!done&&isCoach?lnk('صورة','lineupImage(\''+s.id+'\')','lineupImg2','down'):'')+'<div class="card pad">'+pitchHTML(s,false)+'</div>'+refHTML(s,false);
   if(!done&&isCoach) h+=rotationHTML(s,false);
+  h+=h2HTML(s,false);
   if(!done&&s.ratingsPub){ var rr=Object.keys(s.ratings||{}).filter(function(id){return P(id)&&typeof s.ratings[id]==='number';}).sort(function(a,b){return s.ratings[b]-s.ratings[a];});
     if(rr.length) h+=gh('التقييمات')+'<div class="card" id="pubRatings">'+rr.map(function(id,i){var tm=teamOf(s,id);return '<div class="cell tap" onclick="openPlayer(\''+id+'\')"><span class="num muted" style="width:20px;text-align:center">'+(i+1)+'</span>'+avatar(id)+'<div class="body"><div class="t">'+esc(pname(id))+'</div></div><span class="dot '+(tm?tm.t:'N')+'"></span><b class="rtag num '+rateCls(s.ratings[id])+'">'+s.ratings[id]+'</b></div>';}).join('')+'</div>'; }
   ([]).forEach(function(t){
