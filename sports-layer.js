@@ -23,6 +23,7 @@ var SPORTS = {
   POS=c.POS; POS_ORDER=c.POS_ORDER; POS_GROUP=c.POS_GROUP; ATTR=c.ATTR; ATTR_KEYS=c.ATTR_KEYS; W=c.W; FORMS=c.FORMS; OLD_POS={};
   TRAITS=[]; TRAIT_POS={};
 })();
+var SETS_SPORT=(SPORT==='volleyball'||SPORT==='padel');
 var DEFSIZE=SPORTS[SPORT].defSize||7, DEFPOS=SPORTS[SPORT].defPos, SBX_POS=SPORTS[SPORT].sbxPos;
 function sportMenu(){
   var h=mh('الرياضة');

@@ -4,7 +4,7 @@ import sys
 SRC='training.html'; OUT='sports.html'
 s=open(SRC,encoding='utf-8').read()
 layer=open('sports-layer.js',encoding='utf-8').read()
-volley=open('sports-volleyball.js',encoding='utf-8').read()
+volley=open('sports-sets.js',encoding='utf-8').read()
 
 SPORT_DECL = ('var SPORT=(function(){try{var s=localStorage.getItem("saff_sp_sport");return ["football","volleyball","padel"].indexOf(s)>=0?s:"football";}catch(e){return "football";}})();\n'
               'var ROOT = "sports_"+SPORT;')
@@ -36,20 +36,20 @@ CHANGES=[
  ("return {date:today(),time:'20:00',size:7};","return {date:today(),time:'20:00',size:DEFSIZE};",1),
  ("size:FORMS[last.size]?last.size:7};","size:FORMS[last.size]?last.size:DEFSIZE};",1),
  ("Object.keys(FORMS[nd.size])[0]:'2-3-1'","Object.keys(FORMS[nd.size])[0]:Object.keys(FORMS[DEFSIZE])[0]",1),
- ("gh('المؤقت')+timerHTML(s)","gh(SPORT==='volleyball'?'النقاط':'المؤقت')+timerHTML(s)",1),
- ("lnk('هدف','openGoal()','addGoal','plus')","lnk(SPORT==='volleyball'?'سيت':'هدف','openGoal()','addGoal','plus')",1),
+ ("gh('المؤقت')+timerHTML(s)","gh(SPORT==='volleyball'?'النقاط':SPORT==='padel'?'الجيمات':'المؤقت')+timerHTML(s)",1),
+ ("lnk('هدف','openGoal()','addGoal','plus')","lnk(SETS_SPORT?'سيت':'هدف','openGoal()','addGoal','plus')",1),
  ('/* ---------- التشغيل ---------- */','/*SPORTLATE*/\n/* ---------- التشغيل ---------- */',1),
 
  # ===== نصوص الطائرة: بدون أهداف وصناعة =====
  ("  h+=board('الهدّافون','goals');\n  h+=board('المايسترو (صناعة الأهداف)','assists');",
-  "  if(SPORT!=='volleyball'){ h+=board('الهدّافون','goals');\n  h+=board('المايسترو (صناعة الأهداف)','assists'); }",1),
+  "  if(!SETS_SPORT){ h+=board('الهدّافون','goals');\n  h+=board('المايسترو (صناعة الأهداف)','assists'); }",1),
  ("cmpRow('الأهداف',sa.goals||0,sb.goals||0)+cmpRow('الصناعة',sa.assists||0,sb.assists||0)+\n    cmpRow('أهداف لكل تمرين',pg(sa,'goals'),pg(sb,'goals'))+",
-  "(SPORT==='volleyball'?'':cmpRow('الأهداف',sa.goals||0,sb.goals||0)+cmpRow('الصناعة',sa.assists||0,sb.assists||0)+\n    cmpRow('أهداف لكل تمرين',pg(sa,'goals'),pg(sb,'goals')))+",1),
+  "(SETS_SPORT?'':cmpRow('الأهداف',sa.goals||0,sb.goals||0)+cmpRow('الصناعة',sa.assists||0,sb.assists||0)+\n    cmpRow('أهداف لكل تمرين',pg(sa,'goals'),pg(sb,'goals')))+",1),
  ("p:'الهدّافين وصنّاع الأهداف وأفضل لاعب — تتحدّث أول ما تنتهي المباراة.'",
-  "p:(SPORT==='volleyball'?'الأكثر فوزاً وحضوراً وأفضل لاعب — تتحدّث أول ما تنتهي المباراة.':'الهدّافين وصنّاع الأهداف وأفضل لاعب — تتحدّث أول ما تنتهي المباراة.')",1),
- ("f('ball','var(--tint)','الأهداف والصناعة حسب المركز')+","(SPORT==='volleyball'?'':f('ball','var(--tint)','الأهداف والصناعة حسب المركز'))+",1),
+  "p:(SETS_SPORT?'الأكثر فوزاً وحضوراً وأفضل لاعب — تتحدّث أول ما تنتهي المباراة.':'الهدّافين وصنّاع الأهداف وأفضل لاعب — تتحدّث أول ما تنتهي المباراة.')",1),
+ ("f('ball','var(--tint)','الأهداف والصناعة حسب المركز')+","(SETS_SPORT?'':f('ball','var(--tint)','الأهداف والصناعة حسب المركز'))+",1),
  ("    // الأهداف: كل فريق في جهته\n",
-  "    if(SPORT==='volleyball'){ var vsets=vbOf(s).sets; if(vsets.length){ y=shead(y,'السيتات'); var vh=64; rowBox(y-6,vsets.length*vh+18);\n"
+  "    if(SETS_SPORT){ var vsets=vbOf(s).sets; if(vsets.length){ y=shead(y,'السيتات'); var vh=64; rowBox(y-6,vsets.length*vh+18);\n"
   "      vsets.forEach(function(x,i){ var yy=y+18+i*vh+vh/2-6; txt('السيت '+(i+1),R-34,yy,F(800,30),'#fff'); txt(x.a+'  –  '+x.b,P0+34,yy,F(900,32),x.done?PST.gold:PST.mute,'left'); });\n"
   "      y+=vsets.length*vh+18+50; } }\n    // الأهداف: كل فريق في جهته\n",1),
  ('تمرين ساف','تمريني',4),
