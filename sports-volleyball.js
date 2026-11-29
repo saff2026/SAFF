@@ -1,0 +1,103 @@
+/* ===== الكرة الطائرة: السيتات والنقاط (تُحقن في sports.html بعد دوال التطبيق الأصلية) ===== */
+(function(){
+  if(SPORT!=='volleyball')return;
+  document.documentElement.classList.add('sp-volleyball');
+  var st=document.createElement('style');
+  st.textContent=
+   'html.sp-volleyball body .pitch{background:#2F6FB5;}'+
+   'html.sp-volleyball body .pitch .frame{background:#E39B52;border:2px solid rgba(255,255,255,.9);border-radius:4px;}'+
+   'html.sp-volleyball body .pitch .circ{display:none;}'+
+   'html.sp-volleyball body .pitch .mid{border-width:0;border-top:5px solid #fff;top:calc(50% - 2px);box-shadow:0 2px 0 rgba(0,0,0,.25);}'+
+   'html.sp-volleyball body .pitch .boxT,html.sp-volleyball body .pitch .boxB{left:12px;right:12px;height:0;bottom:auto;border:0;border-top:1.5px solid rgba(255,255,255,.75);}'+
+   'html.sp-volleyball body .pitch .boxT{top:36.7%;}html.sp-volleyball body .pitch .boxB{top:63.3%;}'+
+   '.vbp{display:flex;gap:10px;padding:6px 12px 12px}.vbp .col{flex:1 1 0;min-width:0;text-align:center}'+
+   '.vbp .nm{font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+   '.vbp .pt{font-size:56px;font-weight:800;line-height:1.1;margin:4px 0 8px}'+
+   '.vbp .plus{width:100%;height:56px;font-size:20px}.vbp .minus{width:100%;height:34px;margin-top:8px}'+
+   '.vbp-top{text-align:center;font-size:15px;font-weight:700;padding:12px 12px 0}'+
+   '.vbp-top small{display:block;font-weight:500;color:var(--label2);font-size:12px;margin-top:2px}'+
+   '.vbp-foot{display:flex;gap:8px;padding:0 12px 14px;flex-wrap:wrap}';
+  document.head.appendChild(st);
+})();
+
+function vbOf(s){
+  var v=(s&&s.vb)||{}, raw=v.sets||{}, sets=[];
+  Object.keys(raw).sort(function(a,b){return (+a.slice(1))-(+b.slice(1));}).forEach(function(k){var x=raw[k]; if(x)sets.push({k:k,a:+x.a||0,b:+x.b||0,done:!!x.done});});
+  return {best:v.best===5?5:3,sets:sets};
+}
+function vbNeed(v){return v.best===5?3:2;}
+function vbWon(v){var a=0,b=0;v.sets.forEach(function(x){if(x.done){if(x.a>x.b)a++;else b++;}});return {A:a,B:b};}
+function vbTarget(v,idx){return idx===v.best-1?15:25;}   // السيت الأخير الفاصل إلى 15
+function vbSetDone(x,target){return Math.max(x.a,x.b)>=target&&Math.abs(x.a-x.b)>=2;}
+function vbCur(v){var l=v.sets[v.sets.length-1];return l&&!l.done?l:null;}
+function vbSave(s,v){var o={};v.sets.forEach(function(x,i){o['s'+(i+1)]={a:x.a,b:x.b,done:x.done};});put('sessions/'+s.id+'/vb',{best:v.best,sets:v.sets.length?o:null});}
+
+if(SPORT==='volleyball'){
+scoreOf=function(s){var w=vbWon(vbOf(s));return {A:w.A,B:w.B};};
+tmActive=function(s){return !!s&&!s.matchEnd&&vbOf(s).sets.length>0;};
+h2HTML=function(){return '';};
+rotationHTML=function(){return '';};
+goalCount=function(){return {g:{},a:{}};};
+}
+
+function vbPoint(t,d){
+  var s=openSession(); if(!s||!isCoach||s.matchEnd)return;
+  var v=vbOf(s), w=vbWon(v), need=vbNeed(v), cur=vbCur(v), f=t==='A'?'a':'b';
+  if(d>0){
+    if(w.A>=need||w.B>=need){toast('انتهت السيتات — اضغط «نهاية المباراة»');return;}
+    if(!cur){cur={k:'s'+(v.sets.length+1),a:0,b:0,done:false};v.sets.push(cur);}
+    cur[f]++;
+    if(vbSetDone(cur,vbTarget(v,v.sets.length-1))){cur.done=true;var w2=vbWon(v);toast('انتهى السيت '+v.sets.length+(w2.A>=need||w2.B>=need?' — فاز '+s.teams[w2.A>w2.B?'A':'B'].name+' بالمباراة':''));}
+  }else{
+    if(!cur){var last=v.sets[v.sets.length-1]; if(!last||last[f]<=0)return; last.done=false; cur=last;}
+    if(cur[f]>0)cur[f]--;
+    if(cur.a+cur.b===0)v.sets.pop();
+  }
+  vbSave(s,v);
+}
+function vbBest(n){var s=openSession(); if(!s)return; var v=vbOf(s); v.best=n; vbSave(s,v);}
+function vbDel(sid,k){
+  askConfirm('<b>حذف هذا السيت؟</b>',function(){var s=S.sessions[sid]; if(!s)return; var v=vbOf(s); v.sets=v.sets.filter(function(x){return x.k!==k;}); vbSave(s,v);},'حذف');
+}
+// إضافة سيت كامل يدوياً (إذا نسيت تسجّل النقاط مباشرة)
+function vbSaveSet(){
+  var s=openSession(); if(!s)return; var a=parseInt(document.getElementById('vb_a').value,10), b=parseInt(document.getElementById('vb_b').value,10);
+  if(!(a>=0)||!(b>=0)||a===b){toast('⚠️ اكتب نتيجة صحيحة (ما فيه تعادل في الطائرة)');return;}
+  var v=vbOf(s); if(vbCur(v))v.sets.pop();
+  v.sets.push({k:'s'+(v.sets.length+1),a:a,b:b,done:true}); vbSave(s,v); closeModal(); toast('تم تسجيل السيت');
+}
+if(SPORT==='volleyball'){
+openGoal=function(){
+  var s=openSession(); if(!s)return;
+  var h=mh('تسجيل سيت كامل');
+  h+='<div class="foot" style="margin:0 4px 6px">اكتب نتيجة السيت بعد ما انتهى.</div>';
+  h+='<span class="lbl"><span class="dot A"></span> '+esc(s.teams.A.name)+'</span><input class="field num" id="vb_a" type="number" inputmode="numeric" min="0" max="99" value="25">';
+  h+='<span class="lbl"><span class="dot B"></span> '+esc(s.teams.B.name)+'</span><input class="field num" id="vb_b" type="number" inputmode="numeric" min="0" max="99" value="20">';
+  h+='<div class="m-foot"><button class="btn" id="vb_save" onclick="vbSaveSet()">حفظ السيت</button></div>';
+  openModal(h);
+};
+goalsHTML=function(s,C){
+  var v=vbOf(s);
+  if(!v.sets.length)return '<div class="cell"><div class="body" style="text-align:center"><div class="s">لم تُسجَّل نقاط بعد</div></div></div>';
+  return v.sets.map(function(x,i){
+    var win=x.done?(x.a>x.b?'A':'B'):'';
+    return '<div class="cell"><div class="body"><div class="t">السيت '+(i+1)+(x.done?'':' <span class="sesspos">جارٍ</span>')+'</div>'+(win?'<div class="s">فاز '+esc(s.teams[win].name)+'</div>':'')+'</div>'+
+      '<span class="v num" dir="ltr" style="font-weight:700;color:var(--label)">'+x.b+' – '+x.a+'</span>'+
+      (C?'<button class="m-x gx" onclick="vbDel(\''+s.id+'\',\''+x.k+'\')" aria-label="حذف السيت">'+ic('x','xs')+'</button>':'')+'</div>';
+  }).join('');
+};
+timerHTML=function(s){
+  var v=vbOf(s), w=vbWon(v), need=vbNeed(v), cur=vbCur(v), ended=!!s.matchEnd, over=w.A>=need||w.B>=need;
+  var idx=cur?v.sets.length-1:v.sets.length, tg=vbTarget(v,idx), ca=cur?cur.a:0, cb=cur?cur.b:0;
+  var title=ended?'انتهت المباراة 🏁':over?'انتهت السيتات — اضغط «نهاية المباراة»':'السيت '+(idx+1)+' · إلى '+tg+' نقطة';
+  var col=function(t,pts){return '<div class="col"><div class="nm"><span class="dot '+t+'"></span>'+esc(s.teams[t].name)+'</div><div class="pt num">'+pts+'</div>'+
+    (ended?'':'<button class="btn plus" id="vbPlus'+t+'" onclick="vbPoint(\''+t+'\',1)">+1</button><button class="btn gray sm minus" id="vbMinus'+t+'" onclick="vbPoint(\''+t+'\',-1)">−1</button>')+'</div>';};
+  var h='<div class="card" id="tmCard"'+teamVars(s)+'><div class="vbp-top">'+title+'<small>السيتات: '+w.A+' – '+w.B+' · المباراة أفضل من '+v.best+'</small></div><div class="vbp">'+col('A',ca)+col('B',cb)+'</div><div class="vbp-foot">';
+  if(ended) h+='<button class="btn gray sm" id="undoEnd" onclick="undoEndMatch()">'+ic('undo','s')+'رجّع المباراة</button>';
+  else{
+    h+='<div class="seg" id="vbBest" style="flex:1 1 100%"><button type="button" class="'+(v.best===3?'on':'')+'" onclick="vbBest(3)">أفضل من 3</button><button type="button" class="'+(v.best===5?'on':'')+'" onclick="vbBest(5)">أفضل من 5</button></div>';
+    h+='<button class="btn block endmatch" id="endMatch" onclick="endMatch()">🏁 نهاية المباراة</button>';
+  }
+  return h+'</div></div>';
+};
+}

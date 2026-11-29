@@ -1,0 +1,15 @@
+#!/bin/bash
+# اختبارات «تمريني»: كل رياضة (فاتح/داكن) + نقاط وسيتات الطائرة
+cd "$(dirname "$0")/.." || exit 1
+W=$PWD/tests/.work; mkdir -p "$W"
+curl -s -o /dev/null http://127.0.0.1:8765/sports.html || { python3 -m http.server 8765 >/dev/null 2>&1 & timeout 1 true; }
+fail=0
+for sp in football volleyball padel; do for th in light dark; do
+  o=$(timeout 200 node tests/test_sports.js "$W" $sp $th 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
+  echo "sports $sp $th ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1
+done; done
+for th in light dark; do
+  o=$(timeout 250 node tests/test_volleyball.js "$W" $th 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
+  echo "volleyball-match $th ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1
+done
+exit $fail

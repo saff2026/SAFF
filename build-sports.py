@@ -4,6 +4,7 @@ import sys
 SRC='training.html'; OUT='sports.html'
 s=open(SRC,encoding='utf-8').read()
 layer=open('sports-layer.js',encoding='utf-8').read()
+volley=open('sports-volleyball.js',encoding='utf-8').read()
 
 SPORT_DECL = ('var SPORT=(function(){try{var s=localStorage.getItem("saff_sp_sport");return ["football","volleyball","padel"].indexOf(s)>=0?s:"football";}catch(e){return "football";}})();\n'
               'var ROOT = "sports_"+SPORT;')
@@ -35,6 +36,9 @@ CHANGES=[
  ("return {date:today(),time:'20:00',size:7};","return {date:today(),time:'20:00',size:DEFSIZE};",1),
  ("size:FORMS[last.size]?last.size:7};","size:FORMS[last.size]?last.size:DEFSIZE};",1),
  ("Object.keys(FORMS[nd.size])[0]:'2-3-1'","Object.keys(FORMS[nd.size])[0]:Object.keys(FORMS[DEFSIZE])[0]",1),
+ ("gh('المؤقت')+timerHTML(s)","gh(SPORT==='volleyball'?'النقاط':'المؤقت')+timerHTML(s)",1),
+ ("lnk('هدف','openGoal()','addGoal','plus')","lnk(SPORT==='volleyball'?'سيت':'هدف','openGoal()','addGoal','plus')",1),
+ ('/* ---------- التشغيل ---------- */','/*SPORTLATE*/\n/* ---------- التشغيل ---------- */',1),
  ('تمرين ساف','تمريني',4),
 ]
 for old,new,n in CHANGES:
@@ -42,6 +46,7 @@ for old,new,n in CHANGES:
     if c<n: sys.exit('خطأ: لم أجد "%s" (وجدت %d، المتوقع %d)'%(old[:60],c,n))
     s=s.replace(old,new)
 s=s.replace('/*SPORTLAYER*/',layer,1)
+s=s.replace('/*SPORTLATE*/',volley,1)
 for left in ['تمرين ساف','saff_tr_','saff_training_v1','var ROOT = "training";','saff.png','saff-white.png','icon-saff','الاتحاد السعودي','training.html']:
     if left in s: sys.exit('خطأ: بقي "%s"'%left)
 open(OUT,'w',encoding='utf-8').write(s); print('تم إنشاء',OUT)
