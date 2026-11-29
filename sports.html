@@ -1233,7 +1233,7 @@ function tourSteps(){
    {sel:'#voteCard', ic:'⭐', t:'صوّت لأفضل لاعب', p:'يفتح بعد ساعتين من بداية التمرين. لابد من إدخال اسمك للتمكن من التصويت.'},
    {sel:'.tab[data-t=players]', ic:'👥', t:'اللاعبون', p:'بطاقة كل لاعب: تقييمه وطاقاته'+(FEAT_JOKER?' وأوسمته مثل 🃏 الجوكر':'')+'. الطاقات تتعدّل بعد انتهاء تصويت أفضل لاعب. اضغط على أي لاعب لملفه.'},
    {sel:'.tab[data-t=archive]', ic:'🗂️', t:'الأرشيف', p:'كل التمارين السابقة بنتائجها وتشكيلاتها وتقييماتها.'},
-   {sel:'.tab[data-t=stats]', ic:'📊', t:'الإحصائيات', p:'الهدّافين وصنّاع الأهداف وأفضل لاعب — تتحدّث أول ما تنتهي المباراة.'},
+   {sel:'.tab[data-t=stats]', ic:'📊', t:'الإحصائيات', p:(SPORT==='volleyball'?'الأكثر فوزاً وحضوراً وأفضل لاعب — تتحدّث أول ما تنتهي المباراة.':'الهدّافين وصنّاع الأهداف وأفضل لاعب — تتحدّث أول ما تنتهي المباراة.')},
    {sel:'#themeBtn', ic:'🌙', t:'الوضع الداكن', p:'من هنا تغيّر المظهر: فاتح أو داكن أو حسب جوالك.'},
    {sel:null, ic:'📲', t:'ثبّته على جوالك', p:'في Safari اضغط الثلاث نقاط ⋯ ثم مشاركة ⬆︎ ثم «إضافة إلى الشاشة الرئيسية»، ويصير عندك كتطبيق.'}
   ];
@@ -1702,8 +1702,8 @@ function cmpInner(){
   h+=gh('الطاقات')+'<div class="card pad cmp-card" id="cmpAttrs">'+cmpRow('التقييم العام',ovr(A),ovr(B),{max:99})+keys.map(function(k){return cmpRow(ATTR[k],A.attrs[k],B.attrs[k],{max:99});}).join('')+'</div>';
   var st=computeStats(), sa=st[A.id]||{}, sb=st[B.id]||{}, pg=function(x,k){return x.apps?Math.round((x[k]||0)/x.apps*100)/100:null;};
   h+=gh('الإحصائيات')+'<div class="card pad cmp-card" id="cmpStats">'+
-    cmpRow('التمارين',sa.apps||0,sb.apps||0)+cmpRow('الأهداف',sa.goals||0,sb.goals||0)+cmpRow('الصناعة',sa.assists||0,sb.assists||0)+
-    cmpRow('أهداف لكل تمرين',pg(sa,'goals'),pg(sb,'goals'))+cmpRow('أفضل لاعب',sa.mvp||0,sb.mvp||0)+
+    cmpRow('التمارين',sa.apps||0,sb.apps||0)+(SPORT==='volleyball'?'':cmpRow('الأهداف',sa.goals||0,sb.goals||0)+cmpRow('الصناعة',sa.assists||0,sb.assists||0)+
+    cmpRow('أهداف لكل تمرين',pg(sa,'goals'),pg(sb,'goals')))+cmpRow('أفضل لاعب',sa.mvp||0,sb.mvp||0)+
     cmpRow('معدل التقييم',sa.avg,sb.avg,{max:10})+cmpRow('الفوز',sa.w||0,sb.w||0)+cmpRow('مرات التأخير',sa.late||0,sb.late||0,{low:true})+'</div>';
   var both=0, wA=0, wB=0;
   sessArr().forEach(function(s){ if(s.status!=='done')return; var ta=teamOf(s,A.id), tb=teamOf(s,B.id); if(!ta||!tb||ta.t===tb.t)return; both++; var sc=scoreOf(s), x=sc[ta.t], y=sc[tb.t]; if(x>y)wA++; else if(y>x)wB++; });
@@ -3670,6 +3670,9 @@ function drawPoster(kind,s,logo,ph){
     c.beginPath();c.arc(P0+34,cy,12,0,Math.PI*2);c.fillStyle=posterTeamColor(s,'B');c.fill();
     c.font=F(800,40); txt(fitTxt(c,s.teams.B.name,colW-30),P0+58,cy+2,F(800,40),'#fff','left');
     y+=150+56;
+    if(SPORT==='volleyball'){ var vsets=vbOf(s).sets; if(vsets.length){ y=shead(y,'السيتات'); var vh=64; rowBox(y-6,vsets.length*vh+18);
+      vsets.forEach(function(x,i){ var yy=y+18+i*vh+vh/2-6; txt('السيت '+(i+1),R-34,yy,F(800,30),'#fff'); txt(x.a+'  –  '+x.b,P0+34,yy,F(900,32),x.done?PST.gold:PST.mute,'left'); });
+      y+=vsets.length*vh+18+50; } }
     // الأهداف: كل فريق في جهته
     var gs=vals(s.goals).sort(function(a,b){return (a.at||0)-(b.at||0);});
     if(gs.length){
@@ -4484,8 +4487,8 @@ function renderStats(el){
     var bi=BI[key]; return '<div>'+gh('<span class="bh">'+(bi?tile(bi[1],bi[0],bi[2]):'')+title+'</span>')+'<div class="card">'+body+'</div></div>';
   };
   h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:16px">';
-  h+=board('الهدّافون','goals');
-  h+=board('المايسترو (صناعة الأهداف)','assists');
+  if(SPORT!=='volleyball'){ h+=board('الهدّافون','goals');
+  h+=board('المايسترو (صناعة الأهداف)','assists'); }
   h+=board('أفضل لاعب','mvp',function(x){return x.mvp+' <span class="small muted">'+nounFor(x.mvp,'مرة')+'</span>';});
   h+=board('أعلى معدل تقييم','avg',function(x){return x.avg+' <span class="small muted">('+x.rN+')</span>';},function(x){return x.rN>=2;});
   h+=board('الأكثر حضوراً','apps');
@@ -4504,7 +4507,7 @@ function rulesHTML(){
      '<div style="font-size:12px;letter-spacing:.5px;color:#E6CC78;font-weight:700">نموذج تقييم احترافي</div>'+
      '<div style="font-size:clamp(17px,5vw,21px);font-weight:800;margin:6px 0 8px;line-height:1.35;text-wrap:balance">تتحدّث الطاقات تلقائياً بعد كل تمرين</div>'+
      '<div style="font-size:14px;line-height:1.75;color:rgba(255,255,255,.82);text-wrap:pretty">يعتمد على منهجية «إيلو» (Elo)، الأساس الرياضي نفسه الذي يعتمده الاتحاد الدولي لكرة القدم (فيفا) في تصنيف المنتخبات منذ 2018، ويقارن أداء كل لاعب بالأداء المتوقع منه.</div></div>'+
-     f('star','#D4A93C','تقييم اللجنة الفنيّة')+f('ball','var(--tint)','الأهداف والصناعة حسب المركز')+f('scale','#0A84FF','النتيجة وقوة الفريق المنافس')+f('trend','#5856D6','مستوى اللاعب وخبرته')+f('check','var(--orange)','الالتزام بالحضور')+'</div>';
+     f('star','#D4A93C','تقييم اللجنة الفنيّة')+(SPORT==='volleyball'?'':f('ball','var(--tint)','الأهداف والصناعة حسب المركز'))+f('scale','#0A84FF','النتيجة وقوة الفريق المنافس')+f('trend','#5856D6','مستوى اللاعب وخبرته')+f('check','var(--orange)','الالتزام بالحضور')+'</div>';
   return h+'</div>';
 }
 

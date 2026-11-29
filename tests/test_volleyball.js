@@ -48,7 +48,18 @@ const SP = process.argv[2], THEME = process.argv[3]||'light';
   // نهاية المباراة
   await page.click('#endMatch'); await page.waitForSelector('#ov2.show'); await page.click('#ov2 .alert button:last-child, #ov2 button.danger, #ov2 .btn.primary').catch(()=>{});
   await page.waitForTimeout(300);
-  // سيت يدوي
+  // صورة الملخص فيها السيتات
+  const poster=await page.evaluate(()=>{try{return drawPoster('sum',openSession(),null,{});}catch(e){return 'ERR '+e.message;}});
+  ok(typeof poster==='string'&&poster.indexOf('data:image/png')===0,'صورة الملخص تنرسم');
+  require('fs').writeFileSync(`${SP}/vb-poster.png`,Buffer.from(poster.split(',')[1],'base64'));
+  // الإحصائيات بدون هدّافين
+  await page.click('[data-t=stats]'); await page.waitForTimeout(150);
+  const stTxt=await page.textContent('#pg-stats');
+  ok(!stTxt.includes('الهدّافون')&&!stTxt.includes('المايسترو'),'الإحصائيات بدون هدّافين ومايسترو'); ok(stTxt.includes('الأكثر فوزاً'),'الأكثر فوزاً موجود');
+  ok(!stTxt.includes('الأهداف والصناعة'),'نظام التقييم بدون الأهداف');
+  // مقارنة لاعبين بدون أهداف
+  const cmp=await page.evaluate(()=>{var ids=playersArr().map(function(p){return p.id;}); try{openCompare&&openCompare(ids[0],ids[1]);}catch(e){return 'ERR '+e.message;} return document.getElementById('modal').textContent;});
+  ok(typeof cmp==='string'&&!cmp.startsWith('ERR')&&!cmp.includes('أهداف لكل تمرين'),'مقارنة اللاعبين بدون أهداف');
   await page.screenshot({path:`${SP}/vb-${THEME}-match.png`,fullPage:true});
   ok(errors.length===0,'بدون أخطاء في الصفحة '+errors.slice(0,3).join(' | '));
   await browser.close();
