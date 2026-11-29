@@ -199,6 +199,18 @@
     "training_elite": {
       ".read": "auth != null",
       ".write": "auth != null"
+    },
+    "sports_football": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "sports_volleyball": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "sports_padel": {
+      ".read": "auth != null",
+      ".write": "auth != null"
     }
   }
 }
