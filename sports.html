@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261129221311';
+var BUILD='20261129223945';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -884,6 +884,9 @@ var SPORTS = {
   TRAITS=[]; TRAIT_POS={};
 })();
 var SETS_SPORT=(SPORT==='volleyball'||SPORT==='padel');
+var SPORT_CAPS=[['all','الكل'],['gk','حراس'],['def','دفاع'],['mid','وسط'],['att','هجوم']], SPORT_GROUPS=[['gk','حراس المرمى'],['def','الدفاع'],['mid','الوسط'],['att','الهجوم']];
+if(SPORT==='volleyball'){ SPORT_CAPS=[['all','الكل'],['att','ضاربون'],['def','صادّون'],['mid','معدّون'],['gk','ليبرو']]; SPORT_GROUPS=[['att','الضاربون'],['def','الصادّون'],['mid','المعدّون'],['gk','الليبرو']]; }
+if(SPORT==='padel'){ SPORT_CAPS=[['all','الكل'],['att','يمين'],['def','يسار']]; SPORT_GROUPS=[['att','يمين (درايف)'],['def','يسار (ريفيس)']]; }
 var DEFSIZE=SPORTS[SPORT].defSize||7, DEFPOS=SPORTS[SPORT].defPos, SBX_POS=SPORTS[SPORT].sbxPos;
 function sportMenu(){
   var h=mh('الرياضة');
@@ -1956,7 +1959,7 @@ function computeStats(all){ // all: مع المخفيين (لصفحة اللاع
 
 /* ------------------------- تحديث الطاقات بعد كل تمرين ------------------------- */
 /*
-  نموذج التقييم بعد كل تمرين — مبني على منهجية «إيلو» (Elo):
+  نموذج التقييم بعد كل تمرين — مبني على منهجية «إيلو»:
   1) أداء متوقع لكل لاعب حسب تقييمه مقارنةً ببقية لاعبي التمرين.
   2) أداء فعلي = تقييم اللجنة الفنيّة + مساهمات (الهدف يُوزن حسب المركز، الصناعة، أفضل لاعب)
      + نتيجة الفريق مقارنةً بالنتيجة المتوقعة من قوة الفريقين (معادلة إيلو) مع هامش الفوز − التأخير.
@@ -2094,7 +2097,7 @@ function cardHTML(p){
     (tr?'<div class="trend '+(tr>0?'up':'dn')+'">'+(tr>0?'▲ ':'▼ ')+Math.abs(tr)+'</div>':'')+'</div></div>'+
     '<div class="pc-name">'+esc(p.name)+potmBadge(p.id)+'</div>'+injBadge(p.id)+
     '<div class="pc-meta">'+POS[p.pos].ar+(p.age?' · '+cnt(+p.age||0,'سنة'):'')+'</div>'+
-    '<div class="pc-stars"><span>المهارة '+starsHTML(p.sm)+'</span><span>القدم الضعيفة '+starsHTML(p.wf)+'</span></div>'+
+    '<div class="pc-stars"><span>المهارة '+starsHTML(p.sm)+'</span>'+(SETS_SPORT?'':'<span>القدم الضعيفة '+starsHTML(p.wf)+'</span>')+'</div>'+
     '<div class="pc-attrs">'+(function(){var L=cardAttrs(p).slice(),k=SORTS[ui.pSort]&&SORTS[ui.pSort].attr?ui.pSort:null; if(k&&L.indexOf(k)<0){L.pop();L.unshift(k);} return L;})().map(function(a){var v=p.attrs[a];return '<div class="at'+(a===ui.pSort?' hl':'')+'"><div class="r"><span>'+ATTR[a]+'</span><b class="num">'+v+'</b></div><div class="bar"><i class="'+barCls(v)+'" style="width:'+v+'%"></i></div></div>';}).join('')+'</div></div>';
 }
 function tierColor(o){return o>=80?'#D4A93C':o>=70?'#A9B1BB':'#C4834F';}
@@ -2280,7 +2283,7 @@ function renderPlayers(el){
   h+='<div class="search">'+ic('search','s')+'<input id="pSearch" placeholder="بحث بالاسم" value="'+esc(ui.pSearch)+'" oninput="ui.pSearch=this.value;renderPlayerGrid()"></div>';
   if(!isCoach&&ui.pFilter==='todo')ui.pFilter='all';
   var nTodo=isCoach?playersArr().filter(function(p){return missingOf(p).length;}).length:0;
-  var caps=[['all','الكل'],['gk','حراس'],['def','دفاع'],['mid','وسط'],['att','هجوم']];
+  var caps=SPORT_CAPS;
   h+='<div class="caps" style="margin-top:12px">'+caps.map(function(f){return '<button class="cap'+((f[0]==='all'?(ui.pFilter!=='todo'&&!Object.keys(ui.pSel).length):(ui.pFilter!=='todo'&&ui.pSel[f[0]]))?' on':'')+'" data-f="'+f[0]+'" onclick="pFTog(\''+f[0]+'\')">'+f[1]+'</button>';}).join('')+'</div>';
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px"><button class="cap" id="sortBtn" onclick="openSort()">'+ic('sort','xs')+'ترتيب: '+SORTS[ui.pSort].l+' · '+SORTS[ui.pSort][ui.pDir]+'</button><button class="cap" id="cmpBtn" onclick="openCompare()">⚖️ مقارنة لاعبين</button>'+(isCoach&&hiddenPlayers().length?'<button class="cap" id="hidBtn" onclick="openHidden()">🙈 مخفيين <span class="num">'+hiddenPlayers().length+'</span></button>':'')+
     (isCoach?'<button class="cap todo'+(ui.pFilter==='todo'?' on':'')+'" id="todoCap" onclick="ui.pFilter=ui.pFilter===\'todo\'?\'all\':\'todo\';render()">'+ic('warn','xs')+'ناقص البيانات <span class="num">'+nTodo+'</span></button>':'')+'</div>';
@@ -2349,8 +2352,8 @@ function openPlayerForm(id){
   h+='<span class="lbl">رقم الجوال (للواتساب، يشوفه مجلس الإدارة بس)</span><input class="field num" id="f_tel" type="tel" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="">';
   h+='<span class="lbl">العمر</span><input class="field num" id="f_age" type="number" inputmode="numeric" min="5" max="60" value="'+esc(p.age)+'">';
   var bdp=String(p.bday||'').split('-'); h+='<span class="lbl">يوم الميلاد (اختياري)</span><div style="display:flex;gap:8px"><select class="field" id="f_bd" style="flex:1"><option value="">اليوم</option>'+Array.from({length:31},function(_,i){var v=('0'+(i+1)).slice(-2);return '<option value="'+v+'"'+(bdp[1]===v?' selected':'')+'>'+(i+1)+'</option>';}).join('')+'</select><select class="field" id="f_bm" style="flex:2"><option value="">الشهر</option>'+Array.from({length:12},function(_,i){var v=('0'+(i+1)).slice(-2);return '<option value="'+v+'"'+(bdp[0]===v?' selected':'')+'>'+ymName('2026-'+v)+'</option>';}).join('')+'</select></div>';
-  h+='<span class="lbl">القدم المفضلة</span><div class="seg" id="f_foot">'+['R','L','B'].map(function(k){return '<button type="button" class="'+(p.foot===k?'on':'')+'" onclick="pf.p.foot=\''+k+'\';this.parentNode.querySelectorAll(\'button\').forEach(function(b){b.classList.remove(\'on\')});this.classList.add(\'on\')">'+FOOT[k]+'</button>';}).join('')+'</div>';
-  h+='<span class="lbl">نجوم القدم الضعيفة</span>'+starPick('f_wf','wf',p.wf||3);
+  h+='<span class="lbl">'+(SETS_SPORT?'اليد المفضلة':'القدم المفضلة')+'</span><div class="seg" id="f_foot">'+['R','L','B'].map(function(k){return '<button type="button" class="'+(p.foot===k?'on':'')+'" onclick="pf.p.foot=\''+k+'\';this.parentNode.querySelectorAll(\'button\').forEach(function(b){b.classList.remove(\'on\')});this.classList.add(\'on\')">'+FOOT[k]+'</button>';}).join('')+'</div>';
+  if(!SETS_SPORT) h+='<span class="lbl">نجوم القدم الضعيفة</span>'+starPick('f_wf','wf',p.wf||3);
   h+='<div class="hstack" style="align-items:flex-start"><div class="grow"><span class="lbl">نجوم المهارة</span>'+starPick('f_sm','sm',p.sm||3)+'</div></div>';
   if(FEAT_JOKER) h+='<div class="card" style="margin-top:14px"><div class="cell tap" id="f_joker" onclick="pf.p.joker=!pf.p.joker;this.querySelector(\'.tgl\').classList.toggle(\'on\',!!pf.p.joker)"><div class="body"><div class="t">وسام الجوكر 🃏</div><div class="s">يلعب في مراكز كثيرة — يظهر للجميع في بطاقته</div></div><span class="tgl'+(p.joker?' on':'')+'"><i></i></span></div></div>';
   if(TRAITS.length) h+='<span class="lbl">خصائص فنية <span style="opacity:.7">(تساعد في التشكيلة ولا تؤثر على التقييم)</span></span><div class="chips" id="f_traits">'+TRAITS.map(function(x){var on=!!(p.traits||{})[x[0]];return '<span class="chip trait'+(on?' on':'')+'" data-k="'+x[0]+'" onclick="pf.p.traits=pf.p.traits||{};pf.p.traits[\''+x[0]+'\']=!pf.p.traits[\''+x[0]+'\'];this.classList.toggle(\'on\')">'+x[1]+'</span>';}).join('')+'</div>';
@@ -2594,7 +2597,7 @@ function openPlayerInner(id){
   var p=P(id), st=computeStats(!!p.hidden)[id], o=ovr(p);
   var h=mh('');
   if(isCoach) h=h.replace('<span class="side"></span>','<button class="m-edit" id="editPlayer" onclick="openPlayerForm(\''+id+'\')">'+ic('pencil','xs')+'تعديل</button>');
-  h+='<div class="prof">'+ring(o,POS[p.pos].ar,photoSrc(p))+'<div class="nm">'+esc(p.name)+'</div>'+(isJoker(p)?'<div id="profJoker" style="margin:6px 0 4px">'+jokerBadge(true)+'<div class="small muted" style="margin-top:6px">يلعب في مراكز كثيرة</div></div>':'')+'<div class="mt">'+(p.age?cnt(+p.age||0,'سنة')+' · ':'')+'القدم: '+(FOOT[p.foot]||'—')+'</div><div class="mt" style="display:flex;gap:16px;justify-content:center;margin-top:8px"><span>المهارة '+starsHTML(p.sm,'big')+'</span><span>القدم الضعيفة '+starsHTML(p.wf,'big')+'</span></div>'+(isCoach&&traitsOf(p).length?'<div class="chips" id="profTraits" style="justify-content:center;gap:6px;margin-top:10px">'+traitsOf(p).map(function(k){return '<span class="tag on">'+TRAITS.filter(function(x){return x[0]===k;})[0][1]+'</span>';}).join('')+'</div>':'')+'</div>';
+  h+='<div class="prof">'+ring(o,POS[p.pos].ar,photoSrc(p))+'<div class="nm">'+esc(p.name)+'</div>'+(isJoker(p)?'<div id="profJoker" style="margin:6px 0 4px">'+jokerBadge(true)+'<div class="small muted" style="margin-top:6px">يلعب في مراكز كثيرة</div></div>':'')+'<div class="mt">'+(p.age?cnt(+p.age||0,'سنة')+' · ':'')+(SETS_SPORT?'اليد: ':'القدم: ')+(FOOT[p.foot]||'—')+'</div><div class="mt" style="display:flex;gap:16px;justify-content:center;margin-top:8px"><span>المهارة '+starsHTML(p.sm,'big')+'</span>'+(SETS_SPORT?'':'<span>القدم الضعيفة '+starsHTML(p.wf,'big')+'</span>')+'</div>'+(isCoach&&traitsOf(p).length?'<div class="chips" id="profTraits" style="justify-content:center;gap:6px;margin-top:10px">'+traitsOf(p).map(function(k){return '<span class="tag on">'+TRAITS.filter(function(x){return x[0]===k;})[0][1]+'</span>';}).join('')+'</div>':'')+'</div>';
   if(p.hidden) h+='<div class="rpub" id="profHidden" style="margin:8px 0">🙈 هذا اللاعب مخفي، وما يطلع لأحد</div>';
   if(isCoach) h+='<div style="text-align:center;margin:2px 0 4px"><button class="lnk" id="profHide" style="background:none;border:none;color:'+(p.hidden?'var(--tint)':'var(--label2)')+';font-size:15px;font-weight:700;cursor:pointer" onclick="setHidden(\''+id+'\','+(p.hidden?'false':'true')+')">'+(p.hidden?'👁️ إظهار اللاعب':'🙈 إخفاء اللاعب')+'</button></div>';
   if(!p.hidden) h+='<div style="text-align:center;margin:2px 0 6px"><button class="lnk" id="profCmp" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openCompare(\''+id+'\')">⚖️ قارنه مع لاعب ثاني</button></div>';
@@ -2605,8 +2608,8 @@ function openPlayerInner(id){
   if(!isCoach&&myId()===id) h+='<div style="text-align:center;margin:4px 0 8px"><button class="lnk" id="myAgeBtn" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="editMyAge()">✎ '+(p.age?'تعديل عمري':'أضف عمري')+'</button></div>';
   if(isCoach) h+='<div class="pinrow" id="pinRow">'+(hasPin(id)?'<span>🔒 عنده كلمة سر</span><button class="lnk" id="pinReset" onclick="resetPin(\''+id+'\')">إعادة تعيين كلمة السر</button>':'<span>🔓 ما اختار كلمة سر بعد</span>')+'</div>';
   h+='<div class="card sgrid" style="margin-top:16px">'+
-    '<div><b class="num">'+st.apps+'</b><span>'+nounFor(st.apps,'تمرين')+'</span></div><div><b class="num">'+st.goals+'</b><span>'+nounFor(st.goals,'هدف')+'</span></div><div><b class="num">'+st.assists+'</b><span>'+nounFor(st.assists,'صناعة')+'</span></div>'+
-    '<div><b class="num">'+st.mvp+'</b><span>أفضل لاعب</span></div><div><b class="num">'+(st.avg==null?'—':st.avg)+'</b><span>معدل التقييم</span></div><div id="profWDL"><b class="num" style="font-size:18px"><i style="font-style:normal;color:var(--green)">'+st.w+'</i> · '+st.d+' · <i style="font-style:normal;color:var(--red)">'+st.l+'</i></b><span>فوز · تعادل · خسارة</span></div></div>'+(st.late?'<div class="foot" style="text-align:center;color:var(--orange)">تأخّر '+cnt(st.late,'مرة')+' · المجموع '+cnt(st.lateMin,'دقيقة')+'</div>':'');
+    '<div><b class="num">'+st.apps+'</b><span>'+nounFor(st.apps,'تمرين')+'</span></div>'+(SETS_SPORT?'<div><b class="num">'+st.w+'</b><span>فوز</span></div><div><b class="num">'+st.l+'</b><span>خسارة</span></div>':'<div><b class="num">'+st.goals+'</b><span>'+nounFor(st.goals,'هدف')+'</span></div><div><b class="num">'+st.assists+'</b><span>'+nounFor(st.assists,'صناعة')+'</span></div>')+''+
+    '<div><b class="num">'+st.mvp+'</b><span>أفضل لاعب</span></div><div><b class="num">'+(st.avg==null?'—':st.avg)+'</b><span>معدل التقييم</span></div>'+(SETS_SPORT?'<div id="profWDL"><b class="num">'+(st.w+st.l?Math.round(st.w/(st.w+st.l)*100)+'%':'—')+'</b><span>نسبة الفوز</span></div>':'<div id="profWDL"><b class="num" style="font-size:18px"><i style="font-style:normal;color:var(--green)">'+st.w+'</i> · '+st.d+' · <i style="font-style:normal;color:var(--red)">'+st.l+'</i></b><span>فوز · تعادل · خسارة</span></div>')+'</div>'+(st.late?'<div class="foot" style="text-align:center;color:var(--orange)">تأخّر '+cnt(st.late,'مرة')+' · المجموع '+cnt(st.lateMin,'دقيقة')+'</div>':'');
   var showA=relAttrs(p);
   h+=gh('الطاقات')+'<div class="card pad abars">'+showA.map(function(a){var v=p.attrs[a];return '<div class="at"><div class="r"><span>'+ATTR[a]+'</span><b class="num">'+v+'</b></div><div class="bar"><i class="'+barCls(v)+'" style="width:'+v+'%"></i></div></div>';}).join('')+'</div><div class="foot" id="attrNote">الطاقات تتعدّل بعد كل تمرين، بعد انتهاء تصويت أفضل لاعب.</div>';
   var ev=[]; updList().forEach(function(ss){var c=ss.upd[id]; if(c) ev.push({at:ss.finished||startTs(ss),s:ss,c:c});});
@@ -2676,9 +2679,9 @@ function renderSession0(el){
 
   h+=rotationHTML(s,C); h+=h2HTML(s,C);
 
-  var tmH=C?gh(SPORT==='volleyball'?'النقاط':SPORT==='padel'?'الجيمات':'المؤقت')+timerHTML(s):'';
+  var tmH=C?gh(SPORT==='volleyball'?'تسجيل النقاط':SPORT==='padel'?'تسجيل الجيمات':'المؤقت')+timerHTML(s):'';
   if(C){
-    goalH=gh('النتيجة',lnk(SETS_SPORT?'سيت':'هدف','openGoal()','addGoal','plus'));
+    goalH=gh(SETS_SPORT?'النتيجة (السيتات)':'النتيجة',lnk(SETS_SPORT?'سيت':'هدف','openGoal()','addGoal','plus'));
     goalH+='<div class="card">'+scoreCard(s)+goalsHTML(s,C)+'</div><div class="foot">النتيجة تظهر للاعبين مباشرة في الرئيسية.</div>';
   }
   // قبل وقت التمرين: التحضير والأهداف تحت. بعد بدايته: فوق
@@ -2746,7 +2749,7 @@ function foldSections(root){
       g.classList.toggle('folded',shut); body.style.display=shut?'none':''; h2.setAttribute('aria-expanded',shut?'false':'true'); };
   });
 }
-var GROUPS=[['gk','حراس المرمى'],['def','الدفاع'],['mid','الوسط'],['att','الهجوم']];
+var GROUPS=SPORT_GROUPS;
 function openCheckin(){
   var s=openSession(); if(!s)return;
   openModal(''); checkinInner();
@@ -4509,7 +4512,7 @@ function rulesHTML(){
   h+='<div class="card" style="overflow:hidden"><div style="padding:20px 18px;background:linear-gradient(135deg,#0E4A35,#06231B);color:#fff">'+
      '<div style="font-size:12px;letter-spacing:.5px;color:#E6CC78;font-weight:700">نموذج تقييم احترافي</div>'+
      '<div style="font-size:clamp(17px,5vw,21px);font-weight:800;margin:6px 0 8px;line-height:1.35;text-wrap:balance">تتحدّث الطاقات تلقائياً بعد كل تمرين</div>'+
-     '<div style="font-size:14px;line-height:1.75;color:rgba(255,255,255,.82);text-wrap:pretty">يعتمد على منهجية «إيلو» (Elo)، الأساس الرياضي نفسه الذي يعتمده الاتحاد الدولي لكرة القدم (فيفا) في تصنيف المنتخبات منذ 2018، ويقارن أداء كل لاعب بالأداء المتوقع منه.</div></div>'+
+     '<div style="font-size:14px;line-height:1.75;color:rgba(255,255,255,.82);text-wrap:pretty">يعتمد على منهجية «إيلو»، الأساس الرياضي نفسه الذي يعتمده الاتحاد الدولي لكرة القدم (فيفا) في تصنيف المنتخبات منذ 2018، ويقارن أداء كل لاعب بالأداء المتوقع منه.</div></div>'+
      f('star','#D4A93C','تقييم اللجنة الفنيّة')+(SETS_SPORT?'':f('ball','var(--tint)','الأهداف والصناعة حسب المركز'))+f('scale','#0A84FF','النتيجة وقوة الفريق المنافس')+f('trend','#5856D6','مستوى اللاعب وخبرته')+f('check','var(--orange)','الالتزام بالحضور')+'</div>';
   return h+'</div>';
 }
@@ -4606,6 +4609,7 @@ function toast(m){
    '.vbp .plus{width:100%;height:56px;font-size:20px}.vbp .minus{width:100%;height:34px;margin-top:8px}'+
    '.vbp-top{text-align:center;font-size:15px;font-weight:700;padding:12px 12px 0}'+
    '.vbp-top small{display:block;font-weight:500;color:var(--label2);font-size:12px;margin-top:2px}'+
+   '.vbp-lbl{display:block;font-size:12px;font-weight:600;color:var(--label2)}.vbp-clock{text-align:center;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--fill)}.vbp-tbtn{display:flex;gap:8px;justify-content:center;margin-top:4px}'+
    '.vbp-foot{display:flex;gap:8px;padding:0 12px 14px;flex-wrap:wrap}';
   document.head.appendChild(st);
 })();
@@ -4626,7 +4630,7 @@ function vbSave(s,v){var o={};v.sets.forEach(function(x,i){o['s'+(i+1)]={a:x.a,b
 
 if(SETS_SPORT){
 scoreOf=function(s){var w=vbWon(vbOf(s));return {A:w.A,B:w.B};};
-tmActive=function(s){return !!s&&!s.matchEnd&&vbOf(s).sets.length>0;};
+tmActive=function(s){if(!s||s.matchEnd)return false;var t=tmOf(s);return vbOf(s).sets.length>0||t.run||t.acc>0;};
 h2HTML=function(){return '';};
 rotationHTML=function(){return '';};
 goalCount=function(){return {g:{},a:{}};};
@@ -4685,7 +4689,10 @@ timerHTML=function(s){
   var unit=SPORT==='padel'?'جيم':'نقطة';
   var col=function(t,pts){return '<div class="col"><div class="nm"><span class="dot '+t+'"></span>'+esc(s.teams[t].name)+'</div><div class="pt num">'+pts+'</div>'+
     (ended?'':'<button class="btn plus" id="vbPlus'+t+'" onclick="vbPoint(\''+t+'\',1)">+1 '+unit+'</button><button class="btn gray sm minus" id="vbMinus'+t+'" onclick="vbPoint(\''+t+'\',-1)">−1</button>')+'</div>';};
-  var h='<div class="card" id="tmCard"'+teamVars(s)+'><div class="vbp-top">'+title+'<small>السيتات: '+w.A+' – '+w.B+' · '+(v.best===1?'المباراة سيت واحد':'المباراة أفضل من '+v.best)+'</small></div><div class="vbp">'+col('A',ca)+col('B',cb)+'</div><div class="vbp-foot">';
+  var tt=tmOf(s), totalMs=tt.halves.reduce(function(a,b){return a+b;},0), clockMs=ended?totalMs:tmElapsed(tt);
+  var clock='<div class="vbp-clock"><div class="tm-clock num" '+(ended?'':'data-tm="'+s.id+'" ')+'style="font-size:40px;margin:4px 0">'+tmFmt(clockMs)+'</div>'+
+    (ended?'':'<div class="vbp-tbtn">'+(tt.run?'<button class="btn gray sm" id="tmPause" onclick="tmPause()">⏸ إيقاف مؤقت</button>':'<button class="btn sm" id="tmStart" onclick="tmStart()">▶ '+(clockMs>0?'استئناف':'ابدأ الوقت')+'</button>')+(clockMs>0?'<button class="btn gray sm" id="tmReset" onclick="tmReset()">تصفير</button>':'')+'</div>')+'</div>';
+  var h='<div class="card" id="tmCard"'+teamVars(s)+'><div class="vbp-top"><span class="vbp-lbl">وقت المباراة</span>'+clock+title+'<small>السيتات: '+w.A+' – '+w.B+' · '+(v.best===1?'المباراة سيت واحد':'المباراة أفضل من '+v.best)+'</small></div><div class="vbp">'+col('A',ca)+col('B',cb)+'</div><div class="vbp-foot">';
   if(ended) h+='<button class="btn gray sm" id="undoEnd" onclick="undoEndMatch()">'+ic('undo','s')+'رجّع المباراة</button>';
   else{
     var opts=SPORT==='padel'?[[1,'سيت واحد'],[3,'أفضل من 3']]:[[3,'أفضل من 3'],[5,'أفضل من 5']];
