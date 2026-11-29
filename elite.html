@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261128214322';
+var BUILD='20261129081624';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1490,7 +1490,8 @@ function monthStats(ym){
 function potmRec(ym){return (S.potm||{})[ym]||{};}
 function potmCands(ym){
   var rec=potmRec(ym), c=rec.c; if(Array.isArray(c)&&rec.r===2)return c.filter(function(id){return P(id);}); // r=2: الطريقة الجديدة (القوائم القديمة تنحسب من جديد)
-  var st=monthStats(ym), n=doneSessions().filter(function(s){return String(s.date||'').slice(0,7)===ym;}).length, need=Math.max(1,n-1);
+  // كل تمارين الشهر (المنتهية والمفتوحة)، ويسمح بغياب واحد إذا كانت 3 تمارين أو أكثر
+  var st=monthStats(ym), n=sessArr().filter(function(s){return String(s.date||'').slice(0,7)===ym;}).length, need=Math.max(1,n>=3?n-1:n);
   var avg=function(x){return x.rN?x.rSum/x.rN:-1;};
   return vals(st).filter(function(x){return x.apps>=need&&P(x.id)&&!P(x.id).hidden;}).sort(function(a,b){return avg(b)-avg(a)||b.mvp-a.mvp||b.goals-a.goals||b.assists-a.assists||pname(a.id).localeCompare(pname(b.id),'ar');}).slice(0,5).map(function(x){return x.id;});
 }
@@ -3522,7 +3523,7 @@ function openShare(sid){
   var opt=function(id,icon,color,t,sub,fn,off){return '<div class="cell tap ind shareopt" id="'+id+'" style="'+(off?'opacity:.45;pointer-events:none':'')+'" onclick="closeModal();setTimeout(function(){'+fn+'},250)">'+tile(color,icon)+'<div class="body"><div class="t">'+t+'</div><div class="s">'+sub+'</div></div>'+chev()+'</div>';};
   var h=mh('مشاركة')+'<div class="card">';
   if(!done) h+=opt('sh-invite','plus','#34C759','رسالة الدعوة','نص الدعوة للقروب: الرقم والتاريخ والوقت جاهزة','openInvite(\''+s.id+'\')');
-  var pym=potmCurYm(); if(pym>=POTM_FROM&&potmCands(pym).length>=2&&Date.now()<potmCloseTs(pym)) h+=opt('sh-potm','trophy','#D4A93C','مرشحي لاعب الشهر','صورة المرشحين '+(potmReady(pym)?'':'(تتحدث بعد إنهاء آخر تمرين في الشهر)'),'posterShare(\'potm\',\''+s.id+'\')');
+  var pym=potmCurYm(); if(pym>=POTM_FROM&&potmReady(pym)&&potmCands(pym).length>=2&&Date.now()<potmCloseTs(pym)) h+=opt('sh-potm','trophy','#D4A93C','مرشحي لاعب الشهر','صورة المرشحين الخمسة','posterShare(\'potm\',\''+s.id+'\')');
   h+=opt('sh-wa','people','#25D366','رسالة واتساب خاصة للاعبين','لكل لاعب في القائمة: الكل، أو اللي ما حضّروا، أو المتأخرين، أو اللي ما دفعوا','openWaMsg(\''+s.id+'\')');
   if(done) h+=opt('sh-sum','trophy','#D4A93C','ملخص التمرين','النتيجة والأهداف وأفضل لاعب والتقييمات','posterShare(\'sum\',\''+s.id+'\')');
   var ended=done||liveState(s)==='ended'||(liveState(s)==='live'&&Object.keys(s.goals||{}).length>0);
