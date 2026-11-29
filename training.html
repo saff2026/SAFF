@@ -1525,8 +1525,10 @@ function potmReady(ym){return !sessArr().some(function(s){return s.status!=='don
 function potmFreeze(){ // نثبّت المرشحين أول ما يفتح التصويت عشان ما يتغيرون
   var ym=potmCurYm(), now=Date.now();
   if(ym<POTM_FROM||now<potmOpenTs(ym)||now>=potmCloseTs(ym)||(Array.isArray(potmRec(ym).c)&&potmRec(ym).r===2)||!potmReady(ym))return;
+  if(potmFrozen[ym])return; potmFrozen[ym]=1; // مرة وحدة لكل فتحة
   var c=potmCands(ym); if(c.length>=2) potmSetCands(ym,c);
 }
+var potmFrozen={};
 function potmSetCands(ym,c){ var rec=clone(potmRec(ym)||{}); rec.c=c; rec.r=2; putVote('potm/'+ym,rec); } // كتابة وحدة (المرشحين + رقم الطريقة)
 function potmVote(ym,id){
   var me=myId(); if(!me){askMe();return;} if(Date.now()>=potmCloseTs(ym)||!potmReady(ym))return;
