@@ -24,6 +24,9 @@ var SPORTS = {
   TRAITS=[]; TRAIT_POS={};
 })();
 var SETS_SPORT=(SPORT==='volleyball'||SPORT==='padel');
+var SPORT_CAPS=[['all','الكل'],['gk','حراس'],['def','دفاع'],['mid','وسط'],['att','هجوم']], SPORT_GROUPS=[['gk','حراس المرمى'],['def','الدفاع'],['mid','الوسط'],['att','الهجوم']];
+if(SPORT==='volleyball'){ SPORT_CAPS=[['all','الكل'],['att','ضاربون'],['def','صادّون'],['mid','معدّون'],['gk','ليبرو']]; SPORT_GROUPS=[['att','الضاربون'],['def','الصادّون'],['mid','المعدّون'],['gk','الليبرو']]; }
+if(SPORT==='padel'){ SPORT_CAPS=[['all','الكل'],['att','يمين'],['def','يسار']]; SPORT_GROUPS=[['att','يمين (درايف)'],['def','يسار (ريفيس)']]; }
 var DEFSIZE=SPORTS[SPORT].defSize||7, DEFPOS=SPORTS[SPORT].defPos, SBX_POS=SPORTS[SPORT].sbxPos;
 function sportMenu(){
   var h=mh('الرياضة');

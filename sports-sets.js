@@ -22,6 +22,7 @@
    '.vbp .plus{width:100%;height:56px;font-size:20px}.vbp .minus{width:100%;height:34px;margin-top:8px}'+
    '.vbp-top{text-align:center;font-size:15px;font-weight:700;padding:12px 12px 0}'+
    '.vbp-top small{display:block;font-weight:500;color:var(--label2);font-size:12px;margin-top:2px}'+
+   '.vbp-lbl{display:block;font-size:12px;font-weight:600;color:var(--label2)}.vbp-clock{text-align:center;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--fill)}.vbp-tbtn{display:flex;gap:8px;justify-content:center;margin-top:4px}'+
    '.vbp-foot{display:flex;gap:8px;padding:0 12px 14px;flex-wrap:wrap}';
   document.head.appendChild(st);
 })();
@@ -42,7 +43,7 @@ function vbSave(s,v){var o={};v.sets.forEach(function(x,i){o['s'+(i+1)]={a:x.a,b
 
 if(SETS_SPORT){
 scoreOf=function(s){var w=vbWon(vbOf(s));return {A:w.A,B:w.B};};
-tmActive=function(s){return !!s&&!s.matchEnd&&vbOf(s).sets.length>0;};
+tmActive=function(s){if(!s||s.matchEnd)return false;var t=tmOf(s);return vbOf(s).sets.length>0||t.run||t.acc>0;};
 h2HTML=function(){return '';};
 rotationHTML=function(){return '';};
 goalCount=function(){return {g:{},a:{}};};
@@ -101,7 +102,10 @@ timerHTML=function(s){
   var unit=SPORT==='padel'?'جيم':'نقطة';
   var col=function(t,pts){return '<div class="col"><div class="nm"><span class="dot '+t+'"></span>'+esc(s.teams[t].name)+'</div><div class="pt num">'+pts+'</div>'+
     (ended?'':'<button class="btn plus" id="vbPlus'+t+'" onclick="vbPoint(\''+t+'\',1)">+1 '+unit+'</button><button class="btn gray sm minus" id="vbMinus'+t+'" onclick="vbPoint(\''+t+'\',-1)">−1</button>')+'</div>';};
-  var h='<div class="card" id="tmCard"'+teamVars(s)+'><div class="vbp-top">'+title+'<small>السيتات: '+w.A+' – '+w.B+' · '+(v.best===1?'المباراة سيت واحد':'المباراة أفضل من '+v.best)+'</small></div><div class="vbp">'+col('A',ca)+col('B',cb)+'</div><div class="vbp-foot">';
+  var tt=tmOf(s), totalMs=tt.halves.reduce(function(a,b){return a+b;},0), clockMs=ended?totalMs:tmElapsed(tt);
+  var clock='<div class="vbp-clock"><div class="tm-clock num" '+(ended?'':'data-tm="'+s.id+'" ')+'style="font-size:40px;margin:4px 0">'+tmFmt(clockMs)+'</div>'+
+    (ended?'':'<div class="vbp-tbtn">'+(tt.run?'<button class="btn gray sm" id="tmPause" onclick="tmPause()">⏸ إيقاف مؤقت</button>':'<button class="btn sm" id="tmStart" onclick="tmStart()">▶ '+(clockMs>0?'استئناف':'ابدأ الوقت')+'</button>')+(clockMs>0?'<button class="btn gray sm" id="tmReset" onclick="tmReset()">تصفير</button>':'')+'</div>')+'</div>';
+  var h='<div class="card" id="tmCard"'+teamVars(s)+'><div class="vbp-top"><span class="vbp-lbl">وقت المباراة</span>'+clock+title+'<small>السيتات: '+w.A+' – '+w.B+' · '+(v.best===1?'المباراة سيت واحد':'المباراة أفضل من '+v.best)+'</small></div><div class="vbp">'+col('A',ca)+col('B',cb)+'</div><div class="vbp-foot">';
   if(ended) h+='<button class="btn gray sm" id="undoEnd" onclick="undoEndMatch()">'+ic('undo','s')+'رجّع المباراة</button>';
   else{
     var opts=SPORT==='padel'?[[1,'سيت واحد'],[3,'أفضل من 3']]:[[3,'أفضل من 3'],[5,'أفضل من 5']];

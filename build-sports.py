@@ -52,6 +52,25 @@ CHANGES=[
   "    if(SETS_SPORT){ var vsets=vbOf(s).sets; if(vsets.length){ y=shead(y,'السيتات'); var vh=64; rowBox(y-6,vsets.length*vh+18);\n"
   "      vsets.forEach(function(x,i){ var yy=y+18+i*vh+vh/2-6; txt('السيت '+(i+1),R-34,yy,F(800,30),'#fff'); txt(x.a+'  –  '+x.b,P0+34,yy,F(900,32),x.done?PST.gold:PST.mute,'left'); });\n"
   "      y+=vsets.length*vh+18+50; } }\n    // الأهداف: كل فريق في جهته\n",1),
+
+ # ===== فلاتر ومجموعات المراكز حسب الرياضة =====
+ ("var caps=[['all','الكل'],['gk','حراس'],['def','دفاع'],['mid','وسط'],['att','هجوم']];","var caps=SPORT_CAPS;",1),
+ ("var GROUPS=[['gk','حراس المرمى'],['def','الدفاع'],['mid','الوسط'],['att','الهجوم']];","var GROUPS=SPORT_GROUPS;",1),
+ # ===== بطاقة اللاعب والنموذج: اليد بدل القدم في الطائرة والبادل =====
+ ("<span>القدم الضعيفة '+starsHTML(p.wf)+'</span>","'+(SETS_SPORT?'':'<span>القدم الضعيفة '+starsHTML(p.wf)+'</span>')+'",1),
+ ("'<span class=\"lbl\">القدم المفضلة</span><div class=\"seg\" id=\"f_foot\">'","'<span class=\"lbl\">'+(SETS_SPORT?'اليد المفضلة':'القدم المفضلة')+'</span><div class=\"seg\" id=\"f_foot\">'",1),
+ ("  h+='<span class=\"lbl\">نجوم القدم الضعيفة</span>'+starPick('f_wf','wf',p.wf||3);","  if(!SETS_SPORT) h+='<span class=\"lbl\">نجوم القدم الضعيفة</span>'+starPick('f_wf','wf',p.wf||3);",1),
+ ("<span>القدم الضعيفة '+starsHTML(p.wf,'big')+'</span>","'+(SETS_SPORT?'':'<span>القدم الضعيفة '+starsHTML(p.wf,'big')+'</span>')+'",1),
+ ("'القدم: '+(FOOT[p.foot]||'—')","(SETS_SPORT?'اليد: ':'القدم: ')+(FOOT[p.foot]||'—')",1),
+ # ===== ملف اللاعب: فوز وخسارة بدل الأهداف والصناعة =====
+ ("<div><b class=\"num\">'+st.goals+'</b><span>'+nounFor(st.goals,'هدف')+'</span></div><div><b class=\"num\">'+st.assists+'</b><span>'+nounFor(st.assists,'صناعة')+'</span></div>",
+  "'+(SETS_SPORT?'<div><b class=\"num\">'+st.w+'</b><span>فوز</span></div><div><b class=\"num\">'+st.l+'</b><span>خسارة</span></div>':'<div><b class=\"num\">'+st.goals+'</b><span>'+nounFor(st.goals,'هدف')+'</span></div><div><b class=\"num\">'+st.assists+'</b><span>'+nounFor(st.assists,'صناعة')+'</span></div>')+'",1),
+ ("<div id=\"profWDL\"><b class=\"num\" style=\"font-size:18px\"><i style=\"font-style:normal;color:var(--green)\">'+st.w+'</i> · '+st.d+' · <i style=\"font-style:normal;color:var(--red)\">'+st.l+'</i></b><span>فوز · تعادل · خسارة</span></div>",
+  "'+(SETS_SPORT?'<div id=\"profWDL\"><b class=\"num\">'+(st.w+st.l?Math.round(st.w/(st.w+st.l)*100)+'%':'—')+'</b><span>نسبة الفوز</span></div>':'<div id=\"profWDL\"><b class=\"num\" style=\"font-size:18px\"><i style=\"font-style:normal;color:var(--green)\">'+st.w+'</i> · '+st.d+' · <i style=\"font-style:normal;color:var(--red)\">'+st.l+'</i></b><span>فوز · تعادل · خسارة</span></div>')+'",1),
+ # ===== عناوين أوضح، وبدون كلمات إنجليزية =====
+ ("gh('النتيجة',lnk(","gh(SETS_SPORT?'النتيجة (السيتات)':'النتيجة',lnk(",1),
+ ("gh(SPORT==='volleyball'?'النقاط':SPORT==='padel'?'الجيمات':'المؤقت')","gh(SPORT==='volleyball'?'تسجيل النقاط':SPORT==='padel'?'تسجيل الجيمات':'المؤقت')",1),
+ ("«إيلو» (Elo)","«إيلو»",1),
  ('تمرين ساف','تمريني',4),
 ]
 for old,new,n in CHANGES:
