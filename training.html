@@ -1493,7 +1493,9 @@ function potmCands(ym){
   // كل تمارين الشهر (المنتهية والمفتوحة)، ويسمح بغياب واحد إذا كانت 3 تمارين أو أكثر
   var st=monthStats(ym), n=sessArr().filter(function(s){return String(s.date||'').slice(0,7)===ym;}).length, need=Math.max(1,Math.ceil(n*2/3)); // لعبوا ثلثين تمارين الشهر على الأقل
   var avg=function(x){return x.rN?x.rSum/x.rN:-1;};
-  return vals(st).filter(function(x){return x.apps>=need&&P(x.id)&&!P(x.id).hidden;}).sort(function(a,b){return avg(b)-avg(a)||b.mvp-a.mvp||b.goals-a.goals||b.assists-a.assists||pname(a.id).localeCompare(pname(b.id),'ar');}).slice(0,5).map(function(x){return x.id;});
+  var L=vals(st).filter(function(x){return x.apps>=need&&P(x.id)&&!P(x.id).hidden;}).sort(function(a,b){return avg(b)-avg(a)||b.mvp-a.mvp||b.goals-a.goals||b.assists-a.assists||pname(a.id).localeCompare(pname(b.id),'ar');});
+  var cut=L.length>5?Math.round(avg(L[4])*100):null; // تعادل على المركز الخامس: يدخلون كلهم
+  return L.filter(function(x,i){return i<5||(cut!=null&&Math.round(avg(x)*100)===cut);}).map(function(x){return x.id;});
 }
 function potmTally(ym){var c=potmCands(ym), v=potmRec(ym).v||{}, n={}; c.forEach(function(id){n[id]=0;}); Object.keys(v).forEach(function(k){if(n[v[k]]!=null)n[v[k]]++;}); return n;} // يحق للاعب يصوّت لنفسه
 function potmWinner(ym){
