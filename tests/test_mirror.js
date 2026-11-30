@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
   await page.goto('http://127.0.0.1:8765/sports.html?local'); await page.waitForSelector('#pg-home.active');
   const r=await page.evaluate(async()=>{
     // قاعدة بيانات وهمية: في الطائرة اللاعب p1 مسجّل، و p2 مو مسجّل. البادل فاضي
-    var store={'sports_volleyball/players/p1':{name:'قديم',pos:'OH'}}, writes=[];
+    var store={'tm/local/volleyball/players/p1':{name:'قديم',pos:'OH'}}, writes=[];
     window.db={ref:function(p){return {once:function(){return Promise.resolve({exists:function(){return store[p]!==undefined;}});},update:function(u){writes.push({base:p,u:u});return Promise.resolve();}};}};
     mode='cloud';
     mirrorMap({'players/p1':{name:'جديد',age:30,pos:'CM',attrs:{pac:80}},'players/p2':{name:'ثاني',age:20},'players/p3':{name:'ثالث'},'photos/p2':'IMG2','photos/p1':'IMG1','pins/p1':'PIN1'});
@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
     await new Promise(function(r){setTimeout(r,100);});
     return {a:a,b:b,c:writes.slice()};
   });
-  const wv=r.a.filter(w=>w.base==='sports_volleyball'), wp=r.a.filter(w=>w.base==='sports_padel');
+  const wv=r.a.filter(w=>w.base==='tm/local/volleyball'), wp=r.a.filter(w=>w.base==='tm/local/padel');
   ok(wp.length===0,'البادل: ما انكتب فيه شي (ما فيه لاعبين مسجّلين)');
   ok(wv.length===1,'الطائرة: كتابة وحدة');
   const u=wv[0]&&wv[0].u||{};
@@ -31,7 +31,7 @@ const { chromium } = require('playwright');
   ok(u['photos/p1']==='IMG1'&&u['pins/p1']==='PIN1','الصورة وكلمة السر انعكست على p1');
   ok(!Object.keys(u).some(k=>k.indexOf('p2')>=0||k.indexOf('p3')>=0),'p2 و p3 (غير مسجّلين في الطائرة) ما انضافوا');
   ok(r.b.length===0,'الحذف ما ينعكس');
-  const uc=(r.c.filter(w=>w.base==='sports_volleyball')[0]||{}).u||{};
+  const uc=(r.c.filter(w=>w.base==='tm/local/volleyball')[0]||{}).u||{};
   ok(uc['players/p1/hidden']===true&&!('players/p2/hidden' in uc),'الإخفاء ينعكس على المسجّل فقط');
   ok(errors.length===0,'بدون أخطاء '+errors.join('|'));
   await browser.close();

@@ -39,3 +39,11 @@
 - كلمة سر مجلس الإدارة في الكود (`COACH_CODE`) — مشكلة أمان معروفة، فيه خطة لنقلها لـ Firebase Auth.
 - `sleep` ممنوع في الطرفية؛ استخدم `timeout N true`.
 - الصور اللي يشوفها المستخدم: deviceScaleFactor 2، وصور المشاركة في التطبيق بدقة 2160.
+
+## «تمريني» (sports.html) — تطبيق متعدد الرياضات والمجموعات
+- ينبني من training.html: `python3 build-sports.py` (الإضافات في `sports-layer.js` و`sports-sets.js`). لا تعدّل sports.html يدوياً.
+- رياضات: كورة، طائرة، بادل (الطائرة والبادل بالسيتات: النقاط/الجيمات في `s.vb`).
+- **مجموعات**: قائمة `tm_groups/<id>` = {name, created, ch (بصمة كلمة سر الإدارة)}، وبيانات كل مجموعة في `tm/<id>/<الرياضة>/…`. أي أحد ينشئ مجموعة. الرابط المباشر `sports.html?g=<id>`.
+- اللاعب يتسجّل في كل رياضة يدوياً؛ التعديل (اسم/صورة/عمر) ينعكس بس على الرياضات اللي هو مسجّل فيها (`mirrorMap`).
+- اختباراته: `bash tests/run-sports.sh` (يشغّل كل اختبارات tests/test_sports*.js وtest_volleyball/padel/mirror/groups). قواعد Firebase لازم تشمل `tm_groups` و`tm`.
+- الانتظار في الطرفية: `timeout N true` ما ينتظر فعلياً! استخدم `python3 -c "import time;time.sleep(N)"`.

@@ -7,7 +7,8 @@ layer=open('sports-layer.js',encoding='utf-8').read()
 volley=open('sports-sets.js',encoding='utf-8').read()
 
 SPORT_DECL = ('var SPORT=(function(){try{var s=localStorage.getItem("saff_sp_sport");return ["football","volleyball","padel"].indexOf(s)>=0?s:"football";}catch(e){return "football";}})();\n'
-              'var ROOT = "sports_"+SPORT;')
+              'var GID=(function(){var m=location.search.match(/[?&]g=([A-Za-z0-9_\\-]+)/),g=m&&m[1];try{if(g)localStorage.setItem("saff_sp_group",g);else g=localStorage.getItem("saff_sp_group");}catch(e){} if(/[?&]local(&|=|$)/.test(location.search))return "local"; return g||"";})();\n'
+              'var ROOT = "tm/"+(GID||"none")+"/"+SPORT;')
 CHANGES=[
  ('var ROOT = "training";',SPORT_DECL,1),
  ('manifest-training.json','manifest-sports.json',1),
@@ -71,6 +72,14 @@ CHANGES=[
  ("gh('النتيجة',lnk(","gh(SETS_SPORT?'النتيجة (السيتات)':'النتيجة',lnk(",1),
  ("gh(SPORT==='volleyball'?'النقاط':SPORT==='padel'?'الجيمات':'المؤقت')","gh(SPORT==='volleyball'?'تسجيل النقاط':SPORT==='padel'?'تسجيل الجيمات':'المؤقت')",1),
  ("«إيلو» (Elo)","«إيلو»",1),
+
+ # ===== المجموعات =====
+ ("if(typeof firebase!=='undefined' && !('local' in QS)) startCloud(); else startLocal();",
+  "if(typeof firebase!=='undefined' && !('local' in QS)){ if(!GID) showGroups(); else grpBoot(); } else startLocal();",1),
+ ("document.getElementById('cc').value.trim()===COACH_CODE","coachOk(document.getElementById('cc').value.trim())",1),
+ ('<div class="org" onclick="sportMenu()" style="cursor:pointer"><span id="sportIc"></span> تمريني</div>','<div class="org" onclick="sportMenu()" style="cursor:pointer"><span id="sportIc"></span> <span id="grpName">تمريني</span></div>',1),
+ ("'saff_sp_coach'","'saff_sp_coach_'+GID",3),
+ ("function lk(k){return SBX&&/^saff_sp_(me|meh|me_skip|tour)$/.test(k)?k+'_sbx':k;}","function lk(k){if(/^saff_sp_(me|meh|me_skip)$/.test(k))k=k+'_'+GID; return SBX&&/^saff_sp_(me|meh|me_skip|tour)/.test(k)?k+'_sbx':k;}",1),
  ('تمرين ساف','تمريني',4),
 ]
 for old,new,n in CHANGES:

@@ -200,15 +200,11 @@
       ".read": "auth != null",
       ".write": "auth != null"
     },
-    "sports_football": {
+    "tm_groups": {
       ".read": "auth != null",
       ".write": "auth != null"
     },
-    "sports_volleyball": {
-      ".read": "auth != null",
-      ".write": "auth != null"
-    },
-    "sports_padel": {
+    "tm": {
       ".read": "auth != null",
       ".write": "auth != null"
     }

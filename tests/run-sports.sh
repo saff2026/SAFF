@@ -21,4 +21,8 @@ for sp in volleyball padel; do for th in light dark; do
   o=$(timeout 150 node tests/test_sports_ui.js $sp $th 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
   echo "sports-ui $sp $th ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1
 done; done
+for th in light dark; do
+  o=$(timeout 150 node tests/test_groups.js "$W" $th 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
+  echo "groups $th ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1
+done
 exit $fail

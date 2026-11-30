@@ -13,7 +13,7 @@ const SP = process.argv[2], SPORT = process.argv[3], THEME = process.argv[4]||'l
   await page.goto('http://127.0.0.1:8765/sports.html?local');
   await page.waitForSelector('#pg-home.active');
   ok((await page.evaluate(()=>SPORT))===SPORT,'الرياضة: '+SPORT);
-  ok((await page.evaluate(()=>ROOT))==='sports_'+SPORT,'قاعدة البيانات منفصلة لكل رياضة');
+  ok((await page.evaluate(()=>ROOT))==='tm/local/'+SPORT,'قاعدة البيانات منفصلة لكل رياضة');
   ok((await page.title()).includes('تمريني'),'اسم التطبيق');
   await page.click('#coachBtn'); await page.fill('#cc','062001'); await page.click('#ccBtn'); await page.waitForTimeout(100);
   const posKeys=await page.evaluate(()=>POS_ORDER.slice());
