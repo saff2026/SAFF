@@ -4874,11 +4874,13 @@ function srOpts(sel,allowNone){return (allowNone?'<option value="">لا يوجد
 function openSelfReg(id){
   var edit=!!id&&myId()===id, p=edit?P(id):{name:'',age:'',foot:'R',pos:DEFPOS,pos2:'',pos3:'',pos4:'',bday:''};
   if(!edit&&!_srOk())return;
-  sr={id:edit?id:null,foot:p.foot||'R'};
+  sr={id:edit?id:null,foot:p.foot||'R',oldPhoto:edit?(photoSrc(p)||''):''};
+  pf={id:sr.id,p:{name:p.name||'',photo:sr.oldPhoto}};
   var bdp=String(p.bday||'').split('-');
   var h=mh(edit?'تعديل بياناتي':'سجّل بياناتك');
   if(!edit)h+='<div class="foot" style="margin:0 4px 6px">أضف بياناتك، وطاقاتك (الأرقام) يحدّدها مجلس الإدارة.</div>';
-  h+='<span class="lbl">الاسم</span><input class="field" id="sr_name" maxlength="30" value="'+esc(p.name)+'" placeholder="مثال: سالم الدوسري">';
+  h+='<div class="photo-edit"><div id="f_pv">'+pfPhotoBox()+'</div><div class="hstack"><label class="btn sm tinted" id="sr_pick" style="cursor:pointer">'+ic('cam','xs')+'اختيار صورة<input type="file" accept="image/*" id="f_file" style="display:none" onchange="pickPhoto(this)"></label><button type="button" class="btn sm gray" id="f_adjphoto" onclick="adjustPhoto()">ضبط</button><button type="button" class="btn sm gray" id="f_rmphoto" onclick="pf.p.photo=\'\';document.getElementById(\'f_pv\').innerHTML=pfPhotoBox()">إزالة</button></div></div>';
+  h+='<span class="lbl">الاسم</span><input class="field" id="sr_name" maxlength="30" oninput="pf.p.name=this.value" value="'+esc(p.name)+'" placeholder="مثال: سالم الدوسري">';
   h+='<span class="lbl">العمر</span><input class="field num" id="sr_age" type="number" inputmode="numeric" min="5" max="70" value="'+esc(p.age)+'">';
   h+='<span class="lbl">يوم الميلاد (اختياري)</span><div style="display:flex;gap:8px"><select class="field" id="sr_bd" style="flex:1"><option value="">اليوم</option>'+Array.from({length:31},function(_,i){var v=('0'+(i+1)).slice(-2);return '<option value="'+v+'"'+(bdp[1]===v?' selected':'')+'>'+(i+1)+'</option>';}).join('')+'</select><select class="field" id="sr_bm" style="flex:2"><option value="">الشهر</option>'+Array.from({length:12},function(_,i){var v=('0'+(i+1)).slice(-2);return '<option value="'+v+'"'+(bdp[0]===v?' selected':'')+'>'+ymName('2026-'+v)+'</option>';}).join('')+'</select></div>';
   h+='<span class="lbl">'+(SETS_SPORT?'اليد المفضلة':'القدم المفضلة')+'</span><div class="seg" id="sr_foot">'+['R','L','B'].map(function(k){return '<button type="button" data-k="'+k+'" class="'+(sr.foot===k?'on':'')+'" onclick="sr.foot=\''+k+'\';this.parentNode.querySelectorAll(\'button\').forEach(function(b){b.classList.remove(\'on\')});this.classList.add(\'on\')">'+FOOT[k]+'</button>';}).join('')+'</div>';
@@ -4888,6 +4890,12 @@ function openSelfReg(id){
   if(!edit)h+='<span class="lbl">كلمة سر من 4 أرقام (تدخل فيها من أي جوال)</span><div class="hstack" style="gap:8px">'+pinIn('sr_pin','• • • •')+pinIn('sr_pin2','أعدها')+'</div>';
   h+='<div class="m-foot"><button class="btn" id="sr_save" onclick="saveSelfReg()">'+(edit?'حفظ':'تسجيل')+'</button></div>';
   openModal(h);
+}
+function srSavePhoto(id){
+  var nu=photoSrc(pf.p)||'', old=sr.oldPhoto||'';
+  if(nu===old)return;
+  if(nu){ var v=Date.now(); putVote('photos/'+id,nu); putVote('players/'+id+'/pv',v); if(mode==='cloud')phSave(id,v,nu); }
+  else { putVote('photos/'+id,null); putVote('players/'+id+'/pv',null); }
 }
 function _srOk(){ if(myId()){toast('أنت مسجّل: '+pname(myId())+'. عدّل بياناتك من ملفك.');return false;} return true; }
 function saveSelfReg(){
@@ -4904,6 +4912,7 @@ function saveSelfReg(){
     putVote('players/'+sr.id+'/name',name); putVote('players/'+sr.id+'/age',age); putVote('players/'+sr.id+'/foot',sr.foot);
     putVote('players/'+sr.id+'/pos',o[0]); putVote('players/'+sr.id+'/pos2',o[1]||''); putVote('players/'+sr.id+'/pos3',o[2]||''); putVote('players/'+sr.id+'/pos4',o[3]||'');
     putVote('players/'+sr.id+'/bday',bday||null);
+    srSavePhoto(sr.id);
     closeModal(); toast('تم حفظ بياناتك'); return;
   }
   var pin=document.getElementById('sr_pin').value, pin2=document.getElementById('sr_pin2').value;
@@ -4913,7 +4922,9 @@ function saveSelfReg(){
   var rec={name:name,age:age,foot:sr.foot,sm:3,wf:3,pos:o[0],pos2:o[1]||'',pos3:o[2]||'',pos4:o[3]||'',never:{},attrs:attrs,created:Date.now(),selfReg:true};
   if(bday)rec.bday=bday;
   var h=pinHash(id,pin);
+  var nu=photoSrc(pf.p); if(nu)rec.pv=Date.now();
   putVote('players/'+id,rec); putVote('pins/'+id,h); if(S.pins)S.pins[id]=h;
+  if(nu){ putVote('photos/'+id,nu); if(mode==='cloud')phSave(id,rec.pv,nu); }
   lsSet('saff_sp_me',id); lsSet('saff_sp_meh',h); meSkip(true);
   closeModal(); toast('أهلاً '+name+'! تم تسجيلك');
   setTimeout(function(){try{render();}catch(e){}},300);

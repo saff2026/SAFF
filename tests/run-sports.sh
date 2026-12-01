@@ -29,4 +29,5 @@ for sp in football volleyball padel; do for th in light dark; do
   o=$(timeout 150 node tests/test_selfreg.js $sp $th 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
   echo "selfreg $sp $th ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1
 done; done
+o=$(timeout 150 node tests/test_selfreg_cloud.js 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH'); echo "selfreg-cloud ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1
 exit $fail
