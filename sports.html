@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261130094100';
+var BUILD='20261201190314';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -860,15 +860,17 @@ var FORMS = {
 };
 
 /* ===== طبقة الرياضات (تُحقن في sports.html وقت البناء من sports-layer.js) ===== */
+var SPORT_CROWD_Q=null;
 var SPORTS = {
   football:{ar:'كرة القدم',ic:'⚽',defPos:'CM',sbxPos:['GK','CB','CM','ST','LW','RB','CM','ST','CB','RW'],cfg:false},
   volleyball:{defSize:6,ar:'الكرة الطائرة',ic:'🏐',defPos:'OH',sbxPos:['SET','OH','MB','OPP','LIB','OH','MB','OPP','SET','OH'],cfg:true,
     POS:{SET:{ar:'معدّ'},OH:{ar:'ضارب جناح'},OPP:{ar:'ضارب معاكس'},MB:{ar:'صاد وسط'},LIB:{ar:'ليبرو'}},
     POS_ORDER:['SET','OH','OPP','MB','LIB'],
     POS_GROUP:{SET:'mid',OH:'att',OPP:'att',MB:'def',LIB:'gk'},
-    ATTR:{pac:'السرعة',sho:'الضرب',pas:'الإعداد',dri:'الإرسال',def:'الاستقبال والدفاع',phy:'الصد والقفز'},
-    ATTR_KEYS:['pac','sho','pas','dri','def','phy'],
-    W:{SET:{pas:.5,dri:.15,def:.15,pac:.1,phy:.1}, OH:{sho:.4,def:.2,dri:.15,phy:.15,pac:.1}, OPP:{sho:.5,phy:.2,dri:.15,pac:.15}, MB:{phy:.4,sho:.25,pac:.2,def:.15}, LIB:{def:.6,pas:.25,pac:.15}},
+    ATTR:{sho:'الضرب',dri:'الإرسال',def:'الاستقبال',pas:'الإعداد',phy:'الصد'},
+    ATTR_KEYS:['sho','dri','def','pas','phy'],
+    CROWD_Q:{sho:'مين أقوى ضارب؟',dri:'مين أقوى في الإرسال؟',def:'مين أفضل في الاستقبال؟',pas:'مين أفضل معدّ؟',phy:'مين أقوى في الصد؟'},
+    W:{SET:{pas:.5,def:.2,dri:.2,phy:.05,sho:.05}, OH:{sho:.45,def:.25,dri:.2,phy:.1}, OPP:{sho:.55,phy:.2,dri:.15,def:.1}, MB:{phy:.45,sho:.35,dri:.1,def:.1}, LIB:{def:.6,pas:.3,dri:.1}},
     FORMS:{4:{'4':[['LIB','SET'],['OH','MB']]}, 5:{'5':[['LIB','SET'],['OH','MB','OPP']]}, 6:{'5-1':[['OH','LIB','SET'],['OH','MB','OPP']], '6-2':[['OH','LIB','SET'],['MB','OPP','SET']]}}},
   padel:{defSize:2,ar:'البادل',ic:'🎾',defPos:'RT',sbxPos:['RT','LF','RT','LF','RT','LF','RT','LF','RT','LF'],cfg:true,
     POS:{RT:{ar:'يمين (درايف)'},LF:{ar:'يسار (ريفيس)'}},
@@ -882,7 +884,7 @@ var SPORTS = {
 (function(){
   var c=SPORTS[SPORT]; if(!c||!c.cfg)return;
   POS=c.POS; POS_ORDER=c.POS_ORDER; POS_GROUP=c.POS_GROUP; ATTR=c.ATTR; ATTR_KEYS=c.ATTR_KEYS; W=c.W; FORMS=c.FORMS; OLD_POS={};
-  TRAITS=[]; TRAIT_POS={};
+  TRAITS=[]; TRAIT_POS={}; SPORT_CROWD_Q=c.CROWD_Q||null;
 })();
 var SETS_SPORT=(SPORT==='volleyball'||SPORT==='padel');
 var SPORT_CAPS=[['all','الكل'],['gk','حراس'],['def','دفاع'],['mid','وسط'],['att','هجوم']], SPORT_GROUPS=[['gk','حراس المرمى'],['def','الدفاع'],['mid','الوسط'],['att','الهجوم']];
@@ -1225,7 +1227,7 @@ function barCls(v){return v>=80?'b1':v>=70?'b2':v>=60?'b3':v>=50?'b4':'b5';}
 function tier(o){return o>=80?'t-gold':o>=70?'t-silver':'t-bronze';}
 function keyAttrs(pos){if(pos==='GK')return ['gk','pas'];var w=W[pos]||W[DEFPOS];return Object.keys(w).sort(function(a,b){return w[b]-w[a];}).slice(0,3);}
 // الطاقات المهمة للاعب: الحارس = الحراسة + التمرير فقط
-function relAttrs(p){ var pr=prefsOf(p); if(p.pos==='GK') return pr.length>1?['gk','pas','pac','sho','dri','def','phy']:['gk','pas']; return ['pac','sho','pas','dri','def','phy'].concat(pr.indexOf('GK')>0?['gk']:[]); }
+function relAttrs(p){ var pr=prefsOf(p); if(p.pos==='GK') return pr.length>1?['gk','pas','pac','sho','dri','def','phy']:['gk','pas']; return ATTR_KEYS.filter(function(k){return k!=='gk';}).concat(pr.indexOf('GK')>0?['gk']:[]); }
 function cardAttrs(p){ var r=relAttrs(p); return r.length>6?(p.pos==='GK'?['gk','pas','pac','dri','def','phy']:['pac','sho','pas','dri','def','gk']):r; }
 function playersArr(){return vals(S.players).filter(function(p){return !p.hidden;});} // المخفيين ما يطلعون في أي مكان (وسجلهم القديم باقي)
 function hiddenPlayers(){return vals(S.players).filter(function(p){return p.hidden;}).sort(function(a,b){return a.name.localeCompare(b.name,'ar');});}
@@ -1727,8 +1729,8 @@ function potmVote(ym,id){
 // كل مقارنة: لاعبان ومهارة واحدة، والمصوّت يختار الأفضل أو «ما أعرف».
 // النتيجة: نموذج «برادلي-تيري» (نفس فكرة إيلو) لكل مهارة، يُحوَّل لسُلّم طاقات المجلس،
 // ويدخل بوزن حتى 50٪ حسب عدد الأصوات، ولا يتغير شيء إلا بعد اعتماد مجلس الإدارة.
-var CROWD_ATTRS=['pac','sho','pas','dri','def','phy'], CROWD_N=15, CROWD_W=0.5, CROWD_FULL=10;
-var CROWD_Q={pac:'مين أسرع؟',sho:'مين أقوى في التسديد؟',pas:'مين أفضل في التمرير؟',dri:'مين أمهر في المراوغة؟',def:'مين أقوى في الدفاع؟',phy:'مين أقوى بدنياً؟'};
+var CROWD_ATTRS=ATTR_KEYS.filter(function(k){return k!=='gk';}), CROWD_N=15, CROWD_W=0.5, CROWD_FULL=10;
+var CROWD_Q={pac:'مين أسرع؟',sho:'مين أقوى في التسديد؟',pas:'مين أفضل في التمرير؟',dri:'مين أمهر في المراوغة؟',def:'مين أقوى في الدفاع؟',phy:'مين أقوى بدنياً؟'}; if(SPORT_CROWD_Q)CROWD_Q=SPORT_CROWD_Q;
 function crowdCfg(){var c=(S.settings||{}).crowd||{}; return {on:c.off!==true, round:+c.round||1};}
 function crowdPool(){return playersArr().filter(function(p){return p.pos!=='GK';});}
 function crowdKey(a,x,y){return x<y?a+'_'+x+'_'+y:a+'_'+y+'_'+x;}
@@ -1784,7 +1786,7 @@ function crowdPairs(me,num){
   var seen={}, cap=Math.max(1,Math.ceil(2*num/pool.length)), prev={}; // ما يتكرر اللاعب كثير في نفس الجولة، ولا يطلع في مقارنتين ورا بعض
   crowdVotes().forEach(function(e){cnt[e.w]=(cnt[e.w]||0)+1; cnt[e.l]=(cnt[e.l]||0)+1;});
   for(var i=0;i<num;i++){
-    var a=CROWD_ATTRS[(a0+i)%6], best=null, bs=-1e9;
+    var a=CROWD_ATTRS[(a0+i)%CROWD_ATTRS.length], best=null, bs=-1e9;
     for(var t=0;t<120;t++){
       var x=pool[Math.floor(Math.random()*pool.length)], y=pool[Math.floor(Math.random()*pool.length)]; if(x===y)continue;
       var k=crowdKey(a,x.id,y.id); if(used[k])continue;
@@ -1823,7 +1825,7 @@ function cmpInner(){
   var A=P(CMP.a), B=P(CMP.b), h=mh('مقارنة لاعبين');
   h+='<div class="cmp-top"><div class="cmp-side">'+cmpHead(CMP.a)+cmpSel('a')+'</div><button class="cmp-vs" id="cmpSwap" onclick="cmpSwap()" aria-label="تبديل">⇄</button><div class="cmp-side">'+cmpHead(CMP.b)+cmpSel('b')+'</div></div>';
   if(!A||!B){ setModal(h+'<div class="foot" style="text-align:center;margin-top:14px">اختر لاعبين عشان تشوف المقارنة.</div>'); return; }
-  var gk=A.pos==='GK'||B.pos==='GK', keys=['pac','sho','pas','dri','def','phy'].concat(gk?['gk']:[]);
+  var gk=A.pos==='GK'||B.pos==='GK', keys=ATTR_KEYS.filter(function(k){return k!=='gk';}).concat(gk?['gk']:[]);
   var wa=0, wb=0; keys.forEach(function(k){var x=A.attrs[k],y=B.attrs[k]; if(x>y)wa++; else if(y>x)wb++;});
   h+='<div class="card pad cmp-sum" id="cmpSum">'+(wa===wb?'متعادلين في الطاقات: كل واحد أفضل في '+cnt(wa,'طاقة'):'<b>'+esc((wa>wb?A:B).name.split(' ')[0])+'</b> أفضل في '+cnt(Math.max(wa,wb),'طاقة')+' من '+keys.length)+'</div>';
   h+=gh('الطاقات')+'<div class="card pad cmp-card" id="cmpAttrs">'+cmpRow('التقييم العام',ovr(A),ovr(B),{max:99})+keys.map(function(k){return cmpRow(ATTR[k],A.attrs[k],B.attrs[k],{max:99});}).join('')+'</div>';
@@ -2418,7 +2420,7 @@ function missingOf(p){
   if(!photoSrc(p))m.push('الصورة');
   if(!p.age)m.push('العمر');
   if(p.pos!=='GK'&&prefsOf(p).length<2)m.push('ترتيب المراكز');
-  if(['pac','sho','pas','dri','def','phy'].every(function(k){return (p.attrs||{})[k]===60;}))m.push('الطاقات');
+  if(ATTR_KEYS.filter(function(k){return k!=='gk';}).every(function(k){return (p.attrs||{})[k]===60;}))m.push('الطاقات');
   return m;
 }
 function renderPlayerGrid(){
@@ -2452,7 +2454,7 @@ function renderPlayerGrid(){
 var SORTS={ovr:{l:'التقييم',desc:'الأعلى أولاً',asc:'الأقل أولاً'},age:{l:'العمر',desc:'الأكبر أولاً',asc:'الأصغر أولاً'},name:{l:'الاسم',desc:'أ ← ي',asc:'ي ← أ'}};
 // الترتيب حسب كل طاقة (السرعة، التسديد، التمرير…)
 ATTR_KEYS.forEach(function(k){SORTS[k]={l:ATTR[k],desc:'الأعلى أولاً',asc:'الأقل أولاً',attr:true};});
-var SORT_KEYS=['ovr','pac','sho','pas','dri','def','phy','gk','age','name'];
+var SORT_KEYS=['ovr'].concat(ATTR_KEYS,['age','name']);
 function openSort(){
   var h2='<div class="card" id="sortList">'+SORT_KEYS.map(function(k){var S0=SORTS[k];
     return '<div class="cell sortrow'+(ui.pSort===k?' cur':'')+'" data-k="'+k+'"><div class="body"><div class="t">'+S0.l+'</div></div><div class="seg sortseg">'+['desc','asc'].map(function(d){var on=ui.pSort===k&&ui.pDir===d;
