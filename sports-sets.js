@@ -1,7 +1,7 @@
 /* ===== الطائرة والبادل: السيتات (نقاط في الطائرة، وجيمات في البادل) (تُحقن في sports.html بعد دوال التطبيق الأصلية) ===== */
 (function(){
   if(!SETS_SPORT)return;
-  document.documentElement.classList.add('sp-'+SPORT);
+  document.documentElement.classList.add('sp-'+SPORT,'sp-sets');
   var st=document.createElement('style');
   st.textContent=
    'html.sp-volleyball body .pitch{background:#2F6FB5;}'+
@@ -22,6 +22,7 @@
    '.vbp .plus{width:100%;height:56px;font-size:20px}.vbp .minus{width:100%;height:34px;margin-top:8px}'+
    '.vbp-top{text-align:center;font-size:15px;font-weight:700;padding:12px 12px 0}'+
    '.vbp-top small{display:block;font-weight:500;color:var(--label2);font-size:12px;margin-top:2px}'+
+   'html.sp-sets .pc-stars,html.sp-sets .skillrow{display:none!important}'+
    '.vbp-lbl{display:block;font-size:12px;font-weight:600;color:var(--label2)}.vbp-clock{text-align:center;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid var(--fill)}.vbp-tbtn{display:flex;gap:8px;justify-content:center;margin-top:4px}'+
    '.vbp-foot{display:flex;gap:8px;padding:0 12px 14px;flex-wrap:wrap}';
   document.head.appendChild(st);

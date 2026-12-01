@@ -18,7 +18,7 @@ var SPORTS = {
     ATTR:{pac:'السرعة',sho:'السمّاشة',pas:'التحكم والدقة',dri:'الإرسال والفالي',def:'الدفاع بالجدار',phy:'اللياقة'},
     ATTR_KEYS:['pac','sho','pas','dri','def','phy'],
     W:{RT:{sho:.3,pac:.2,dri:.2,pas:.15,phy:.1,def:.05}, LF:{def:.3,pas:.25,phy:.15,dri:.15,sho:.1,pac:.05}},
-    FORMS:{1:{'فردي':[['RT']]}, 2:{'زوجي':[['RT','LF']]}}}
+    FORMS:{1:{'فردي':[['RT']]}, 2:{'زوجي':[['LF','RT']]}}}
 };
 (function(){
   var c=SPORTS[SPORT]; if(!c||!c.cfg)return;

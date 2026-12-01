@@ -4,7 +4,7 @@ import sys
 SRC='training.html'; OUT='sports.html'
 s=open(SRC,encoding='utf-8').read()
 layer=open('sports-layer.js',encoding='utf-8').read()
-volley=open('sports-sets.js',encoding='utf-8').read()
+volley=open('sports-sets.js',encoding='utf-8').read()+'\n'+open('sports-self.js',encoding='utf-8').read()
 
 SPORT_DECL = ('var SPORT=(function(){try{var s=localStorage.getItem("saff_sp_sport");return ["football","volleyball","padel"].indexOf(s)>=0?s:"football";}catch(e){return "football";}})();\n'
               'var GID=(function(){var m=location.search.match(/[?&]g=([A-Za-z0-9_\\-]+)/),g=m&&m[1];try{if(g)localStorage.setItem("saff_sp_group",g);else g=localStorage.getItem("saff_sp_group");}catch(e){} if(/[?&]local(&|=|$)/.test(location.search))return "local"; return g||"";})();\n'
@@ -89,6 +89,16 @@ CHANGES=[
  ("keys=['pac','sho','pas','dri','def','phy'].concat(gk?['gk']:[]);","keys=ATTR_KEYS.filter(function(k){return k!=='gk';}).concat(gk?['gk']:[]);",1),
  ("if(['pac','sho','pas','dri','def','phy'].every(function(k){return (p.attrs||{})[k]===60;}))","if(ATTR_KEYS.filter(function(k){return k!=='gk';}).every(function(k){return (p.attrs||{})[k]===60;}))",1),
  ("var SORT_KEYS=['ovr','pac','sho','pas','dri','def','phy','gk','age','name'];","var SORT_KEYS=['ovr'].concat(ATTR_KEYS,['age','name']);",1),
+
+ # ===== توزيعة المراكز (زر i) =====
+ ("(الأول هو الأساسي)</span></span><div class=\"card prefs\" id=\"f_prefs\">","(الأول هو الأساسي)</span> '+infoBtn()+'</span><div class=\"card prefs\" id=\"f_prefs\">",1),
+ # ===== نجوم المهارة: تنشال في الطائرة والبادل =====
+ ("  h+='<div class=\"hstack\" style=\"align-items:flex-start\"><div class=\"grow\"><span class=\"lbl\">نجوم المهارة</span>'+starPick('f_sm','sm',p.sm||3)+'</div></div>';","  if(!SETS_SPORT) h+='<div class=\"hstack\" style=\"align-items:flex-start\"><div class=\"grow\"><span class=\"lbl\">نجوم المهارة</span>'+starPick('f_sm','sm',p.sm||3)+'</div></div>';",1),
+ ("<div class=\"mt\" style=\"display:flex;gap:16px;justify-content:center;margin-top:8px\">","<div class=\"mt skillrow\" style=\"display:flex;gap:16px;justify-content:center;margin-top:8px\">",1),
+ # ===== اللاعب يسجّل بياناته =====
+ ("'<div class=\"m-foot\"><button class=\"btn gray\" id=\"meSkip\"","'<div style=\"text-align:center;margin:12px 0 0\"><button type=\"button\" class=\"lnk\" id=\"selfRegLink\" style=\"background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer\" onclick=\"closeModal();setTimeout(openSelfReg,250)\">ما لقيت اسمي؟ سجّل بياناتك</button></div><div class=\"m-foot\"><button class=\"btn gray\" id=\"meSkip\"",1),
+ ("<button class=\"round-btn\" id=\"addPlayer\" onclick=\"openPlayerForm()\" aria-label=\"إضافة لاعب\">'+ic('plus','s')+'</button></div>':'');","<button class=\"round-btn\" id=\"addPlayer\" onclick=\"openPlayerForm()\" aria-label=\"إضافة لاعب\">'+ic('plus','s')+'</button></div>':(myId()?'':'<button class=\"btn sm tinted\" id=\"selfRegBtn\" onclick=\"openSelfReg()\">سجّل بياناتك</button>'));",1),
+ ("<button class=\"lnk\" id=\"myAgeBtn\" style=\"background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer\" onclick=\"editMyAge()\">✎ '+(p.age?'تعديل عمري':'أضف عمري')+'</button>","<button class=\"lnk\" id=\"myAgeBtn\" style=\"background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer\" onclick=\"openSelfReg(\\''+id+'\\')\">✎ تعديل بياناتي</button>",1),
  ('تمرين ساف','تمريني',4),
 ]
 for old,new,n in CHANGES:
