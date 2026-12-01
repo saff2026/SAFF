@@ -1,13 +1,15 @@
 /* ===== طبقة الرياضات (تُحقن في sports.html وقت البناء من sports-layer.js) ===== */
+var SPORT_CROWD_Q=null;
 var SPORTS = {
   football:{ar:'كرة القدم',ic:'⚽',defPos:'CM',sbxPos:['GK','CB','CM','ST','LW','RB','CM','ST','CB','RW'],cfg:false},
   volleyball:{defSize:6,ar:'الكرة الطائرة',ic:'🏐',defPos:'OH',sbxPos:['SET','OH','MB','OPP','LIB','OH','MB','OPP','SET','OH'],cfg:true,
     POS:{SET:{ar:'معدّ'},OH:{ar:'ضارب جناح'},OPP:{ar:'ضارب معاكس'},MB:{ar:'صاد وسط'},LIB:{ar:'ليبرو'}},
     POS_ORDER:['SET','OH','OPP','MB','LIB'],
     POS_GROUP:{SET:'mid',OH:'att',OPP:'att',MB:'def',LIB:'gk'},
-    ATTR:{pac:'السرعة',sho:'الضرب',pas:'الإعداد',dri:'الإرسال',def:'الاستقبال والدفاع',phy:'الصد والقفز'},
-    ATTR_KEYS:['pac','sho','pas','dri','def','phy'],
-    W:{SET:{pas:.5,dri:.15,def:.15,pac:.1,phy:.1}, OH:{sho:.4,def:.2,dri:.15,phy:.15,pac:.1}, OPP:{sho:.5,phy:.2,dri:.15,pac:.15}, MB:{phy:.4,sho:.25,pac:.2,def:.15}, LIB:{def:.6,pas:.25,pac:.15}},
+    ATTR:{sho:'الضرب',dri:'الإرسال',def:'الاستقبال',pas:'الإعداد',phy:'الصد'},
+    ATTR_KEYS:['sho','dri','def','pas','phy'],
+    CROWD_Q:{sho:'مين أقوى ضارب؟',dri:'مين أقوى في الإرسال؟',def:'مين أفضل في الاستقبال؟',pas:'مين أفضل معدّ؟',phy:'مين أقوى في الصد؟'},
+    W:{SET:{pas:.5,def:.2,dri:.2,phy:.05,sho:.05}, OH:{sho:.45,def:.25,dri:.2,phy:.1}, OPP:{sho:.55,phy:.2,dri:.15,def:.1}, MB:{phy:.45,sho:.35,dri:.1,def:.1}, LIB:{def:.6,pas:.3,dri:.1}},
     FORMS:{4:{'4':[['LIB','SET'],['OH','MB']]}, 5:{'5':[['LIB','SET'],['OH','MB','OPP']]}, 6:{'5-1':[['OH','LIB','SET'],['OH','MB','OPP']], '6-2':[['OH','LIB','SET'],['MB','OPP','SET']]}}},
   padel:{defSize:2,ar:'البادل',ic:'🎾',defPos:'RT',sbxPos:['RT','LF','RT','LF','RT','LF','RT','LF','RT','LF'],cfg:true,
     POS:{RT:{ar:'يمين (درايف)'},LF:{ar:'يسار (ريفيس)'}},
@@ -21,7 +23,7 @@ var SPORTS = {
 (function(){
   var c=SPORTS[SPORT]; if(!c||!c.cfg)return;
   POS=c.POS; POS_ORDER=c.POS_ORDER; POS_GROUP=c.POS_GROUP; ATTR=c.ATTR; ATTR_KEYS=c.ATTR_KEYS; W=c.W; FORMS=c.FORMS; OLD_POS={};
-  TRAITS=[]; TRAIT_POS={};
+  TRAITS=[]; TRAIT_POS={}; SPORT_CROWD_Q=c.CROWD_Q||null;
 })();
 var SETS_SPORT=(SPORT==='volleyball'||SPORT==='padel');
 var SPORT_CAPS=[['all','الكل'],['gk','حراس'],['def','دفاع'],['mid','وسط'],['att','هجوم']], SPORT_GROUPS=[['gk','حراس المرمى'],['def','الدفاع'],['mid','الوسط'],['att','الهجوم']];

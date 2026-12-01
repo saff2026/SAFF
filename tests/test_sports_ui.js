@@ -17,6 +17,9 @@ const SPORT = process.argv[2], THEME = process.argv[3]||'light';
   await page.click('#addPlayer');
   const formTxt=await page.textContent('#modal');
   ok(formTxt.includes('اليد المفضلة')&&!formTxt.includes('القدم'),'النموذج: «اليد المفضلة» وبدون القدم');
+  const sl=await page.$$eval('#f_attrs .slider span',e=>e.map(x=>x.textContent.trim()));
+  if(SPORT==='volleyball'){ ok(JSON.stringify(sl)===JSON.stringify(['الضرب','الإرسال','الاستقبال','الإعداد','الصد']),'طاقات الطائرة في النموذج: '+sl.join('، ')); ok(!sl.includes('السرعة')&&!formTxt.includes('القفز')&&!formTxt.includes('اللياقة'),'بدون السرعة والقفز واللياقة'); }
+  else ok(sl.length===6,'طاقات البادل 6: '+sl.join('، '));
   await page.click('#ov .m-x'); await page.waitForTimeout(300);
   for(let i=0;i<N;i++){ await page.click('#addPlayer'); await page.fill('#f_name','لاعب '+(i+1)); await page.fill('#f_age','25'); await page.selectOption('#f_pos',pk[i%pk.length]); await page.click('#f_save'); await page.waitForTimeout(40); }
   await page.waitForTimeout(100);
@@ -37,6 +40,7 @@ const SPORT = process.argv[2], THEME = process.argv[3]||'light';
   const prof=await page.textContent('#modal');
   ok(!prof.includes('القدم')&&!prof.includes('أهداف')&&!prof.includes('صناعات')&&!prof.includes('تعادل'),'ملف اللاعب بدون قدم/أهداف/صناعات/تعادل');
   ok(prof.includes('اليد:')&&prof.includes('نسبة الفوز'),'ملف اللاعب: اليد ونسبة الفوز');
+  if(SPORT==='volleyball'){ ok(!prof.includes('السرعة')&&!prof.includes('القفز')&&prof.includes('الضرب')&&prof.includes('الصد'),'ملف لاعب الطائرة: طاقاته الجديدة بدون سرعة وقفز'); const ovs=await page.evaluate(()=>playersArr().map(p=>ovr(p))); ok(ovs.every(o=>o>=1&&o<=99),'التقييمات بين 1 و99'); const q=await page.evaluate(()=>CROWD_ATTRS.map(a=>CROWD_Q[a]).join('|')); ok(q.indexOf('ضارب')>=0&&q.indexOf('التسديد')<0,'أسئلة تقييم الزملاء بالطائرة: '+q); }
   await page.click('#ov .m-x'); await page.waitForTimeout(300);
   // التمرين والمؤقت
   await page.click('[data-t=session]'); await page.waitForTimeout(100);

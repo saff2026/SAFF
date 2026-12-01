@@ -80,6 +80,15 @@ CHANGES=[
  ('<div class="org" onclick="sportMenu()" style="cursor:pointer"><span id="sportIc"></span> تمريني</div>','<div class="org" onclick="sportMenu()" style="cursor:pointer"><span id="sportIc"></span> <span id="grpName">تمريني</span></div>',1),
  ("'saff_sp_coach'","'saff_sp_coach_'+GID",3),
  ("function lk(k){return SBX&&/^saff_sp_(me|meh|me_skip|tour)$/.test(k)?k+'_sbx':k;}","function lk(k){if(/^saff_sp_(me|meh|me_skip)$/.test(k))k=k+'_'+GID; return SBX&&/^saff_sp_(me|meh|me_skip|tour)/.test(k)?k+'_sbx':k;}",1),
+
+ # ===== الطاقات حسب الرياضة (بدل القائمة الثابتة للكورة) =====
+ ("return ['pac','sho','pas','dri','def','phy'].concat(pr.indexOf('GK')>0?['gk']:[])","return ATTR_KEYS.filter(function(k){return k!=='gk';}).concat(pr.indexOf('GK')>0?['gk']:[])",1),
+ ("var CROWD_ATTRS=['pac','sho','pas','dri','def','phy'],","var CROWD_ATTRS=ATTR_KEYS.filter(function(k){return k!=='gk';}),",1),
+ ("phy:'مين أقوى بدنياً؟'};","phy:'مين أقوى بدنياً؟'}; if(SPORT_CROWD_Q)CROWD_Q=SPORT_CROWD_Q;",1),
+ ("var a=CROWD_ATTRS[(a0+i)%6],","var a=CROWD_ATTRS[(a0+i)%CROWD_ATTRS.length],",1),
+ ("keys=['pac','sho','pas','dri','def','phy'].concat(gk?['gk']:[]);","keys=ATTR_KEYS.filter(function(k){return k!=='gk';}).concat(gk?['gk']:[]);",1),
+ ("if(['pac','sho','pas','dri','def','phy'].every(function(k){return (p.attrs||{})[k]===60;}))","if(ATTR_KEYS.filter(function(k){return k!=='gk';}).every(function(k){return (p.attrs||{})[k]===60;}))",1),
+ ("var SORT_KEYS=['ovr','pac','sho','pas','dri','def','phy','gk','age','name'];","var SORT_KEYS=['ovr'].concat(ATTR_KEYS,['age','name']);",1),
  ('تمرين ساف','تمريني',4),
 ]
 for old,new,n in CHANGES:
