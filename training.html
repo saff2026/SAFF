@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261129111618';
+var BUILD='20261202212203';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -831,8 +831,15 @@ var POS_ORDER = ['GK','CB','RB','LB','CM','RW','LW','ST'];
 var POS_GROUP = {GK:'gk',CB:'def',RB:'def',LB:'def',CM:'mid',RW:'att',LW:'att',ST:'att'};
 var ATTR = {pac:'السرعة',sho:'التسديد',pas:'التمرير',dri:'المراوغة',def:'الدفاع',phy:'البدنية',gk:'الحراسة'};
 var ATTR_KEYS = ['pac','sho','pas','dri','def','phy','gk'];
+// طاقات الحارس الست: الارتماء، الإمساك، الركل، رد الفعل، السرعة (pac)، التمركز
+ATTR.dv='الارتماء'; ATTR.hn='الإمساك'; ATTR.kc='الركل'; ATTR.rf='رد الفعل'; ATTR.ps='التمركز';
+var GK_EXTRA=['dv','hn','kc','rf','ps'], GK_ATTRS=['dv','hn','kc','rf','pac','ps'];
+var W_GK_OUT={gk:.8,pas:.2}; // لاعب ملعب يحرس احتياط: الحراسة + التمرير
+// تعبئة طاقات الحارس الناقصة (الحراس القدامى: من «الحراسة» و«التمرير» عشان تقييمهم ما يتغير)
+function gkFill(a){var b=(+a.gk||0)>=50?+a.gk:60;['dv','hn','rf','ps'].forEach(function(k){if(typeof a[k]!=='number')a[k]=b;});if(typeof a.kc!=='number')a.kc=typeof a.pas==='number'?a.pas:60;}
+function gkCore(a){return Math.round(a.dv*.25+a.hn*.25+a.rf*.3+a.ps*.2);}
 var W = {
-  GK:{gk:.8,pas:.2},
+  GK:{dv:.2,hn:.2,kc:.2,rf:.2,ps:.2}, // السرعة تنعرض بس ما تدخل في تقييم الحارس
   CB:{def:.5,phy:.3,pas:.1,pac:.1},
   RB:{def:.35,pac:.3,pas:.2,phy:.15},
   LB:{def:.35,pac:.3,pas:.2,phy:.15},
@@ -894,6 +901,7 @@ function normalize(d){
     // المراكز الملغاة (صانع ألعاب، وسط دفاعي) تصير «وسط»
     if(OLD_POS[p.pos]){p.pos=OLD_POS[p.pos];p._mig=true;} if(OLD_POS[p.pos2]){p.pos2=OLD_POS[p.pos2];p._mig=true;} if(p.pos2&&p.pos2===p.pos){p.pos2='';p._mig=true;} if(!POS[p.pos]){p.pos='CM';p._mig=true;}
     ATTR_KEYS.forEach(function(a){ if(typeof p.attrs[a]!=='number') p.attrs[a]= a==='gk'?25:60; });
+    if(p.pos==='GK'&&POS.GK) gkFill(p.attrs); // الحراس القدامى: طاقاتهم الست تنحسب من «الحراسة» و«التمرير»
     p.sm=clamp(Math.round(+p.sm||3),1,5); p.wf=clamp(Math.round(+p.wf||3),1,5);
     out.players[k]=p;
   });
@@ -1028,7 +1036,7 @@ function neverOf(p){var n=(p&&p.never)||{},o={};if(p&&p.pos==='GK')return o;Obje
 function prefRank(p,pos){return prefsOf(p).indexOf(pos);}
 function ovrAt(p,pos){
   if(!p||!W[pos])return 0;
-  var w=W[pos],s=0; for(var k in w) s+=w[k]*(p.attrs[k]||0);
+  var w=W[pos],s=0; if(pos==='GK'&&(p.pos!=='GK'||typeof p.attrs.dv!=='number'))w=W_GK_OUT; for(var k in w) s+=w[k]*(p.attrs[k]||0);
   s=Math.round(s);
   var i=prefRank(p,pos);
   if(i!==0) s -= i===1?2:i===2?3:i===3?4:(neverOf(p)[pos]?10:6);
@@ -1038,10 +1046,10 @@ function ovr(p){return ovrAt(p,p.pos);}
 // لون خط الطاقة حسب الرقم
 function barCls(v){return v>=80?'b1':v>=70?'b2':v>=60?'b3':v>=50?'b4':'b5';}
 function tier(o){return o>=80?'t-gold':o>=70?'t-silver':'t-bronze';}
-function keyAttrs(pos){if(pos==='GK')return ['gk','pas'];var w=W[pos]||W.CM;return Object.keys(w).sort(function(a,b){return w[b]-w[a];}).slice(0,3);}
+function keyAttrs(pos){if(pos==='GK')return ['rf','dv','hn'];var w=W[pos]||W.CM;return Object.keys(w).sort(function(a,b){return w[b]-w[a];}).slice(0,3);}
 // الطاقات المهمة للاعب: الحارس = الحراسة + التمرير فقط
-function relAttrs(p){ var pr=prefsOf(p); if(p.pos==='GK') return pr.length>1?['gk','pas','pac','sho','dri','def','phy']:['gk','pas']; return ['pac','sho','pas','dri','def','phy'].concat(pr.indexOf('GK')>0?['gk']:[]); }
-function cardAttrs(p){ var r=relAttrs(p); return r.length>6?(p.pos==='GK'?['gk','pas','pac','dri','def','phy']:['pac','sho','pas','dri','def','gk']):r; }
+function relAttrs(p){ var pr=prefsOf(p); if(p.pos==='GK') return GK_ATTRS.slice(); return ['pac','sho','pas','dri','def','phy'].concat(pr.indexOf('GK')>0?['gk']:[]); }
+function cardAttrs(p){ if(p.pos==='GK'&&POS.GK)return ['dv','rf','hn','pac','kc','ps']; /* عمودين مثل بطاقة فيفا: الارتماء/الإمساك/الركل · رد الفعل/السرعة/التمركز */ var r=relAttrs(p); return r.length>6?(p.pos==='GK'?['gk','pas','pac','dri','def','phy']:['pac','sho','pas','dri','def','gk']):r; }
 function playersArr(){return vals(S.players).filter(function(p){return !p.hidden;});} // المخفيين ما يطلعون في أي مكان (وسجلهم القديم باقي)
 function hiddenPlayers(){return vals(S.players).filter(function(p){return p.hidden;}).sort(function(a,b){return a.name.localeCompare(b.name,'ar');});}
 function setHidden(id,on){
@@ -1638,7 +1646,7 @@ function cmpInner(){
   var A=P(CMP.a), B=P(CMP.b), h=mh('مقارنة لاعبين');
   h+='<div class="cmp-top"><div class="cmp-side">'+cmpHead(CMP.a)+cmpSel('a')+'</div><button class="cmp-vs" id="cmpSwap" onclick="cmpSwap()" aria-label="تبديل">⇄</button><div class="cmp-side">'+cmpHead(CMP.b)+cmpSel('b')+'</div></div>';
   if(!A||!B){ setModal(h+'<div class="foot" style="text-align:center;margin-top:14px">اختر لاعبين عشان تشوف المقارنة.</div>'); return; }
-  var gk=A.pos==='GK'||B.pos==='GK', keys=['pac','sho','pas','dri','def','phy'].concat(gk?['gk']:[]);
+  var gk=A.pos==='GK'||B.pos==='GK', keys=['pac','sho','pas','dri','def','phy'].concat(gk?['gk']:[]); if(A.pos==='GK'&&B.pos==='GK'&&POS.GK)keys=GK_ATTRS.slice();
   var wa=0, wb=0; keys.forEach(function(k){var x=A.attrs[k],y=B.attrs[k]; if(x>y)wa++; else if(y>x)wb++;});
   h+='<div class="card pad cmp-sum" id="cmpSum">'+(wa===wb?'متعادلين في الطاقات: كل واحد أفضل في '+cnt(wa,'طاقة'):'<b>'+esc((wa>wb?A:B).name.split(' ')[0])+'</b> أفضل في '+cnt(Math.max(wa,wb),'طاقة')+' من '+keys.length)+'</div>';
   h+=gh('الطاقات')+'<div class="card pad cmp-card" id="cmpAttrs">'+cmpRow('التقييم العام',ovr(A),ovr(B),{max:99})+keys.map(function(k){return cmpRow(ATTR[k],A.attrs[k],B.attrs[k],{max:99});}).join('')+'</div>';
@@ -1857,7 +1865,7 @@ function crowdAdminInner(){
 }
 // سجل تعديلات الطاقات خارج التمارين (تقييم الزملاء أو تعديل مجلس الإدارة)
 function histEntry(kind,p,newAttrs,at){
-  var d={}; ATTR_KEYS.forEach(function(k){var x=(+newAttrs[k]||0)-(+p.attrs[k]||0); if(x)d[k]=x;}); if(!Object.keys(d).length)return null;
+  var d={}; ATTR_KEYS.concat(p.pos==='GK'&&POS.GK?GK_EXTRA:[]).forEach(function(k){if(k==='gk'&&p.pos==='GK')return; var x=(+newAttrs[k]||0)-(+p.attrs[k]||0); if(x)d[k]=x;}); if(!Object.keys(d).length)return null;
   return {t:kind,at:at,d:d,ovrB:ovr(p),ovrA:ovr({pos:p.pos,pos2:p.pos2,pos3:p.pos3,pos4:p.pos4,never:p.never,attrs:newAttrs})};
 }
 function attrChips(d){return Object.keys(d||{}).filter(function(k){return d[k]&&ATTR[k];}).sort(function(a,b){return Math.abs(d[b])-Math.abs(d[a]);}).map(function(k){var v=d[k];return '<span class="tag '+(v>0?'on':'')+'" style="'+(v<0?'color:var(--red)':'')+'">'+ATTR[k]+' <span class="ltr">'+(v>0?'+':'')+v+'</span></span>';}).join(' ');}
@@ -1932,7 +1940,7 @@ function sessionChanges(s){
     dO=clamp(dO,-3,3);
     // التوزيع على طاقات المركز
     var u={};
-    if(p.pos==='GK'){ u={gk:.8,pas:.2+.1*a}; }
+    if(p.pos==='GK'){ u={dv:.2,hn:.2,kc:.2+.1*a,rf:.2,ps:.2}; }
     else { var w=W[p.pos]; Object.keys(w).forEach(function(k){u[k]=w[k];}); u.sho=(u.sho||0)+.12*g; u.pas=(u.pas||0)+.12*a; }
     var su=0; Object.keys(u).forEach(function(k){su+=u[k];}); Object.keys(u).forEach(function(k){u[k]/=su;});
     var wsum=0, Wp=W[p.pos]; Object.keys(u).forEach(function(k){wsum+=(Wp[k]||0)*u[k];});
@@ -2281,6 +2289,7 @@ var pf=null;
 function openPlayerForm(id){
   if(!isCoach)return;
   var p=id?clone(P(id)):{name:'',num:'',age:'',foot:'R',sm:3,wf:3,pos:'CM',pos2:'',attrs:{pac:60,sho:60,pas:60,dri:60,def:60,phy:60,gk:25}};
+  var FK=ATTR_KEYS.concat(POS.GK?GK_EXTRA:[]); if(POS.GK)gkFill(p.attrs);
   pf={id:id||null,p:p};
   var h=mh(id?'تعديل اللاعب':'لاعب جديد');
   h+='<div class="photo-edit"><div id="f_pv">'+pfPhotoBox()+'</div><div class="hstack"><label class="btn sm tinted" style="cursor:pointer">'+ic('cam','xs')+'اختيار صورة<input type="file" accept="image/*" id="f_file" style="display:none" onchange="pickPhoto(this)"></label><button type="button" class="btn sm gray" id="f_adjphoto" onclick="adjustPhoto()">ضبط</button><button type="button" class="btn sm gray" id="f_rmphoto" onclick="pf.p.photo=\'\';document.getElementById(\'f_pv\').innerHTML=pfPhotoBox()">إزالة</button></div></div>';
@@ -2298,7 +2307,7 @@ function openPlayerForm(id){
        return '<div class="cell prow"><span class="prank num">'+(i+1)+'</span><div class="body"><div class="s">'+x[2]+'</div></div><select class="field" id="'+x[0]+'" onchange="pfPrefs()">'+posOptions(p[x[1]]||'',i>0)+'</select></div>';}).join('')+'</div>';
   h+='<div class="foot" id="f_gkNote" style="margin-top:6px;display:none">الحارس يلعب حارس فقط، والتوزيع ما يحطه في الملعب.</div>';
   h+='<span class="lbl" id="f_neverLbl">ما يلعب فيها أبداً</span><div class="chips" id="f_never"></div><div class="foot" id="f_neverFoot" style="margin-top:6px">التوزيع التلقائي ما يحطه في هذي المراكز.</div>';
-  h+='<span class="lbl">الطاقات</span><div class="card" id="f_attrs">'+ATTR_KEYS.map(function(a){
+  h+='<span class="lbl">الطاقات</span><div class="card" id="f_attrs">'+FK.map(function(a){
       return '<div class="slider" data-a="'+a+'"><span>'+ATTR[a]+'</span><input type="range" min="20" max="99" value="'+p.attrs[a]+'" id="f_'+a+'" oninput="pf.p.attrs.'+a+'=+this.value;document.getElementById(\'fv_'+a+'\').textContent=this.value;pfOvr()"><b class="num" id="fv_'+a+'">'+p.attrs[a]+'</b></div>';
     }).join('')+'</div><div class="foot" id="f_note"></div>';
   h+='<div class="card" style="margin-top:14px"><div class="cell"><div class="body"><div class="t">التقييم العام</div><div class="s">في مركزه الأساسي</div></div><b class="num" id="f_ovr" style="font-size:28px;color:var(--tint)">'+ovr(p)+'</b></div></div>';
@@ -2477,10 +2486,11 @@ function bulkSave(){
   putMany(m); closeModal(); toast('تم حفظ '+cnt(n,'صورة')); BULK=[];
 }
 function pfVis(){
-  var r=relAttrs(pf.p), vis=[];
-  document.querySelectorAll('#f_attrs .slider').forEach(function(el){var on=r.indexOf(el.getAttribute('data-a'))>=0;el.style.display=on?'':'none';if(on)vis.push(el);});
+  var r=relAttrs(pf.p), vis=[], box=document.getElementById('f_attrs');
+  document.querySelectorAll('#f_attrs .slider').forEach(function(el){var on=r.indexOf(el.getAttribute('data-a'))>=0;el.style.display=on?'':'none';});
+  r.forEach(function(a){var el=box&&box.querySelector('.slider[data-a="'+a+'"]'); if(el){box.appendChild(el);vis.push(el);}}); // بنفس ترتيب البطاقة
   vis.forEach(function(el,i){el.style.borderTop=i?'':'none';});
-  document.getElementById('f_note').textContent=pf.p.pos==='GK'?'تقييم الحارس يُحسب من الحراسة والتمرير فقط.':'التقييم العام يُحسب تلقائياً حسب المركز.';
+  document.getElementById('f_note').textContent=pf.p.pos==='GK'?'تقييم الحارس يُحسب من الارتماء والإمساك والركل ورد الفعل والتمركز (السرعة ما تدخل في التقييم).':'التقييم العام يُحسب تلقائياً حسب المركز.';
 }
 function pfPos(){var v=document.getElementById('f_pos').value;pf.p.pos=v; if(v==='GK'&&pf.p.attrs.gk<50){pf.p.attrs.gk=60;var r=document.getElementById('f_gk');r.value=60;document.getElementById('fv_gk').textContent=60;} pfOvr();}
 // يقرأ ترتيب المراكز من القوائم ويشيل التكرار والفراغات
@@ -2515,7 +2525,7 @@ function savePlayer(){
   var dup=playersArr().filter(function(x){return x.id!==pf.id&&x.name===p.name;});
   if(dup.length){toast('⚠️ يوجد لاعب بنفس الاسم');return;}
   var id=pf.id||uid('p'); var tr={}; TRAITS.forEach(function(x){if((p.traits||{})[x[0]])tr[x[0]]=true;}); var rec={joker:FEAT_JOKER&&p.joker?true:null,name:p.name,age:p.age,foot:p.foot,traits:tr,sm:clamp(+p.sm||3,1,5),wf:clamp(+p.wf||3,1,5),pos:p.pos,pos2:p.pos2,pos3:p.pos3,pos4:p.pos4,never:nv,attrs:p.attrs,created:p.created||Date.now()}; if(p.carry)rec.carry=p.carry; if(p.hidden)rec.hidden=true; if(p.hist)rec.hist=p.hist; if(pf.id&&P(pf.id)){ var he=histEntry('edit',P(pf.id),p.attrs,Date.now()); if(he){ rec.hist=Object.assign({},rec.hist||{}); rec.hist['h'+he.at]=he; } } if(p.crowdAdj)rec.crowdAdj=p.crowdAdj; var bm=document.getElementById('f_bm').value, bd=document.getElementById('f_bd').value; if(bm&&bd)rec.bday=bm+'-'+bd; var phNew=photoSrc(p), phOld=pf.id&&P(pf.id)?photoSrc(P(pf.id)):'', phM={}; if(phNew){ rec.pv=(phNew!==phOld||!(P(pf.id)||{}).pv)?Date.now():P(pf.id).pv; if(rec.pv!==(P(pf.id)||{}).pv){phM['photos/'+id]=phNew; if(mode==='cloud')phSave(id,rec.pv,phNew);} } else if(phOld) phM['photos/'+id]=null;
-  phM['players/'+id]=rec; if(telE&&(PHONES?(PHONES[id]||'')!==telN:!!telN)){ phM['phones/'+id]=telN||null; if(PHONES){ if(telN)PHONES[id]=telN; else delete PHONES[id]; } } putMany(phM); closeModal(); toast(pf.id?'تم حفظ التعديلات':'تمت إضافة '+p.name);
+  if(p.pos==='GK'&&POS.GK){rec.attrs.gk=gkCore(rec.attrs);}else GK_EXTRA.forEach(function(k){delete rec.attrs[k];}); phM['players/'+id]=rec; if(telE&&(PHONES?(PHONES[id]||'')!==telN:!!telN)){ phM['phones/'+id]=telN||null; if(PHONES){ if(telN)PHONES[id]=telN; else delete PHONES[id]; } } putMany(phM); closeModal(); toast(pf.id?'تم حفظ التعديلات':'تمت إضافة '+p.name);
 }
 function deletePlayer(id){
   askConfirm('<b>حذف '+esc(pname(id))+'؟</b><br><span class="small">سجله في التمارين القديمة يبقى باسم «لاعب محذوف».</span>',function(){putMany({['players/'+id]:null,['photos/'+id]:null,['phones/'+id]:null});closeModal();toast('تم الحذف');},'حذف');
@@ -3407,9 +3417,10 @@ function drawLineup2(s,ph){
   var lg=c.createLinearGradient(0,0,0,H); lg.addColorStop(0,'rgba(255,255,255,0)'); lg.addColorStop(.16,'rgba(255,255,255,.3)'); lg.addColorStop(.84,'rgba(255,255,255,.3)'); lg.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=lg; c.fillRect(W/2-1,0,2,H);
   var hg=c.createLinearGradient(0,0,0,118); hg.addColorStop(0,'rgba(0,0,0,.6)'); hg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=hg; c.fillRect(0,0,W,118);
   // العنوان
-  var ttl='تشكيلة تمرين ساف'+(s.num?' #'+s.num:'');
-  txt(ttl,W/2,50,F(800,42,HF),'#fff');
-  txt([s.title||'',niceDate(s.date)+' · '+fmtStart(s)].filter(Boolean).join('  ·  '),W/2,92,F(700,20,HF),'rgba(255,255,255,.7)');
+  // العنوان: اسم التمرين، وتحته اسم التطبيق والتاريخ
+  var ttl='تشكيلة '+(s.title?s.title.trim():'التمرين'+(s.num?' #'+s.num:'')); c.font=F(800,42,HF);
+  txt(fitTxt(c,ttl,W-120),W/2,50,F(800,42,HF),'#fff');
+  txt(['تمرين ساف'+(s.title&&s.num?' #'+s.num:''),niceDate(s.date)+' · '+fmtStart(s)].join('  ·  '),W/2,92,F(700,20,HF),'rgba(255,255,255,.7)');
   var subs={A:subsOf(s,'A').filter(function(id){return P(id);}),B:subsOf(s,'B').filter(function(id){return P(id);})}, anySubs=subs.A.length||subs.B.length;
   var PT=208, PB=anySubs?968:1040;
   ['A','B'].forEach(function(t){
