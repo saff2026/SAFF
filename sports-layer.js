@@ -63,6 +63,8 @@ function mirrorMap(map){
   });
 }
 document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('sportIc');if(e)e.textContent=SPORTS[SPORT].ic;});
+// أيقونة الرياضة جنب الاسم تبقى بألوانها (العنوان ملوّن بتدرّج أخضر كان يغطّيها ويخليها دائرة خضراء)
+(function(){var st=document.createElement('style');st.textContent='#sportIc{color:initial;-webkit-text-fill-color:initial;background:none;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}';document.head.appendChild(st);})();
 
 /* ===================== المجموعات: تطبيق واحد تستخدمه عدة مجموعات =====================
    قائمة المجموعات: tm_groups/<id> = {name, created, ch: بصمة كلمة سر مجلس الإدارة}
