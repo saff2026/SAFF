@@ -901,7 +901,7 @@ function normalize(d){
     // المراكز الملغاة (صانع ألعاب، وسط دفاعي) تصير «وسط»
     if(OLD_POS[p.pos]){p.pos=OLD_POS[p.pos];p._mig=true;} if(OLD_POS[p.pos2]){p.pos2=OLD_POS[p.pos2];p._mig=true;} if(p.pos2&&p.pos2===p.pos){p.pos2='';p._mig=true;} if(!POS[p.pos]){p.pos='CM';p._mig=true;}
     ATTR_KEYS.forEach(function(a){ if(typeof p.attrs[a]!=='number') p.attrs[a]= a==='gk'?25:60; });
-    if(p.pos==='GK'&&POS.GK){ gkFill(p.attrs); p.attrs.gk=gkCore(p.attrs); }
+    if(p.pos==='GK'&&POS.GK) gkFill(p.attrs); // الحراس القدامى: طاقاتهم الست تنحسب من «الحراسة» و«التمرير»
     p.sm=clamp(Math.round(+p.sm||3),1,5); p.wf=clamp(Math.round(+p.wf||3),1,5);
     out.players[k]=p;
   });
@@ -3417,9 +3417,10 @@ function drawLineup2(s,ph){
   var lg=c.createLinearGradient(0,0,0,H); lg.addColorStop(0,'rgba(255,255,255,0)'); lg.addColorStop(.16,'rgba(255,255,255,.3)'); lg.addColorStop(.84,'rgba(255,255,255,.3)'); lg.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=lg; c.fillRect(W/2-1,0,2,H);
   var hg=c.createLinearGradient(0,0,0,118); hg.addColorStop(0,'rgba(0,0,0,.6)'); hg.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=hg; c.fillRect(0,0,W,118);
   // العنوان
-  var ttl='تشكيلة تمرين نخبة السبت'+(s.num?' #'+s.num:'');
-  txt(ttl,W/2,50,F(800,42,HF),'#fff');
-  txt([s.title||'',niceDate(s.date)+' · '+fmtStart(s)].filter(Boolean).join('  ·  '),W/2,92,F(700,20,HF),'rgba(255,255,255,.7)');
+  // العنوان: اسم التمرين، وتحته اسم التطبيق والتاريخ
+  var ttl='تشكيلة '+(s.title?s.title.trim():'التمرين'+(s.num?' #'+s.num:'')); c.font=F(800,42,HF);
+  txt(fitTxt(c,ttl,W-120),W/2,50,F(800,42,HF),'#fff');
+  txt(['تمرين نخبة السبت'+(s.title&&s.num?' #'+s.num:''),niceDate(s.date)+' · '+fmtStart(s)].join('  ·  '),W/2,92,F(700,20,HF),'rgba(255,255,255,.7)');
   var subs={A:subsOf(s,'A').filter(function(id){return P(id);}),B:subsOf(s,'B').filter(function(id){return P(id);})}, anySubs=subs.A.length||subs.B.length;
   var PT=208, PB=anySubs?968:1040;
   ['A','B'].forEach(function(t){

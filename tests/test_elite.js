@@ -32,7 +32,7 @@ const fs=require('fs');
   await page.waitForTimeout(100);
   ok((await page.textContent('#coachBtn')).includes('مجلس الإدارة')&&(await page.getAttribute('#coachBtn','class')).includes('coach'),'board access on');
   // add players
-  const roster=[['محمد العويس',1,32,'R','GK','',{gk:84,phy:70,pas:60,def:55}],['نواف العقيدي',21,24,'R','GK','',{gk:78}],
+  const roster=[['محمد العويس',1,32,'R','GK','',{dv:84,hn:84,rf:84,ps:84,kc:60}],['نواف العقيدي',21,24,'R','GK','',{dv:78,hn:78,rf:78,ps:78}],
    ['سالم الدوسري',10,33,'L','LW','ST',{pac:84,dri:86,sho:82,pas:78}],['فراس البريكان',9,24,'R','ST','RW',{sho:80,pac:78}],
    ['سعود عبدالحميد',12,26,'R','RB','RW',{pac:82,def:72}],['علي البليهي',5,35,'R','CB','',{def:80,phy:78}],
    ['حسان تمبكتي',4,25,'R','CB','CM',{def:79,phy:80}],['ياسر الشهراني',13,33,'L','LB','LW',{def:73,pac:74}],
