@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261204135413';
+var BUILD='20261204225522';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -2743,7 +2743,7 @@ function openPlayerInner(id){
   else if(isCoach) h+='<div style="text-align:center;margin:4px 0 8px"><button class="lnk" id="profInjAdd" style="background:none;border:none;color:var(--red);font-size:15px;font-weight:700;cursor:pointer" onclick="IF=null;openInjForm();IF.id=\''+id+'\';injFormInner()">🩹 تسجيل إصابة</button></div>';
   if(isBday(p)) h+='<div class="bd-prof" id="profBday">🎉 عيد ميلاد سعيد يا '+esc(p.name.split(' ')[0])+'! 🎂</div>';
   var pw=isCoach?potmWins(id):[]; if(pw.length) h+='<div class="potm-prof" id="profPotm"><span class="pp-m">🏅</span><div><b>لاعب الشهر'+(pw.length>1?' <span class="num ltr" dir="ltr">×'+pw.length+'</span>':'')+'</b><span>'+pw.map(function(ym){return ymName(ym)+' '+ym.slice(0,4);}).join(' · ')+'</span></div></div>';
-  if(!isCoach&&myId()===id) h+='<div style="text-align:center;margin:4px 0 8px"><button class="lnk" id="myAgeBtn" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openSelfReg(\''+id+'\')">✎ تعديل بياناتي</button></div>';
+  if(!isCoach&&myId()===id) h+='<div style="text-align:center;margin:4px 0 8px"><button class="lnk" id="myAgeBtn" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openSelfReg(\''+id+'\')">✎ تعديل بياناتي</button>'+(typeof openSelfReg==='undefined'?'<button class="lnk" id="myPhotoBtn" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer;margin-inline-start:14px" onclick="editMyPhoto()">📷 '+(photoSrc(p)?'تغيير صورتي':'أضف صورتي')+'</button>':'')+'</div>';
   if(isCoach) h+='<div class="pinrow" id="pinRow">'+(hasPin(id)?'<span>🔒 عنده كلمة سر</span><button class="lnk" id="pinReset" onclick="resetPin(\''+id+'\')">إعادة تعيين كلمة السر</button>':'<span>🔓 ما اختار كلمة سر بعد</span>')+'</div>';
   h+='<div class="card sgrid" style="margin-top:16px">'+
     '<div><b class="num">'+st.apps+'</b><span>'+nounFor(st.apps,'تمرين')+'</span></div>'+(SETS_SPORT?'<div><b class="num">'+st.w+'</b><span>فوز</span></div><div><b class="num">'+st.l+'</b><span>خسارة</span></div>':'<div><b class="num">'+st.goals+'</b><span>'+nounFor(st.goals,'هدف')+'</span></div><div><b class="num">'+st.assists+'</b><span>'+nounFor(st.assists,'صناعة')+'</span></div>')+''+
@@ -2909,6 +2909,21 @@ function setLateMins(pid,v){
   var n=clamp(Math.round(+v||0),0,300); m[b+'lateMins/'+pid]=n; m[b+'lateSet/'+pid]=n>0; if(!s.checkin[pid])m[b+'checkin/'+pid]=Date.now(); m[b+'absent/'+pid]=null;
   putMany(m); toast(n>0?pname(pid)+' — متأخر '+cnt(n,'دقيقة'):pname(pid)+' — في الوقت');
 }
+/* ---------- اللاعب يغيّر صورته بنفسه ---------- */
+var myPh=null;
+function editMyPhoto(){ var me=myId(); if(!me){askMe();return;} var p=P(me); if(!p)return;
+  myPh={old:photoSrc(p)||''}; pf={id:me,p:{name:p.name,photo:myPh.old}};
+  var h=mh('صورتي')+'<div class="photo-edit"><div id="f_pv">'+pfPhotoBox()+'</div><div class="hstack"><label class="btn sm tinted" id="mp_pick" style="cursor:pointer">'+ic('cam','xs')+'اختيار صورة<input type="file" accept="image/*" id="f_file" style="display:none" onchange="pickPhoto(this)"></label>'+
+    '<button type="button" class="btn sm gray" id="mp_adj" onclick="adjustPhoto()">ضبط</button><button type="button" class="btn sm gray" id="mp_del" onclick="pf.p.photo=\'\';document.getElementById(\'f_pv\').innerHTML=pfPhotoBox()">إزالة</button></div></div>'+
+    '<div class="foot" style="text-align:center">اختر صورة واضحة لوجهك، وتقدر تضبطها قبل الحفظ.</div>'+
+    '<div class="m-foot"><button class="btn" id="mp_save" onclick="saveMyPhoto()">حفظ</button></div>';
+  openModal(h);
+}
+function saveMyPhoto(){ var me=myId(); if(!me||!myPh)return; var nu=photoSrc(pf.p)||'';
+  if(nu===myPh.old){closeModal();return;}
+  if(nu){ var v=Date.now(); putVote('photos/'+me,nu); putVote('players/'+me+'/pv',v); if(mode==='cloud')phSave(me,v,nu); }
+  else { putVote('photos/'+me,null); putVote('players/'+me+'/pv',null); }
+  closeModal(); toast(nu?'تم تحديث صورتك 📷':'تمت إزالة صورتك'); }
 /* ---------- اللاعب يعدّل عمره بنفسه ---------- */
 function editMyAge(){ var me=myId(); if(!me){askMe();return;} var p=P(me); if(!p)return;
   openModal(mh('عمرك')+'<div class="card pad"><div class="lg-l">كم عمرك؟</div><input class="field num" id="ageIn" inputmode="numeric" maxlength="2" style="text-align:center;font-size:24px;font-weight:800" value="'+(p.age||'')+'" placeholder="مثلاً 27" oninput="this.value=arNum(this.value).replace(/\\./g,\'\').slice(0,2)" onkeydown="if(event.key===\'Enter\')saveMyAge()"></div><div class="m-foot"><button class="btn" id="ageSave" onclick="saveMyAge()">حفظ</button></div>');
