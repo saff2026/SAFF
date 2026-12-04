@@ -27,13 +27,15 @@ const KEY = APP==='elite'?'saff_el_coach':'saff_tr_coach';
     if(!coach){
       ok(r.badge==='','اللاعب: ما فيه وسام 🏅 جنب اسم الفائز');
       ok(!r.home.includes('potmWin'),'اللاعب: ما فيه بطاقة الفائز في الرئيسية');
+      ok(r.home.includes('potmClosed')&&r.home.includes('انتهى التصويت')&&r.home.includes('ستُعلن في الملعب')&&!r.home.includes('الفائز'),'اللاعب: بطاقة «انتهى التصويت · النتيجة ستُعلن في الملعب» بدون اسم الفائز');
+      ok(await page.isVisible('#potmClosed'),'اللاعب: البطاقة ظاهرة في الرئيسية');
       await page.evaluate(()=>openPlayer('w1')); await page.waitForTimeout(300);
       ok(!(await page.$('#profPotm')),'اللاعب: ملف الفائز ما فيه «لاعب الشهر»');
       await page.evaluate(()=>{closeModal();go('players');}); await page.waitForTimeout(300);
       ok(!(await page.$('.potm-b')),'اللاعب: صفحة اللاعبين ما فيها وسام');
     } else {
       ok(r.wins===1&&r.badge.includes('🏅'),'الإدارة: الوسام يطلع لها');
-      if(r.cur===r.ym) ok(r.home.includes('potmWin')&&r.home.includes('potmPriv'),'الإدارة: بطاقة الفائز مع ملاحظة إنها للإدارة بس');
+      if(r.cur===r.ym) ok(r.home.includes('potmWin')&&r.home.includes('potmPriv')&&!r.home.includes('potmClosed'),'الإدارة: بطاقة الفائز مع ملاحظة إنها للإدارة بس');
       await page.evaluate(()=>openPlayer('w1')); await page.waitForTimeout(300);
       ok(!!(await page.$('#profPotm')),'الإدارة: ملف الفائز فيه «لاعب الشهر»');
     }
