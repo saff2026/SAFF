@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261204133648';
+var BUILD='20261204135413';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1717,7 +1717,9 @@ function potmHomeH(){
         (me?('<button class="btn sm'+(on?'':' tinted')+'" id="potm-'+id+'" onclick="potmVote(\''+ym+'\',\''+id+'\')">'+(on?ic('check','xs')+'صوتك':'صوّت')+'</button>'):'')+'</div>';});
     return h+'</div>';
   }
-  var w=isCoach?potmWinner(ym):null; if(!w)return '';
+  var w=potmWinner(ym); if(!w)return '';
+  // اللاعبين: انتهى التصويت والنتيجة تنعلن في الملعب (تبقى البطاقة أسبوع بعد نهاية التصويت)
+  if(!isCoach) return now-potmCloseTs(ym)>7*86400000?'':'<div class="card potm-card" id="potmClosed" style="margin-top:10px"><div class="cell ind">'+tile('#D4A93C','trophy')+'<div class="body"><div class="t">انتهى التصويت للاعب شهر '+ymName(ym)+'</div><div class="s">النتيجة ستُعلن في الملعب 🏟️'+(mine?' · شكراً على تصويتك':'')+'</div></div></div></div>';
   var x=st[w]||{goals:0,assists:0,mvp:0,apps:0}, tv=potmTally(ym)[w]||0;
   return '<div class="card potm-win" id="potmWin" onclick="openPlayer(\''+w+'\')"><div class="pw-k">🏅 لاعب شهر '+ymName(ym)+'</div>'+photoHTML(P(w),'avatar pw-av')+'<div class="pw-n">'+esc(pname(w))+'</div><div class="pw-s">'+potmLine(x)+(tv?' · '+cnt(tv,'صوت'):'')+'</div><div class="pw-s" id="potmPriv" style="margin-top:8px;color:#E6CC78">🔒 تشوفه الإدارة بس — اللاعبين ما يشوفونه عشان تعلنونه في الملعب</div></div>';
 }
