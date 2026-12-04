@@ -1702,7 +1702,8 @@ function potmWinner(ym){
   c.forEach(function(id){if(n[id]>n[best])best=id;}); return best;
 }
 function potmWins(id){var out=[], cur=ymOf(new Date()); for(var ym=POTM_FROM;ym<cur;ym=ymAdd(ym,1)){if(potmWinner(ym)===id)out.push(ym);} return out;}
-function potmBadge(id){var n=potmWins(id).length; return n?'<span class="potm-b" title="لاعب الشهر">🏅'+(n>1?'<b class="num" dir="ltr">×'+n+'</b>':'')+'</span>':'';}
+// الفائز بلاعب الشهر ما يطلع للاعبين في التطبيق (ينعلن في الملعب) — مجلس الإدارة بس يشوفه
+function potmBadge(id){if(!isCoach)return ''; var n=potmWins(id).length; return n?'<span class="potm-b" title="لاعب الشهر">🏅'+(n>1?'<b class="num" dir="ltr">×'+n+'</b>':'')+'</span>':'';}
 function potmLine(x){var b=[]; if(x.rN)b.push('تقييم '+(Math.round(x.rSum/x.rN*10)/10)); if(x.goals)b.push(cnt(x.goals,'هدف')); if(x.assists)b.push(cnt(x.assists,'صناعة')); if(x.mvp)b.push('أفضل لاعب '+cnt(x.mvp,'مرة')); if(!b.length)b.push(cnt(x.apps,'تمرين')); return b.join(' · ');}
 function potmHomeH(){
   var ym=potmCurYm(), now=Date.now(); if(ym<POTM_FROM)return '';
@@ -1716,9 +1717,9 @@ function potmHomeH(){
         (me?('<button class="btn sm'+(on?'':' tinted')+'" id="potm-'+id+'" onclick="potmVote(\''+ym+'\',\''+id+'\')">'+(on?ic('check','xs')+'صوتك':'صوّت')+'</button>'):'')+'</div>';});
     return h+'</div>';
   }
-  var w=potmWinner(ym); if(!w)return '';
+  var w=isCoach?potmWinner(ym):null; if(!w)return '';
   var x=st[w]||{goals:0,assists:0,mvp:0,apps:0}, tv=potmTally(ym)[w]||0;
-  return '<div class="card potm-win" id="potmWin" onclick="openPlayer(\''+w+'\')"><div class="pw-k">🏅 لاعب شهر '+ymName(ym)+'</div>'+photoHTML(P(w),'avatar pw-av')+'<div class="pw-n">'+esc(pname(w))+'</div><div class="pw-s">'+potmLine(x)+(tv?' · '+cnt(tv,'صوت'):'')+'</div></div>';
+  return '<div class="card potm-win" id="potmWin" onclick="openPlayer(\''+w+'\')"><div class="pw-k">🏅 لاعب شهر '+ymName(ym)+'</div>'+photoHTML(P(w),'avatar pw-av')+'<div class="pw-n">'+esc(pname(w))+'</div><div class="pw-s">'+potmLine(x)+(tv?' · '+cnt(tv,'صوت'):'')+'</div><div class="pw-s" id="potmPriv" style="margin-top:8px;color:#E6CC78">🔒 تشوفه الإدارة بس — اللاعبين ما يشوفونه عشان تعلنونه في الملعب</div></div>';
 }
 function potmReady(ym){return !sessArr().some(function(s){return s.status!=='done'&&String(s.date||'').slice(0,7)===ym;});}
 function potmFreeze(){ // نثبّت المرشحين أول ما يفتح التصويت عشان ما يتغيرون
@@ -2739,7 +2740,7 @@ function openPlayerInner(id){
   var ij=injOf(id); if(ij) h+='<div class="inj-prof" id="profInj"'+(isCoach?' onclick="openInjForm(\''+id+'\')" style="cursor:pointer"':'')+'><span class="ip-i">🩹</span><div><b>مصاب: '+esc(ij.type||'إصابة')+'</b><span>المدة '+durTxt(ij.days)+' · العودة المتوقعة '+niceDate(ij.back)+'</span></div><span class="inj-left '+injLeftCls(ij)+'">'+injLeftTxt(ij)+'</span></div>';
   else if(isCoach) h+='<div style="text-align:center;margin:4px 0 8px"><button class="lnk" id="profInjAdd" style="background:none;border:none;color:var(--red);font-size:15px;font-weight:700;cursor:pointer" onclick="IF=null;openInjForm();IF.id=\''+id+'\';injFormInner()">🩹 تسجيل إصابة</button></div>';
   if(isBday(p)) h+='<div class="bd-prof" id="profBday">🎉 عيد ميلاد سعيد يا '+esc(p.name.split(' ')[0])+'! 🎂</div>';
-  var pw=potmWins(id); if(pw.length) h+='<div class="potm-prof" id="profPotm"><span class="pp-m">🏅</span><div><b>لاعب الشهر'+(pw.length>1?' <span class="num ltr" dir="ltr">×'+pw.length+'</span>':'')+'</b><span>'+pw.map(function(ym){return ymName(ym)+' '+ym.slice(0,4);}).join(' · ')+'</span></div></div>';
+  var pw=isCoach?potmWins(id):[]; if(pw.length) h+='<div class="potm-prof" id="profPotm"><span class="pp-m">🏅</span><div><b>لاعب الشهر'+(pw.length>1?' <span class="num ltr" dir="ltr">×'+pw.length+'</span>':'')+'</b><span>'+pw.map(function(ym){return ymName(ym)+' '+ym.slice(0,4);}).join(' · ')+'</span></div></div>';
   if(!isCoach&&myId()===id) h+='<div style="text-align:center;margin:4px 0 8px"><button class="lnk" id="myAgeBtn" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openSelfReg(\''+id+'\')">✎ تعديل بياناتي</button></div>';
   if(isCoach) h+='<div class="pinrow" id="pinRow">'+(hasPin(id)?'<span>🔒 عنده كلمة سر</span><button class="lnk" id="pinReset" onclick="resetPin(\''+id+'\')">إعادة تعيين كلمة السر</button>':'<span>🔓 ما اختار كلمة سر بعد</span>')+'</div>';
   h+='<div class="card sgrid" style="margin-top:16px">'+

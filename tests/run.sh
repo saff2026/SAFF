@@ -17,4 +17,9 @@ for t in $T; do for m in "local light" "cloud dark" "local dark" "cloud light"; 
   echo "$t $m ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH\|PAGEERR\|CONSOLE'|head -3
   [ "$f" -gt 0 ] && fail=1
 done; done
+# لاعب الشهر: الفائز مخفي عن اللاعبين
+for app in training elite; do case "$1" in ""|$app)
+  o=$(timeout 120 node tests/test_potm_hidden.js $app 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
+  echo "potm-hidden $app ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1;; esac
+done
 exit $fail
