@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261205113206';
+var BUILD='20261205191949';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -871,14 +871,14 @@ var SPORT_CROWD_Q=null;
 var SPORTS = {
   football:{ar:'كرة القدم',ic:'⚽',defPos:'CM',sbxPos:['GK','CB','CM','ST','LW','RB','CM','ST','CB','RW'],cfg:false},
   volleyball:{defSize:6,ar:'الكرة الطائرة',ic:'🏐',defPos:'OH',sbxPos:['SET','OH','MB','OPP','LIB','OH','MB','OPP','SET','OH'],cfg:true,
-    POS:{SET:{ar:'معدّ'},OH:{ar:'ضارب جناح'},OPP:{ar:'ضارب معاكس'},MB:{ar:'صاد وسط'},LIB:{ar:'ليبرو'}},
-    POS_ORDER:['SET','OH','OPP','MB','LIB'],
-    POS_GROUP:{SET:'mid',OH:'att',OPP:'att',MB:'def',LIB:'gk'},
+    POS:{SET:{ar:'معدّ'},OH:{ar:'ضارب جناح'},OPP:{ar:'ضارب معاكس'},MB:{ar:'صاد وسط'},LIB:{ar:'ليبرو'},BK:{ar:'خلفي'}},
+    POS_ORDER:['SET','OH','OPP','MB','LIB','BK'],
+    POS_GROUP:{SET:'mid',OH:'att',OPP:'att',MB:'def',LIB:'gk',BK:'gk'},
     ATTR:{sho:'الضرب',dri:'الإرسال',def:'الاستقبال',pas:'الإعداد',phy:'الصد'},
     ATTR_KEYS:['sho','dri','def','pas','phy'],
     CROWD_Q:{sho:'مين أقوى ضارب؟',dri:'مين أقوى في الإرسال؟',def:'مين أفضل في الاستقبال؟',pas:'مين أفضل معدّ؟',phy:'مين أقوى في الصد؟'},
-    W:{SET:{pas:.5,def:.2,dri:.2,phy:.05,sho:.05}, OH:{sho:.45,def:.25,dri:.2,phy:.1}, OPP:{sho:.55,phy:.2,dri:.15,def:.1}, MB:{phy:.45,sho:.35,dri:.1,def:.1}, LIB:{def:.6,pas:.3,dri:.1}},
-    FORMS:{4:{'4':[['LIB','SET'],['OH','MB']]}, 5:{'5':[['LIB','SET'],['OH','MB','OPP']]}, 6:{'5-1':[['OH','LIB','SET'],['OH','MB','OPP']], '6-2':[['OH','LIB','SET'],['MB','OPP','SET']]}}},
+    W:{SET:{pas:.5,def:.2,dri:.2,phy:.05,sho:.05}, OH:{sho:.45,def:.25,dri:.2,phy:.1}, OPP:{sho:.55,phy:.2,dri:.15,def:.1}, MB:{phy:.45,sho:.35,dri:.1,def:.1}, LIB:{def:.6,pas:.3,dri:.1}, BK:{def:.5,dri:.25,pas:.25}},
+    FORMS:{4:{'4':[['LIB','SET'],['OH','MB']]}, 5:{'5':[['LIB','SET'],['OH','MB','OPP']]}, 6:{'5-1':[['OH','LIB','SET'],['OH','MB','OPP']], '6-2':[['OH','LIB','SET'],['MB','OPP','SET']], 'تشكيلتنا':[['BK','LIB','BK'],['OH','SET','OH']]}}},
   padel:{defSize:2,ar:'البادل',ic:'🎾',defPos:'RT',sbxPos:['RT','LF','RT','LF','RT','LF','RT','LF','RT','LF'],cfg:true,
     POS:{RT:{ar:'يمين (درايف)'},LF:{ar:'يسار (ريفيس)'}},
     POS_ORDER:['RT','LF'],
@@ -895,7 +895,7 @@ var SPORTS = {
 })();
 var SETS_SPORT=(SPORT==='volleyball'||SPORT==='padel');
 var SPORT_CAPS=[['all','الكل'],['gk','حراس'],['def','دفاع'],['mid','وسط'],['att','هجوم']], SPORT_GROUPS=[['gk','حراس المرمى'],['def','الدفاع'],['mid','الوسط'],['att','الهجوم']];
-if(SPORT==='volleyball'){ SPORT_CAPS=[['all','الكل'],['att','ضاربون'],['def','صادّون'],['mid','معدّون'],['gk','ليبرو']]; SPORT_GROUPS=[['att','الضاربون'],['def','الصادّون'],['mid','المعدّون'],['gk','الليبرو']]; }
+if(SPORT==='volleyball'){ SPORT_CAPS=[['all','الكل'],['att','ضاربون'],['def','صادّون'],['mid','معدّون'],['gk','ليبرو وخلفي']]; SPORT_GROUPS=[['att','الضاربون'],['def','الصادّون'],['mid','المعدّون'],['gk','الليبرو والخلفيون']]; }
 if(SPORT==='padel'){ SPORT_CAPS=[['all','الكل'],['att','يمين'],['def','يسار']]; SPORT_GROUPS=[['att','يمين (درايف)'],['def','يسار (ريفيس)']]; }
 var DEFSIZE=SPORTS[SPORT].defSize||7, DEFPOS=SPORTS[SPORT].defPos, SBX_POS=SPORTS[SPORT].sbxPos;
 function sportMenu(){
@@ -4958,7 +4958,7 @@ function posDiagram(){
         dot(78,98,'ضارب جناح','4','#0A3528')+dot(180,98,'صاد وسط','3','#0A3528')+dot(282,98,'ضارب معاكس','2','#0A3528')+
         dot(78,286,'ضارب جناح','5','#0A3528')+dot(180,286,'ليبرو','6','#B8860B')+dot(282,286,'معدّ','1','#0A3528')+
         '<text x="180" y="418" text-anchor="middle" font-size="14" fill="#fff" font-family="Tajawal,sans-serif" opacity=".9">فريقك من تحت، والشبكة قدامك</text></svg>',
-      list:[['معدّ','يعطي الكرة للضارب ويقود الهجوم'],['ضارب جناح','يهاجم من الجهة اليسرى ويستقبل الإرسال'],['ضارب معاكس','يهاجم من الجهة اليمنى (قدّام المعدّ)'],['صاد وسط','يصدّ عند الشبكة ويهاجم الكرات السريعة'],['ليبرو','متخصص دفاع واستقبال، يلعب بالخط الخلفي بس']]};
+      list:[['معدّ','يعطي الكرة للضارب ويقود الهجوم'],['ضارب جناح','يهاجم من الجهة اليسرى ويستقبل الإرسال'],['ضارب معاكس','يهاجم من الجهة اليمنى (قدّام المعدّ)'],['صاد وسط','يصدّ عند الشبكة ويهاجم الكرات السريعة'],['ليبرو','متخصص دفاع واستقبال، يلعب بالخط الخلفي بس'],['خلفي','يلعب ورا مع الليبرو: يستقبل ويدافع ويرسل (في «تشكيلتنا»: قدّام ضاربين ومعدّ، وورا خلفيين وليبرو)']]};
   }
   if(SPORT==='padel'){
     return {
