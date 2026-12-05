@@ -25,12 +25,12 @@ const SPORT = process.argv[2], THEME = process.argv[3]||'light';
   await page.waitForTimeout(100);
   // الفلاتر
   const caps=await page.$$eval('.caps .cap',e=>e.map(x=>x.textContent.trim()));
-  const expect=SPORT==='padel'?['الكل','يمين','يسار']:['الكل','ضاربون','صادّون','معدّون','ليبرو'];
+  const expect=SPORT==='padel'?['الكل','يمين','يسار']:['الكل','ضاربون','صادّون','معدّون','ليبرو وخلفي'];
   ok(JSON.stringify(caps.slice(0,expect.length))===JSON.stringify(expect),'فلاتر المراكز: '+caps.slice(0,expect.length).join('،'));
   ok(!caps.some(c=>/حراس|دفاع|وسط|هجوم/.test(c)),'لا فلاتر كورة (حراس/دفاع/وسط/هجوم)');
   for(let i=1;i<expect.length;i++){
     await page.click('.caps .cap >> text=الكل'); await page.click('.caps .cap >> text='+expect[i]); await page.waitForTimeout(80);
-    const G={'ضاربون':'att','صادّون':'def','معدّون':'mid','ليبرو':'gk','يمين':'att','يسار':'def'}[expect[i]];
+    const G={'ضاربون':'att','صادّون':'def','معدّون':'mid','ليبرو وخلفي':'gk','يمين':'att','يسار':'def'}[expect[i]];
     const n=(await page.$$('.pcard')).length, want=await page.evaluate(g=>playersArr().filter(p=>POS_GROUP[p.pos]===g).length,G);
     ok(n===want&&n>0,'فلتر «'+expect[i]+'» يعرض '+n+' لاعبين (المتوقع '+want+')');
   }
