@@ -20,7 +20,9 @@ done; done
 # لاعب الشهر: الفائز مخفي عن اللاعبين
 for app in training elite; do case "$1" in ""|$app)
   o=$(timeout 120 node tests/test_potm_hidden.js $app 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
-  echo "potm-hidden $app ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1;; esac
+  echo "potm-hidden $app ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1
+  o=$(timeout 200 node tests/test_potm_archive.js $app 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
+  echo "potm-archive $app ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1;; esac
 done
 # اللاعب يغيّر صورته بنفسه
 for app in training elite; do case "$1" in ""|$app) for m in local cloud; do
