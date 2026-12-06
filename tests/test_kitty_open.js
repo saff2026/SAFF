@@ -37,9 +37,9 @@ const PFX = APP==='elite'?'saff_el_':'saff_tr_';
     if(coach){
       await page.evaluate(()=>go('home')); await page.waitForTimeout(150);
       const rows=await page.$$eval('#kittyOpen .kopen',e=>e.map(x=>x.dataset.sid+':'+x.textContent.trim()));
-      ok(rows.length===1&&rows[0].startsWith('old:')&&/باقي\s*3\s*ما دفعوا/.test(rows[0])&&rows[0].includes('60'),'الرئيسية: «قطط ما اكتملت» فيها التمرين القديم بس (باقي 3، 60 ريال) — '+rows.join(' | '));
+      ok(rows.length===1&&rows[0].startsWith('old:')&&/باقي\s*3\s*ما دفعوا/.test(rows[0])&&rows[0].includes('60'),'الرئيسية: «قطّات ما اكتملت» فيها التمرين القديم بس (باقي 3، 60 ريال) — '+rows.join(' | '));
       await page.evaluate(()=>go('session')); await page.waitForTimeout(150);
-      ok(!!(await page.$('#pg-session #kittyOpen')),'صفحة التمرين (ما فيه تمرين مفتوح): القطط المفتوحة ظاهرة');
+      ok(!!(await page.$('#pg-session #kittyOpen')),'صفحة التمرين (ما فيه تمرين مفتوح): القطّات المفتوحة ظاهرة');
       await page.click('#pg-session .kopen[data-sid=old]'); await page.waitForSelector('.krow');
       ok((await page.$$('.krow')).length===4,'نافذة القطة تنفتح ويطلع فيها 4 لاعبين');
       await page.evaluate(()=>kittyAll('old',true)); await page.waitForTimeout(200);
