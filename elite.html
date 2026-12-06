@@ -292,6 +292,7 @@ body.v2 .gh h2:has(.bh):before{display:none;}
 .potm-b{display:inline-flex;align-items:center;gap:1px;margin-inline-start:5px;font-size:14px;vertical-align:1px}.potm-b b{font-size:11px;font-weight:800;color:#B8902C}
 .potm-win{margin-top:10px;padding:18px 16px 16px;text-align:center;cursor:pointer;background:linear-gradient(160deg,#2B2208,#120E04);color:#fff;border:1px solid rgba(212,169,60,.45)}
 .potm-win .pw-k{font-size:13px;font-weight:800;color:#E6CC78;letter-spacing:.3px}.potm-win .avatar.pw-av{width:84px;height:84px;font-size:30px;margin:12px auto 8px;box-shadow:0 0 0 3px #D4A93C,0 6px 18px rgba(212,169,60,.35)}
+.potm-win .pw-ph{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px;border:1px solid rgba(230,204,120,.35)}
 .potm-win .pw-n{font-size:20px;font-weight:800}.potm-win .pw-s{font-size:13px;color:rgba(255,255,255,.75);margin-top:4px}
 .potm-prof{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px auto 4px;padding:8px 14px;border-radius:14px;background:color-mix(in srgb,#D4A93C 14%,var(--card));border:1px solid color-mix(in srgb,#D4A93C 40%,transparent);width:max-content;max-width:100%}
 .potm-prof .pp-m{font-size:24px}.potm-prof b{display:block;font-size:14px}.potm-prof div span{font-size:12px;color:var(--label2)}
@@ -724,7 +725,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261206153655';
+var BUILD='20261206175205';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1475,6 +1476,8 @@ function lateCopy(){
 function bdayHomeH(){var b=playersArr().filter(isBday); if(!b.length)return ''; return b.map(function(p){return '<div class="card bd-home" id="bdHome" onclick="openPlayer(\''+p.id+'\')"><div class="cell ind">'+avatar(p.id,true)+'<div class="body"><div class="t">🎂 '+(isBdayToday(p)?'اليوم يوم ميلاد ':'أمس كان يوم ميلاد ')+esc(p.name)+'</div><div class="s">'+(isBdayToday(p)?'لا تنسون تهنّونه 🎉':'باقي وقت تباركون له 🎉')+'</div></div>'+chev()+'</div></div>';}).join('');}
 /* ---------- لاعب الشهر: أعلى 5 تقييم من اللي لعبوا ثلثين تمارين الشهر على الأقل، والتصويت بينهم ---------- */
 // التصويت من يوم 1 إلى يوم 5 من الشهر اللي بعده. إذا تعادلوا (أو ما صوّت أحد) يفوز الأفضل أداءً.
+var POTM_CROWN={'2026-11':'potm-2026-11.jpg'}; // صور التتويج: شهر → اسم الملف
+function potmCrownH(ym){var f=POTM_CROWN[ym]; return f?'<img class="pw-ph" src="'+f+'" alt="صورة تتويج لاعب شهر '+ymName(ym)+'">':'';}
 var POTM_FROM='2026-11', POTM_DAYS=5, POTM_SAT=true; // POTM_SAT: التصويت من بعد آخر سبت في الشهر إلى السبت اللي بعده (يوم الهدية)
 function ymOf(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
 function ymAdd(ym,k){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1+k; y+=Math.floor(m/12); m=((m%12)+12)%12; return y+'-'+('0'+(m+1)).slice(-2);}
@@ -1537,7 +1540,7 @@ function potmHomeH(){
   var pub=potmPublic(ym);
   if(!isCoach&&!pub) return now-potmCloseTs(ym)>7*86400000?'':'<div class="card potm-card" id="potmClosed" style="margin-top:10px"><div class="cell ind">'+tile('#D4A93C','trophy')+'<div class="body"><div class="t">انتهى التصويت للاعب شهر '+ymName(ym)+'</div><div class="s">النتيجة ستُعلن في الملعب 🏟️'+(mine?' · شكراً على تصويتك':'')+'</div></div></div></div>';
   var x=st[w]||{goals:0,assists:0,mvp:0,apps:0}, tv=potmTally(ym)[w]||0;
-  return '<div class="card potm-win" id="potmWin" onclick="openPlayer(\''+w+'\')"><div class="pw-k">🏅 لاعب شهر '+ymName(ym)+'</div>'+photoHTML(P(w),'avatar pw-av')+'<div class="pw-n">'+esc(pname(w))+'</div><div class="pw-s">'+potmLine(x)+(tv?' · '+cnt(tv,'صوت'):'')+'</div>'+(isCoach&&!pub?'<div class="pw-s" id="potmPriv" style="margin-top:8px;color:#E6CC78">🔒 تشوفه الإدارة بس — يطلع للكل بعد يوم من نهاية أول تمرين بعد التصويت</div>':'')+'</div>';
+  return '<div class="card potm-win" id="potmWin" onclick="openPlayer(\''+w+'\')"><div class="pw-k">🏅 لاعب شهر '+ymName(ym)+'</div>'+photoHTML(P(w),'avatar pw-av')+'<div class="pw-n">'+esc(pname(w))+'</div><div class="pw-s">'+potmLine(x)+(tv?' · '+cnt(tv,'صوت'):'')+'</div>'+potmCrownH(ym)+(isCoach&&!pub?'<div class="pw-s" id="potmPriv" style="margin-top:8px;color:#E6CC78">🔒 تشوفه الإدارة بس — يطلع للكل بعد يوم من نهاية أول تمرين بعد التصويت</div>':'')+'</div>';
 }
 function potmReady(ym){return !sessArr().some(function(s){return s.status!=='done'&&String(s.date||'').slice(0,7)===ym;});}
 function potmFreeze(){ // نثبّت المرشحين أول ما يفتح التصويت عشان ما يتغيرون
@@ -4416,7 +4419,7 @@ function openPotmArchive(){
     var y=ym.slice(0,4), lock=isCoach&&!potmPublic(ym);
     h+='<div class="gh"><h2>'+ymName(ym)+' '+y+'</h2></div><div class="card potm-arch" data-ym="'+ym+'">';
     if(lock) h+='<div class="cell"><div class="body"><div class="s" style="color:#B8902C;font-weight:700">🔒 تشوفه الإدارة بس — يطلع للكل بعد يوم من نهاية أول تمرين بعد التصويت</div></div></div>';
-    h+='<div class="cell tap" onclick="openPlayer(\''+w+'\')">'+avatar(w,true)+'<div class="body"><div class="t">🏆 '+esc(pname(w))+'</div><div class="s">لاعب شهر '+ymName(ym)+' · '+cnt(n[w]||0,'صوت')+(tot?' من '+tot:'')+'</div></div></div>';
+    h+='<div class="cell tap" onclick="openPlayer(\''+w+'\')">'+avatar(w,true)+'<div class="body"><div class="t">🏆 '+esc(pname(w))+'</div><div class="s">لاعب شهر '+ymName(ym)+' · '+cnt(n[w]||0,'صوت')+(tot?' من '+tot:'')+'</div></div></div>'+(POTM_CROWN[ym]?'<div class="cell" style="padding-top:0">'+potmCrownH(ym).replace('class="pw-ph"','style="width:100%;border-radius:12px;display:block"')+'</div>':'');
     rows.forEach(function(id,i){ var v=n[id]||0;
       h+='<div class="cell pa-row" data-id="'+id+'"><span class="num" style="width:18px;text-align:center;font-weight:800;color:'+(id===w?'#B8902C':'var(--label3)')+'">'+(i+1)+'</span>'+avatar(id)+'<div class="body"><div class="t" style="font-size:15px">'+esc(pname(id))+'</div><div style="height:6px;border-radius:3px;background:var(--fill);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(v/mx*100,v?6:0)+'%;border-radius:3px;background:'+(id===w?'#D4A93C':'var(--green)')+'"></i></div></div><b class="num" style="min-width:28px;text-align:center">'+v+'</b></div>'; });
     h+='<div class="cell"><div class="body"><div class="s" style="text-align:center">صوّت '+cnt(tot,'لاعب')+'</div></div></div></div>';
