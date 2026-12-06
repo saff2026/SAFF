@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261205191949';
+var BUILD='20261206114114';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -2088,7 +2088,7 @@ function computeStats(all){ // all: مع المخفيين (لصفحة اللاع
     participants(s).forEach(function(id){
       var x=st[id]; if(!x)return; x.apps++;
       var r=s.ratings[id]; if(typeof r==='number'&&ratingsVisible(s)){x.rSum+=r;x.rN++;x.ratings.push({sid:s.id,date:s.date,r:r});}
-      var tm=teamOf(s,id), t2=h2TeamOf(s,id); if(tm&&!(t2&&t2!==tm.t)){var my=sc[tm.t],op=sc[tm.t==='A'?'B':'A']; if(my>op)x.w++;else if(my<op)x.l++;else x.d++;} // اللي تبدّل بين الشوطين ما ينحسب له فوز/خسارة
+      var res=plScore(s,id,sc); if(res){ if(res.my>res.op)x.w++;else if(res.my<res.op)x.l++;else x.d++; }
     });
     vals(s.goals).forEach(function(g){ if(g.og){if(g.s&&st[g.s])st[g.s].og=(st[g.s].og||0)+1;return;} if(g.s&&st[g.s])st[g.s].goals++; if(g.a&&st[g.a])st[g.a].assists++; });
     if(m&&st[m])st[m].mvp++;
@@ -2370,7 +2370,7 @@ function renderHome(el){
     h+='<div class="card"><div class="empty"><div class="ei">'+ic('ball')+'</div><b>لا يوجد تمرين قادم</b>'+(isCoach?'<button class="btn sm" style="margin-top:12px" onclick="go(\'session\')">'+ic('plus','xs')+'إنشاء تمرين</button>':'سيظهر هنا عندما يُنشئ مجلس الإدارة تمريناً')+'</div></div>';
   }
 
-  h+=bdayHomeH(); h+=kittyMeH(); h+=potmHomeH(); h+=pushCardH(); h+=crowdCardH(); h+=injHomeH();
+  h+=bdayHomeH(); h+=kittyMeH(); h+=kittyOpenH(); h+=potmHomeH(); h+=pushCardH(); h+=crowdCardH(); h+=injHomeH();
   if(ds.length){
     var last=ds[0], m=mvpOf(last);
     h+=gh('التمرين السابق',lnk('التفاصيل','openSessionDetail(\''+last.id+'\')'));
@@ -2791,7 +2791,7 @@ function renderSession0(el){
     h+=largeTitle('التمرين','');
     h+='<div class="card"><div class="empty"><div class="ei">'+ic('ball')+'</div><b>لا يوجد تمرين مفتوح</b>'+
       (isCoach?'أنشئ تمريناً لاختيار اللاعبين وتوزيع الفريقين.<br><button class="btn" id="newSess" style="margin-top:14px" onclick="openNewSession()">'+ic('plus','s')+'تمرين جديد</button>':'عندما يُنشئ مجلس الإدارة تمريناً ستظهر التشكيلة هنا.')+'</div></div>';
-    el.innerHTML=h; return;
+    h+=kittyOpenH(); el.innerHTML=h; return;
   }
   var C=isCoach, att=attendees(s);
   h+=largeTitle(sessLabel(s)?esc(sessLabel(s)):'التمرين',niceDate(s.date)+' · الساعة '+fmtStart(s),C?'<div class="hstack"><button class="round-btn gray" id="shareBtn" onclick="openShare(\''+s.id+'\')" aria-label="مشاركة">'+ic('upl','s')+'</button><button class="round-btn gray" id="editSess" onclick="openNewSession(\''+s.id+'\')" aria-label="إعدادات التمرين">'+ic('pencil','s')+'</button></div>':'');
@@ -3010,12 +3010,20 @@ function kittyInner(sid){
   }
   setModal(h);
 }
+// مجلس الإدارة: القطة تبقى مفتوحة بعد نهاية التمرين لين يدفع الكل
+function kittyOpenH(){
+  if(!isCoach)return '';
+  var L=Object.keys(S.sessions).map(function(k){return S.sessions[k];}).filter(function(s){return s&&s.status==='done'&&kPer(s)>0&&kSum(s).unpaid.length;}).sort(function(a,b){return startTs(b)-startTs(a);});
+  if(!L.length)return '';
+  return gh('قطط ما اكتملت')+'<div class="card" id="kittyOpen">'+L.map(function(s){var m=kSum(s);
+    return '<div class="cell tap ind kopen" data-sid="'+s.id+'" onclick="openKitty(\''+s.id+'\')">'+tile('#FF9500','trophy')+'<div class="body"><div class="t">'+esc(sessLabel(s)||'التمرين')+' · '+niceDate(s.date)+'</div><div class="s">باقي <span class="num">'+m.unpaid.length+'</span> ما دفعوا · <span style="color:var(--orange)">'+money(m.left)+'</span></div></div>'+chev()+'</div>';}).join('')+'</div>';
+}
 // اللاعب يسجّل بنفسه إنه دفع القطة (تُحفظ «self» عشان مجلس الإدارة يعرف إنها من اللاعب)
 function kittyMeH(){
   var me=myId(); if(isCoach||!me)return '';
   var lim=Date.now()-21*86400000, h='';
   Object.keys(S.sessions).map(function(k){return S.sessions[k];}).filter(function(s){
-    return s&&kPer(s)>0&&kPlayers(s).indexOf(me)>=0&&(s.status!=='done'||(s.finished||startTs(s))>=lim);
+    return s&&kPer(s)>0&&kPlayers(s).indexOf(me)>=0&&(s.status!=='done'||!kOf(s).paid[me]||(s.finished||startTs(s))>=lim);
   }).sort(function(a,b){return startTs(b)-startTs(a);}).forEach(function(s){
     var pd=kOf(s).paid[me], per=money(kPer(s)), when=s.status==='done'?' · تمرين '+niceDate(s.date):'';
     var card=function(id,color,t,sub,click){return '<div class="card" style="margin-top:10px"><div class="cell'+(click?' tap ind':'')+'" id="'+id+'" data-sid="'+s.id+'"'+(click?' onclick="'+click+'"':'')+'>'+tile(color,'trophy')+'<div class="body"><div class="t">'+t+'</div><div class="s">'+sub+'</div></div>'+(click?chev():'')+'</div></div>';};
@@ -3380,6 +3388,10 @@ function rotPrimStats(plan,sl){
   return st;
 }
 /* ---------- تبديل لاعبين بين الفريقين في الشوط الثاني ---------- */
+// نتيجة اللاعب في التمرين: اللي تبدّل بين الشوطين نجمع له أهداف فريقه في كل شوط ضد أهداف خصمه في نفس الشوط
+function plScore(s,id,sc){var tm=teamOf(s,id); if(!tm)return null; var o=function(t){return t==='A'?'B':'A';}, t2=h2TeamOf(s,id);
+  if(t2&&t2!==tm.t){var h1=halfScore(s,1),h2=halfScore(s,2); return {my:h1[tm.t]+h2[t2],op:h1[o(tm.t)]+h2[o(t2)],sw:true};}
+  sc=sc||scoreOf(s); return {my:sc[tm.t],op:sc[o(tm.t)]};}
 function h2TeamOf(s,id){var t=((s&&s.h2swap)||{})[id];return t==='A'||t==='B'?t:null;}
 function halfScore(s,h){var a=0,b=0;vals(s.goals).forEach(function(g){if((+g.h||1)!==h)return; if(g.t==='A')a++;else if(g.t==='B')b++;});return {A:a,B:b};}
 function h2Pairs(s){var sw=s.h2swap||{}, seen={}, out=[]; Object.keys(sw).forEach(function(id){ if(seen[id]||!P(id))return; var tm=teamOf(s,id); if(!tm)return;
