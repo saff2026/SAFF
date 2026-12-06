@@ -27,9 +27,9 @@ const PFX = APP==='elite'?'saff_el_':'saff_tr_';
     ok(pub===(when==='pub'),who+': النتيجة '+(when==='pub'?'انكشفت':'مخفية')+' للكل');
     const home=await page.evaluate(()=>potmHomeH());
     if(!coach){
-      if(when==='pub'){ ok(home.includes('potmWin')&&home.includes('عمر')&&!home.includes('potmPriv'),who+': بطاقة الفائز تطلع في الرئيسية'); ok(await page.evaluate(()=>potmBadge('w1').includes('🏅')),who+': وسام 🏅 جنب اسم الفائز'); }
+      if(when==='pub'){ ok(home.includes('potmWin')&&home.includes('عمر')&&home.includes('potm-2026-11.jpg')&&!home.includes('potmPriv'),who+': بطاقة الفائز (مع صورة التتويج) تطلع في الرئيسية'); ok(await page.evaluate(()=>potmBadge('w1').includes('🏅')),who+': وسام 🏅 جنب اسم الفائز'); }
       else { ok(!home.includes('potmWin'),who+': ما فيه بطاقة الفائز'); ok(await page.evaluate(()=>potmBadge('w1')===''),who+': ما فيه وسام'); }
-    } else ok(home.includes('potmWin')&&(when==='pub'?!home.includes('potmPriv'):home.includes('potmPriv')),who+': بطاقة الفائز'+(when==='pub'?' بدون ملاحظة القفل':' مع ملاحظة «تشوفه الإدارة بس»'));
+    } else ok(home.includes('potmWin')&&home.includes('potm-2026-11.jpg')&&(when==='pub'?!home.includes('potmPriv'):home.includes('potmPriv')),who+': بطاقة الفائز'+(when==='pub'?' بدون ملاحظة القفل':' مع ملاحظة «تشوفه الإدارة بس»'));
     await page.evaluate(()=>go('archive')); await page.waitForTimeout(250);
     const hasBtn=!!(await page.$('#potmArchBtn'));
     if(!coach&&when!=='pub') ok(!hasBtn,who+': الأرشيف ما فيه لاعب الشهر للحين');
@@ -38,6 +38,7 @@ const PFX = APP==='elite'?'saff_el_':'saff_tr_';
       await page.click('#potmArchBtn'); await page.waitForSelector('.potm-arch');
       const a=await page.evaluate(()=>{var c=document.querySelector('.potm-arch');return {txt:c.textContent,rows:[...c.querySelectorAll('.pa-row')].map(r=>r.dataset.id+':'+r.querySelector('b').textContent)};});
       ok(a.rows.join(',')==='w1:3,w2:2,w3:1'&&a.txt.includes('🏆 عمر')&&a.txt.includes('صوّت 6 لاعبين'),who+': نتائج التصويت مرتبة (3،2،1) والفائز والمجموع — '+a.rows.join(','));
+      ok(await page.evaluate(()=>new Promise(r=>{var i=document.querySelector('.potm-arch img');if(!i)return r(false);var d=()=>r(i.complete&&i.naturalWidth>0);i.complete?d():(i.onload=d,i.onerror=()=>r(false));})),who+': صورة التتويج تظهر في الأرشيف وتنحمّل');
       ok(a.txt.includes('🔒')===(coach&&when!=='pub'),who+': ملاحظة القفل '+(coach&&when!=='pub'?'موجودة':'مو موجودة'));
       if(coach&&when==='pub'&&THEME==='light') await page.screenshot({path:`${__dirname}/.work/potm-archive-${APP}.png`});
     }
