@@ -24,6 +24,11 @@ for app in training elite; do case "$1" in ""|$app)
   o=$(timeout 200 node tests/test_potm_archive.js $app 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
   echo "potm-archive $app ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1;; esac
 done
+# القطة تبقى مفتوحة بعد نهاية التمرين + نتيجة اللي تبدّل بين الشوطين
+for app in training elite; do for th in light dark; do
+  o=$(timeout 150 node tests/test_kitty_open.js $app $th 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH\|Error')
+  echo "kitty-open $app $th ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH\|Error'|head -3; [ "$f" -gt 0 ] && fail=1
+done; done
 # اللاعب يغيّر صورته بنفسه
 for app in training elite; do case "$1" in ""|$app) for m in local cloud; do
   o=$(timeout 150 node tests/test_myphoto.js $app $m 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
