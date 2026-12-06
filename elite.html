@@ -724,7 +724,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261206114114';
+var BUILD='20261206153655';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -2826,7 +2826,7 @@ function kittyOpenH(){
   if(!isCoach)return '';
   var L=Object.keys(S.sessions).map(function(k){return S.sessions[k];}).filter(function(s){return s&&s.status==='done'&&kPer(s)>0&&kSum(s).unpaid.length;}).sort(function(a,b){return startTs(b)-startTs(a);});
   if(!L.length)return '';
-  return gh('قطط ما اكتملت')+'<div class="card" id="kittyOpen">'+L.map(function(s){var m=kSum(s);
+  return gh('قطّات ما اكتملت')+'<div class="card" id="kittyOpen">'+L.map(function(s){var m=kSum(s);
     return '<div class="cell tap ind kopen" data-sid="'+s.id+'" onclick="openKitty(\''+s.id+'\')">'+tile('#FF9500','trophy')+'<div class="body"><div class="t">'+esc(sessLabel(s)||'التمرين')+' · '+niceDate(s.date)+'</div><div class="s">باقي <span class="num">'+m.unpaid.length+'</span> ما دفعوا · <span style="color:var(--orange)">'+money(m.left)+'</span></div></div>'+chev()+'</div>';}).join('')+'</div>';
 }
 // اللاعب يسجّل بنفسه إنه دفع القطة (تُحفظ «self» عشان مجلس الإدارة يعرف إنها من اللاعب)
