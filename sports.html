@@ -3203,19 +3203,26 @@ function attDropdown(s,ps){
   if(open){
     var FS=ui.attFs||{}, FN=Object.keys(FS).length, FL=[['all','الكل'],['yes','أكّد (في القائمة)'],['called','كلّمته'],['','لم أكلمه'],['no','اعتذر']];
     var fcount=function(k){return ps.filter(function(p){return k==='all'?true:k==='in'?!!s.att[p.id]:confOf(s,p.id)===k;}).length;};
+    h+='<div class="cell" id="attSearchCell"><div class="search" style="width:100%">'+ic('search','s')+'<input id="attQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث عن لاعب بالاسم" value="'+esc(ui.attQ||'')+'" oninput="attQIn(this.value)"></div></div>';
     h+='<div class="cell" style="display:block"><div class="chips attfilter" id="attFilter">'+FL.map(function(x){return '<button type="button" class="chip'+((x[0]==='all'?!FN:FS[x[0]])?' on':'')+'" data-f="'+x[0]+'" onclick="attFTog(\''+x[0]+'\')">'+x[1]+' <span class="num">'+fcount(x[0])+'</span></button>';}).join('')+'</div>'+
-      '<div class="small muted" style="line-height:1.6;margin-top:8px"><b style="color:var(--green)">أكّد</b> = في قائمة التمرين. اضغط على اللاعب أو اختر «أكّد» لإضافته، وأي حالة ثانية تشيله من القائمة.</div></div>';
+      '<div class="small muted" id="attHelp" style="line-height:1.6;margin-top:8px"><b style="color:var(--green)">أكّد</b> = في قائمة التمرين. اضغط على اللاعب أو اختر «أكّد» لإضافته، وأي حالة ثانية تشيله من القائمة.</div></div>';
+    h+=attRowsH(s,ps);
+  }
+  return h+'</div>';
+}
+function attRowsH(s,ps){
+  var h='', FS=ui.attFs||{}, FN=Object.keys(FS).length, full=ps.filter(function(p){return s.att[p.id];}).length>=maxList(s), Q=nmAr(ui.attQ||'');
     var CRANK=function(p){var c=confOf(s,p.id);return c==='yes'?0:c==='called'?1:c==='no'?3:2;};
-    var passF=function(p){return !FN||!!FS[confOf(s,p.id)];}, shown=0;
+    var passF=function(p){return (!FN||!!FS[confOf(s,p.id)])&&(!Q||nmAr(p.name).indexOf(Q)>=0);}, shown=0;
     GROUPS.forEach(function(g){
       var gp=ps.filter(function(p){return POS_GROUP[p.pos]===g[0]&&passF(p);}).sort(function(a,b){return POS_ORDER.indexOf(a.pos)-POS_ORDER.indexOf(b.pos)||CRANK(a)-CRANK(b)||ovr(b)-ovr(a)||a.name.localeCompare(b.name,'ar');});
       if(!gp.length)return; shown+=gp.length;
       var gn=gp.filter(function(p){return s.att[p.id];}).length, all=gn===gp.length;
       var multi=gp.some(function(p){return p.pos!==gp[0].pos;})||POS_ORDER.filter(function(k){return POS_GROUP[k]===g[0];}).length>1, lastPos=null;
       // لاعبَين في كل مركز: إذا أكّد اثنان، نوضّحهم ونخفي الباقي (مع زر «عرض الباقي»)
-      var posInfo=function(k){var sp=gp.filter(function(x){return x.pos===k;}), a=sp.filter(function(x){return s.att[x.id];}).length, rest=sp.length-a, done=a>=PER_POS, col=!FN&&done&&!ui.posOpen[k];
+      var posInfo=function(k){var sp=gp.filter(function(x){return x.pos===k;}), a=sp.filter(function(x){return s.att[x.id];}).length, rest=sp.length-a, done=a>=PER_POS, col=!FN&&!Q&&done&&!ui.posOpen[k];
         return {col:col, h:'<span class="pinfo'+(a>PER_POS?' over':done?' done':'')+'">'+(done?ic('check','xs'):'')+'أكّد <span class="num">'+a+'</span> من <span class="num">'+PER_POS+'</span>'+(a===PER_POS?' · مكتمل':a>PER_POS?' · زيادة':'')+'</span>'+
-          (!FN&&done&&rest?'<button class="lnk pmore" data-pos="'+k+'" onclick="event.stopPropagation();ui.posOpen[\''+k+'\']=!ui.posOpen[\''+k+'\'];render()">'+(col?'عرض الباقي ('+rest+')':'إخفاء الباقي')+'</button>':'')};};
+          (!FN&&!Q&&done&&rest?'<button class="lnk pmore" data-pos="'+k+'" onclick="event.stopPropagation();ui.posOpen[\''+k+'\']=!ui.posOpen[\''+k+'\'];render()">'+(col?'عرض الباقي ('+rest+')':'إخفاء الباقي')+'</button>':'')};};
       h+='<div class="cell att-gh">'+g[1]+(multi?' · <span class="num">'+gn+'/'+gp.length+'</span>':posInfo(gp[0].pos).h)+'<button class="lnk" id="attG-'+g[0]+'" onclick="groupAtt(\''+g[0]+'\','+(!all)+')">'+(all?'إلغاء الكل':'تحديد الكل')+'</button></div>';
       var gv=gp.filter(function(p){return s.att[p.id]||!posInfo(p.pos).col;});
       gv.forEach(function(p){var on=!!s.att[p.id];
@@ -3224,10 +3231,10 @@ function attDropdown(s,ps){
           (function(){var cv=confOf(s,p.id);return '<select class="confsel c-'+(cv||'none')+'" aria-label="حالة التأكيد" onclick="event.stopPropagation()" onchange="applyConf(\''+s.id+'\',\''+p.id+'\',this.value)">'+CONF.map(function(x){return '<option value="'+x[0]+'"'+(cv===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select>';})()+'</div>';
       });
     });
-    if(!shown) h+='<div class="cell"><div class="body"><div class="s" style="text-align:center">لا يوجد لاعبون بهذا الفلتر</div></div></div>';
-  }
-  return h+'</div>';
+    if(!shown) h+='<div class="cell"><div class="body"><div class="s" style="text-align:center">'+(Q?'ما لقيت لاعب بهذا الاسم':'لا يوجد لاعبون بهذا الفلتر')+'</div></div></div>';
+  return h;
 }
+
 // تغيير المركز الأساسي للاعب من قائمة التمرين (للإدارة): المركز الجديد أولاً وتبقى بقية تفضيلاته بعده
 // مركز اللاعب في هذا التمرين بس (ما يغيّر مركزه الحقيقي ولا طاقاته)
 function sessPosOf(s,id){var k=s&&s.posFor&&s.posFor[id];return k&&POS[k]?k:null;}
@@ -3251,6 +3258,12 @@ function withSessPos(s,fn){
 // الفلاتر تقبل أكثر من خيار: «الكل» يمسح الاختيار، وأي خيار ثاني يتبدّل (يتفعّل أو يتلغى)
 var PER_POS=2; // كم لاعب نبي في كل مركز
 function multiTog(o,k,n){ if(k==='all')return {}; var m=Object.assign({},o); if(m[k])delete m[k]; else m[k]=true; return Object.keys(m).length>=n?{}:m; }
+function nmAr(t){return String(t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,'');}
+// البحث يغيّر القائمة بس (بدون إعادة رسم الصفحة) عشان لوحة المفاتيح ما تتسكّر
+function attQIn(v){ ui.attQ=v; var s=openSession(), t=document.getElementById('attToggle'), hp=document.getElementById('attHelp'); if(!s||!t||!hp)return;
+  var card=t.parentNode, mk=hp.parentNode; // خلية الشرح = آخر خلية قبل الصفوف
+  while(mk.nextSibling)card.removeChild(mk.nextSibling);
+  withSessPos(s,function(){ mk.insertAdjacentHTML('afterend',attRowsH(s,playersArr().sort(function(a,b){return a.name.localeCompare(b.name,'ar');}))); }); }
 function attFTog(k){ ui.attFs=multiTog(ui.attFs,k,4); render(); }
 function pFTog(k){ ui.pSel=multiTog(ui.pFilter==='todo'?{}:ui.pSel,k,4); ui.pFilter='all'; render(); }
 // الحد الأقصى لقائمة التمرين = لاعبو الملعب للفريقين + بديل واحد لكل فريق
