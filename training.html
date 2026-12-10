@@ -384,6 +384,29 @@ body.v2 .gh h2:has(.bh):before{display:none;}
 
 /* ============ النتيجة ============ */
 .score{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 16px;}
+.score{position:relative}
+.sb-btn{position:absolute;top:6px;inset-inline-end:6px;width:32px;height:32px;border-radius:50%;border:none;background:var(--fill);color:var(--label2);display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;padding:0;z-index:2}
+#sbOv{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;align-items:stretch;justify-content:space-between;gap:8px;color:#fff;direction:rtl;background:radial-gradient(120% 120% at 50% 0%,#16324d 0%,#0a1220 70%);padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#sbOv.show{display:flex}
+#sbOv .sb-top{text-align:center;font-size:clamp(14px,4.5vh,22px);font-weight:700;color:rgba(255,255,255,.75);min-height:1.4em}
+#sbOv .sb-clock{font-size:clamp(20px,9vh,48px);font-weight:800;color:#fff;margin-inline-start:12px;letter-spacing:1px}
+#sbOv .sb-main{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:0}
+#sbOv .sb-team{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-weight:800;font-size:clamp(18px,8vh,44px);line-height:1.2}
+#sbOv .sb-team i{display:block;width:60%;max-width:200px;height:10px;border-radius:6px}
+#sbOv .sb-team.A i{background:var(--teamAcard,#5BE49B)}#sbOv .sb-team.B i{background:var(--teamBbar,#C7C7CC)}
+#sbOv .sb-nums{flex:none;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);font-size:clamp(70px,44vh,260px);font-weight:800;line-height:1;direction:rtl}
+#sbOv .sb-nums i{font-style:normal;color:rgba(255,255,255,.4);font-size:.6em;font-weight:500}
+#sbOv .sb-extra{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:0;font-size:clamp(13px,5vh,22px);font-weight:700}
+#sbOv .sb-set{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.12);border-radius:12px;padding:4px 14px}
+#sbOv .sb-pair{display:inline-flex;align-items:center;gap:6px;direction:rtl}
+#sbOv .sb-set.cur{background:rgba(255,255,255,.28);outline:2px solid rgba(255,255,255,.7)}
+#sbOv .sb-set small{opacity:.7;font-weight:600}
+#sbOv .sb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;font-size:clamp(12px,3.6vh,15px);color:rgba(255,255,255,.75)}
+#sbOv .sb-bar label{display:flex;align-items:center;gap:8px}
+#sbOv .sb-bar input{width:20px;height:20px}
+#sbOv .sb-x{border:none;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(13px,4vh,16px);font-weight:700;padding:8px 18px}
+@media (orientation:portrait){#sbOv .sb-main{gap:6px}#sbOv .sb-nums{font-size:min(22vw,110px)}#sbOv .sb-team{font-size:18px}#sbOv .sb-team i{width:70%;height:8px}}
+
 .score .tm{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;font-weight:600;text-align:center;min-width:0;}
 .score .tm .dot{width:14px;height:14px;}
 .score>div:nth-child(2){flex:none;text-align:center;}
@@ -725,7 +748,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261207193401';
+var BUILD='20261210215716';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -791,6 +814,7 @@ document.addEventListener('DOMContentLoaded',function(){applyTheme();});
   </div>
 </nav>
 
+<div id="sbOv" role="dialog" aria-label="لوحة النتيجة"></div>
 <div class="ov-bg" id="ov" onclick="if(event.target===this)closeModal()"><div class="sheet" id="modal"></div></div>
 <div class="ov-bg alert-bg" id="ov2" onclick="if(event.target===this)closeConfirm()"><div class="alert" id="modal2"></div></div>
 <div class="ov-bg ov3" id="ov3"><div class="sheet" id="modal3"></div></div>
@@ -2117,8 +2141,55 @@ function upcomingCard(s){
 }
 function scoreCard(s,meta){
   var sc=scoreOf(s);
-  return '<div class="score" data-sid="'+s.id+'" data-sc="'+sc.A+'-'+sc.B+'"'+teamVars(s)+'><div class="tm"><span class="dot A"></span>'+esc(s.teams.A.name)+'</div><div><div class="nums num">'+numsHTML(sc)+'</div>'+(meta?'<div class="meta" style="margin-top:6px">'+meta+'</div>':'')+'</div><div class="tm"><span class="dot B"></span>'+esc(s.teams.B.name)+'</div></div>';
+  var sbb=(liveState(s)&&s.status!=='done'&&s.id===(openSession()||{}).id)?'<button class="sb-btn" id="sbOpen" aria-label="عرض النتيجة بالعرض" title="عرض النتيجة بالعرض" onclick="event.stopPropagation();openScoreBoard(true)">⛶</button>':'';
+  return '<div class="score" data-sid="'+s.id+'" data-sc="'+sc.A+'-'+sc.B+'"'+teamVars(s)+'>'+sbb+'<div class="tm"><span class="dot A"></span>'+esc(s.teams.A.name)+'</div><div><div class="nums num">'+numsHTML(sc)+'</div>'+(meta?'<div class="meta" style="margin-top:6px">'+meta+'</div>':'')+'</div><div class="tm"><span class="dot B"></span>'+esc(s.teams.B.name)+'</div></div>';
 }
+
+/* ---------- لوحة النتيجة بالعرض: تفتح بزر ⛶ أو تلقائياً لما تقلب الجوال (والخيار تقدر توقفه) ---------- */
+var SB={on:false,manual:false,wl:null,sw:false};
+function sbAutoOn(){try{return localStorage.getItem('saff_tr_sbauto')!=='0';}catch(e){return true;}}
+function sbSetAuto(v){try{localStorage.setItem('saff_tr_sbauto',v?'1':'0');}catch(e){} toast(v?'تفتح النتيجة تلقائياً لما تقلب الجوال':'وقفنا الفتح التلقائي');}
+function sbTop(s){var t=tmOf(s), end=liveState(s)==='ended'; return (end?'انتهت المباراة 🏁':tmLabel(t))+((t.run||t.acc>0||t.done)&&!end?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');}
+function sbExtra(s){return '';}
+// تبديل جهتي الفريقين: يدوي (زر ⇄)، وتلقائي مع كل شوط (الشوط الثاني يتبدّلون). الاثنين يشتغلون مع بعض.
+function sbManualSw(){try{return localStorage.getItem('saff_tr_sbsw')==='1';}catch(e){return false;}}
+function sbHalfOn(){try{return localStorage.getItem('saff_tr_sbhalf')!=='0';}catch(e){return true;}}
+function sbHalfSwap(s){return tmOf(s).half===2;}
+function sbHalfWord(){return 'شوط';}
+function sbSw(s){return sbManualSw()!==(sbHalfOn()&&sbHalfSwap(s));}
+function sbToggleSw(){try{localStorage.setItem('saff_tr_sbsw',sbManualSw()?'0':'1');}catch(e){} sbUpdate();}
+function sbSetHalf(v){try{localStorage.setItem('saff_tr_sbhalf',v?'1':'0');}catch(e){} toast(v?'الفريقين يتبدّلون مع كل '+sbHalfWord():'وقفنا التبديل التلقائي'); sbUpdate();}
+function sbHTML(s){
+  var sw=sbSw(s); SB.sw=sw; var sc=scoreOf(s), ord=sw?['B','A']:['A','B'];
+  var tm=function(t){return '<div class="sb-team '+t+'"><i></i><span>'+esc(s.teams[t].name)+'</span></div>';};
+  return '<div class="sb-top">'+sbTop(s)+'</div><div class="sb-main">'+tm(ord[0])+'<div class="sb-nums num">'+numsHTML(sw?{A:sc.B,B:sc.A}:sc)+'</div>'+tm(ord[1])+'</div>'+
+    '<div class="sb-extra">'+sbExtra(s)+'</div>'+
+    '<div class="sb-bar"><button class="sb-x" id="sbClose" onclick="closeScoreBoard()">إغلاق ✕</button><button class="sb-x" id="sbSwap" onclick="sbToggleSw()">⇄ بدّل الجهتين</button>'+
+    '<label><input type="checkbox" id="sbHalf" '+(sbHalfOn()?'checked ':'')+'onchange="sbSetHalf(this.checked)">يتبدّلون مع كل '+sbHalfWord()+'</label>'+
+    '<label><input type="checkbox" id="sbAuto" '+(sbAutoOn()?'checked ':'')+'onchange="sbSetAuto(this.checked)">يفتح تلقائياً لما أقلب الجوال</label></div>';
+}
+function sbUpdate(){
+  var o=document.getElementById('sbOv'); if(!o||!SB.on)return;
+  var s=openSession(); if(!s||!liveState(s)){closeScoreBoard();return;}
+  o.setAttribute('style',teamVarsCss(s)); var h=sbHTML(s); if(o.getAttribute('data-h')!==h){o.innerHTML=h;o.setAttribute('data-h',h);}
+}
+function openScoreBoard(manual){
+  var s=openSession(); if(!s||!liveState(s)){toast('لا توجد مباراة جارية الآن');return;}
+  SB.on=true; SB.manual=!!manual; document.getElementById('sbOv').classList.add('show'); sbUpdate();
+  try{ if(navigator.wakeLock&&navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function(l){SB.wl=l;}).catch(function(){}); }catch(e){}
+}
+function closeScoreBoard(){
+  SB.on=false; var o=document.getElementById('sbOv'); if(o){o.classList.remove('show');o.removeAttribute('data-h');}
+  try{ if(SB.wl){SB.wl.release();SB.wl=null;} }catch(e){}
+}
+// الجوال لما ينقلب بالعرض (شاشة قصيرة) نفتح اللوحة، ولما يرجع طولي نسكّرها (إلا إذا فتحتها بالزر)
+function sbIsLand(){try{return matchMedia('(orientation: landscape) and (max-height: 520px)').matches;}catch(e){return false;}}
+function sbOrient(){
+  if(sbIsLand()){ if(!SB.on&&sbAutoOn()&&ready){var s=openSession(); if(s&&liveState(s)) openScoreBoard(false);} }
+  else if(SB.on&&!SB.manual) closeScoreBoard();
+}
+try{ var sbMq=matchMedia('(orientation: landscape) and (max-height: 520px)'); if(sbMq.addEventListener)sbMq.addEventListener('change',sbOrient); else if(sbMq.addListener)sbMq.addListener(sbOrient); }catch(e){}
+document.addEventListener('visibilitychange',function(){ if(!document.hidden&&SB.on&&!SB.wl){try{navigator.wakeLock.request('screen').then(function(l){SB.wl=l;}).catch(function(){});}catch(e){}} });
 
 /* ---------- التنقل ---------- */
 function go(t){
@@ -2148,7 +2219,7 @@ function render(){
   var el=document.getElementById('pg-'+curTab); el.classList.add('active');
   ({home:renderHome,players:renderPlayers,session:renderSession,archive:renderArchive,stats:renderStats})[curTab](el);
   if(modalRefresh) modalRefresh();
-  afterRenderFx(el);
+  afterRenderFx(el); sbUpdate();
 }
 /* ---------- حركات خفيفة (تنطفي تلقائياً لمن مفعّل «تقليل الحركة») ---------- */
 var FX={tab:'home',score:{}};
