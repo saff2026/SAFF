@@ -410,6 +410,7 @@ body .toast{z-index:9100}
 #sbOv .sb-plus:active{transform:scale(.92)}
 #sbOv .sb-minus{width:clamp(38px,12vh,52px);height:clamp(38px,12vh,52px);border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(22px,7vh,30px);font-weight:700;line-height:1;padding:0;touch-action:manipulation}
 #sbOv .sb-x{border:none;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(13px,4vh,16px);font-weight:700;padding:8px 18px}
+@media (orientation:landscape){#sbOv .sb-nums.n2{font-size:clamp(100px,min(60vh,27vw),420px)}#sbOv .sb-nums.n3{font-size:clamp(90px,min(50vh,23vw),360px)}#sbOv .sb-nums.n4{font-size:clamp(80px,min(42vh,19vw),300px)}#sbOv .sb-nums.n5,#sbOv .sb-nums.n6{font-size:clamp(70px,min(34vh,15vw),240px)}#sbOv .sb-plus{width:clamp(52px,20vh,84px);height:clamp(52px,20vh,84px);font-size:clamp(30px,12vh,48px)}#sbOv .sb-team{font-size:clamp(18px,7vh,38px)}#sbOv .sb-main{gap:6px}}
 @media (orientation:portrait){#sbOv .sb-main{gap:6px}#sbOv .sb-nums{font-size:min(22vw,110px)}#sbOv .sb-team{font-size:18px}#sbOv .sb-team i{width:70%;height:8px}#sbOv .sb-ctl{flex-direction:column;gap:8px}#sbOv .sb-plus{width:64px;height:64px;font-size:36px}#sbOv .sb-minus{width:40px;height:40px}}
 
 .score .tm{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;font-weight:600;text-align:center;min-width:0;}
@@ -2373,7 +2374,7 @@ function sbHTML(s){
   var sw=sbSw(s); SB.sw=sw; var sc=sbBig(s), ord=sw?['B','A']:['A','B'];
   var can=isCoach&&liveState(s)!=='ended';
   var tm=function(t){return '<div class="sb-team '+t+'"><i></i><span>'+esc(s.teams[t].name)+'</span>'+(can?'<div class="sb-ctl"><button class="sb-plus" id="sbPlus'+t+'" aria-label="زيادة '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',1)">+</button><button class="sb-minus" id="sbMinus'+t+'" aria-label="إنقاص '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',-1)">−</button></div>':'')+'</div>';};
-  return '<div class="sb-top">'+sbTop(s)+'</div><div class="sb-main">'+tm(ord[0])+'<div class="sb-nums num">'+numsHTML(sw?{A:sc.B,B:sc.A}:sc)+'</div>'+tm(ord[1])+'</div>'+
+  return '<div class="sb-top">'+sbTop(s)+'</div><div class="sb-main">'+tm(ord[0])+'<div class="sb-nums num n'+Math.min(6,String(sc.A).length+String(sc.B).length)+'">'+numsHTML(sw?{A:sc.B,B:sc.A}:sc)+'</div>'+tm(ord[1])+'</div>'+
     '<div class="sb-extra">'+sbExtra(s)+'</div>'+
     '<div class="sb-bar"><button class="sb-x" id="sbClose" onclick="closeScoreBoard()">إغلاق ✕</button><button class="sb-x" id="sbSwap" onclick="sbToggleSw()">⇄ بدّل الجهتين</button>'+
     '<label><input type="checkbox" id="sbHalf" '+(sbHalfOn()?'checked ':'')+'onchange="sbSetHalf(this.checked)">يتبدّلون مع كل '+sbHalfWord()+'</label>'+
