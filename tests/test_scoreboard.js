@@ -65,7 +65,7 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   await page.evaluate(()=>{isCoach=true;render();}); await page.waitForTimeout(150);
   // تبديل الجهتين
   await more(true);
-  const first=()=>page.$eval('#sbOv .sb-team',e=>e.classList.contains('A')?'A':'B');
+  const first=()=>page.$eval('#sbOv .sb-ctl',e=>e.classList.contains('A')?'A':'B');
   const f0=await first();
   await page.click('#sbSwap'); await page.waitForTimeout(100);
   ok((await first())===(f0==='A'?'B':'A'),'زر ⇄ يبدّل جهة الفريقين');
@@ -97,7 +97,7 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   await land(); await page.waitForTimeout(300);
   ok(await open(),'قلب الجوال بالعرض يفتح اللوحة تلقائياً');
   ok((await page.evaluate(()=>{var o=document.getElementById('sbOv').getBoundingClientRect();return o.width>=840&&o.height>=385;})),'اللوحة تملأ الشاشة بالعرض');
-  ok(await page.evaluate(()=>{var n=document.querySelector('#sbOv .sb-nums').getBoundingClientRect();return [...document.querySelectorAll('#sbOv .sb-team')].every(t=>{var r=t.getBoundingClientRect();return r.right<=n.left+1||r.left>=n.right-1;});}),'الأرقام والأزرار ما يتداخلون');
+  ok(await page.evaluate(()=>{var n=document.querySelector('#sbOv .sb-nums').getBoundingClientRect();var c=document.querySelector('#sbOv .sb-ctls').getBoundingClientRect();return n.bottom<=c.top+2&&c.bottom<=innerHeight&&n.left>=0&&n.right<=innerWidth;}),'الأرقام فوق الأزرار وبدون قص');
   await page.screenshot({path:`${__dirname}/.work/sb-land-${APP}.png`});
   // تحديث مباشر
   await page.evaluate((sp)=>{ var s=openSession(); if(sp)put('sessions/'+s.id+'/vb/sets/s2',{a:25,b:12,done:true}); else put('sessions/'+s.id+'/goals/g9',{t:'B',h:1,at:9}); },SPORTS);
