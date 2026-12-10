@@ -26,12 +26,16 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   ok(!(await open()),'اللوحة مقفولة في الأول');
   await page.click('#sbOpen'); await page.waitForTimeout(200);
   ok(await open(),'الزر يفتح اللوحة');
+  const more=async(on)=>{ const cur=await page.evaluate(()=>SB.more); if(cur!==on){ await page.click('#sbMore'); await page.waitForTimeout(120);} };
   const nums=()=>page.$eval('#sbOv .sb-nums',e=>e.textContent.replace(/\s+/g,''));
   ok((await nums())===(SPORTS?'12–10':'2–1'),'الرقم الكبير = نتيجة الشوط/السيت الحالي (طائرة: بعد سيت يتبدّلون) — '+await nums());
+  ok(!(await page.$('.sb-panel'))&&!(await page.$('.sb-extra')),'الافتراضي: أرقام وأزرار بس (الخيارات مخبّية)');
+  await more(true);
   const txt=await page.$eval('#sbOv',e=>e.textContent);
   ok(txt.includes('الأخضر')&&txt.includes('الأبيض'),'أسماء الفريقين ظاهرة');
   if(SPORTS) ok(/(20\s*–\s*25)/.test(txt)&&/(12\s*–\s*10)/.test(txt),'نتائج السيتات ظاهرة (السيت الحالي ومنتهي)');
   await page.screenshot({path:`${__dirname}/.work/sb-portrait-${APP}.png`});
+  await more(false);
   // إضافة من اللوحة (الإدارة)
   const sc=()=>page.evaluate(()=>JSON.stringify(scoreOf(openSession())));
   const cur=()=>page.evaluate(()=>{var v=vbOf(openSession());var c=vbCur(v);return c?c.a+'-'+c.b:''});
@@ -60,6 +64,7 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   ok(await page.$('#sbPlusA')===null,'اللاعب (بدون صلاحيات) ما يشوف أزرار الإضافة');
   await page.evaluate(()=>{isCoach=true;render();}); await page.waitForTimeout(150);
   // تبديل الجهتين
+  await more(true);
   const first=()=>page.$eval('#sbOv .sb-team',e=>e.classList.contains('A')?'A':'B');
   const f0=await first();
   await page.click('#sbSwap'); await page.waitForTimeout(100);
@@ -73,11 +78,15 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
     ok((await nums())==='0–0','الشوط الثاني: الرقم الكبير = نتيجة الشوط (0–0) مو المجموع — '+await nums());
     const t2=await page.$eval('#sbOv .sb-extra',e=>e.textContent.replace(/\s+/g,' '));
     ok(t2.includes('الشوط الأول')&&t2.includes('المجموع'),'ونتيجة الشوط الأول والمجموع تطلع صغيرة تحت — '+t2);
+    await more(false);
     await page.click('#sbPlusA'); await page.waitForTimeout(200);
     ok((await nums())==='0–1'&&await page.evaluate(()=>{var u=SB.undo[SB.undo.length-1];return openSession().goals[u.k].h===2;}),'هدف الشوط الثاني يرفع الرقم الكبير ويتسجّل بشوط 2 — '+await nums());
+    await more(true);
     ok(/1\s*–\s*3/.test(await page.$eval('#sbOv .sb-extra',e=>e.textContent)),'والمجموع (3–1) يتحدث');
+    await more(false);
     await page.click('#sbMinusA'); await page.waitForTimeout(200);
     ok((await nums())==='0–0','التراجع يرجّع نتيجة الشوط');
+    await more(true);
     await page.uncheck('#sbHalf'); await page.waitForTimeout(150);
     ok((await first())==='A'&&(await nums())==='0–0','إيقاف التبديل التلقائي يرجّع الجهات');
     await page.check('#sbHalf'); await page.waitForTimeout(100);
@@ -88,6 +97,7 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   await land(); await page.waitForTimeout(300);
   ok(await open(),'قلب الجوال بالعرض يفتح اللوحة تلقائياً');
   ok((await page.evaluate(()=>{var o=document.getElementById('sbOv').getBoundingClientRect();return o.width>=840&&o.height>=385;})),'اللوحة تملأ الشاشة بالعرض');
+  ok(await page.evaluate(()=>{var n=document.querySelector('#sbOv .sb-nums').getBoundingClientRect();return [...document.querySelectorAll('#sbOv .sb-team')].every(t=>{var r=t.getBoundingClientRect();return r.right<=n.left+1||r.left>=n.right-1;});}),'الأرقام والأزرار ما يتداخلون');
   await page.screenshot({path:`${__dirname}/.work/sb-land-${APP}.png`});
   // تحديث مباشر
   await page.evaluate((sp)=>{ var s=openSession(); if(sp)put('sessions/'+s.id+'/vb/sets/s2',{a:25,b:12,done:true}); else put('sessions/'+s.id+'/goals/g9',{t:'B',h:1,at:9}); },SPORTS);
@@ -98,6 +108,7 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   // إيقاف الخيار
   await page.evaluate(()=>{});
   await land(); await page.waitForTimeout(250);
+  await more(true);
   await page.check('#sbAuto'); // موجود وفعّال
   await page.uncheck('#sbAuto'); await page.waitForTimeout(100);
   ok(await page.evaluate((p)=>localStorage.getItem(p+'sbauto'),PFX)==='0','إيقاف الخيار يتحفظ في الجوال');

@@ -391,7 +391,7 @@ body.v2 .gh h2:has(.bh):before{display:none;}
 #sbOv .sb-top{text-align:center;font-size:clamp(14px,4.5vh,22px);font-weight:700;color:rgba(255,255,255,.75);min-height:1.4em}
 #sbOv .sb-clock{font-size:clamp(20px,9vh,48px);font-weight:800;color:#fff;margin-inline-start:12px;letter-spacing:1px}
 #sbOv .sb-main{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:0}
-#sbOv .sb-team{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-weight:800;font-size:clamp(18px,8vh,44px);line-height:1.2}
+#sbOv .sb-team{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 #sbOv .sb-team i{display:block;width:60%;max-width:200px;height:10px;border-radius:6px}
 #sbOv .sb-team.A i{background:var(--teamAcard,#5BE49B)}#sbOv .sb-team.B i{background:var(--teamBbar,#C7C7CC)}
 #sbOv .sb-nums{flex:none;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px);font-size:clamp(70px,44vh,260px);font-weight:800;line-height:1;direction:rtl}
@@ -409,9 +409,16 @@ body .toast{z-index:9100}
 #sbOv .sb-plus{width:clamp(56px,24vh,96px);height:clamp(56px,24vh,96px);border-radius:50%;border:none;background:#fff;color:#0a1220;font-size:clamp(32px,14vh,56px);font-weight:800;line-height:1;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:manipulation}
 #sbOv .sb-plus:active{transform:scale(.92)}
 #sbOv .sb-minus{width:clamp(38px,12vh,52px);height:clamp(38px,12vh,52px);border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(22px,7vh,30px);font-weight:700;line-height:1;padding:0;touch-action:manipulation}
+#sbOv .sb-corner{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));display:flex;gap:10px;z-index:2}
+#sbOv .sb-ic{width:42px;height:42px;border-radius:50%;border:none;background:rgba(255,255,255,.13);color:rgba(255,255,255,.8);font-size:19px;line-height:1;padding:0}
+#sbOv .sb-ic.on{background:rgba(255,255,255,.3);color:#fff}
+#sbOv .sb-panel{position:absolute;left:0;right:0;bottom:0;z-index:3;background:rgba(8,14,26,.96);border-top:1px solid rgba(255,255,255,.18);border-radius:18px 18px 0 0;padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:8px;max-height:70%;overflow:auto}
+#sbOv .sb-leg{display:flex;justify-content:center;gap:22px;font-weight:700;font-size:15px}
+#sbOv .sb-leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:-1px}
+#sbOv .sb-leg i.A{background:var(--teamAcard,#5BE49B)}#sbOv .sb-leg i.B{background:var(--teamBbar,#C7C7CC)}
 #sbOv .sb-x{border:none;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(13px,4vh,16px);font-weight:700;padding:8px 18px}
-@media (orientation:landscape){#sbOv .sb-nums.n2{font-size:clamp(100px,min(60vh,27vw),420px)}#sbOv .sb-nums.n3{font-size:clamp(90px,min(50vh,23vw),360px)}#sbOv .sb-nums.n4{font-size:clamp(80px,min(42vh,19vw),300px)}#sbOv .sb-nums.n5,#sbOv .sb-nums.n6{font-size:clamp(70px,min(34vh,15vw),240px)}#sbOv .sb-plus{width:clamp(52px,20vh,84px);height:clamp(52px,20vh,84px);font-size:clamp(30px,12vh,48px)}#sbOv .sb-team{font-size:clamp(18px,7vh,38px)}#sbOv .sb-main{gap:6px}}
-@media (orientation:portrait){#sbOv .sb-main{gap:6px}#sbOv .sb-nums{font-size:min(22vw,110px)}#sbOv .sb-team{font-size:18px}#sbOv .sb-team i{width:70%;height:8px}#sbOv .sb-ctl{flex-direction:column;gap:8px}#sbOv .sb-plus{width:64px;height:64px;font-size:36px}#sbOv .sb-minus{width:40px;height:40px}}
+@media (orientation:landscape){#sbOv .sb-nums.n2{font-size:clamp(90px,min(80vh,calc((100vw - 390px)/1.85)),520px)}#sbOv .sb-nums.n3{font-size:clamp(84px,min(66vh,calc((100vw - 390px)/2.6)),440px)}#sbOv .sb-nums.n4{font-size:clamp(80px,min(54vh,calc((100vw - 390px)/3.25)),360px)}#sbOv .sb-nums.n5{font-size:clamp(70px,min(44vh,calc((100vw - 390px)/3.9)),300px)}#sbOv .sb-nums.n6{font-size:clamp(64px,min(40vh,calc((100vw - 390px)/4.4)),260px)}#sbOv .sb-plus{width:clamp(52px,20vh,84px);height:clamp(52px,20vh,84px);font-size:clamp(30px,12vh,48px)}#sbOv .sb-main{gap:6px}}
+@media (orientation:portrait){#sbOv .sb-main{gap:6px}#sbOv .sb-nums{font-size:min(22vw,110px)}#sbOv .sb-team i{width:70%;height:8px}#sbOv .sb-ctl{flex-direction:column;gap:8px}#sbOv .sb-plus{width:64px;height:64px;font-size:36px}#sbOv .sb-minus{width:40px;height:40px}}
 
 .score .tm{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;font-weight:600;text-align:center;min-width:0;}
 .score .tm .dot{width:14px;height:14px;}
@@ -2152,7 +2159,7 @@ function scoreCard(s,meta){
 }
 
 /* ---------- لوحة النتيجة بالعرض: تفتح بزر ⛶ أو تلقائياً لما تقلب الجوال (والخيار تقدر توقفه) ---------- */
-var SB={on:false,manual:false,wl:null,sw:false,undo:[]};
+var SB={on:false,manual:false,wl:null,sw:false,undo:[],more:false};
 function sbAutoOn(){try{return localStorage.getItem('saff_el_sbauto')!=='0';}catch(e){return true;}}
 function sbSetAuto(v){try{localStorage.setItem('saff_el_sbauto',v?'1':'0');}catch(e){} toast(v?'تفتح النتيجة تلقائياً لما تقلب الجوال':'وقفنا الفتح التلقائي');}
 function sbTop(s){var t=tmOf(s), end=liveState(s)==='ended'; return (end?'انتهت المباراة 🏁':tmLabel(t))+((t.run||t.acc>0||t.done)&&!end?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');}
@@ -2181,15 +2188,20 @@ function sbHalfWord(){return 'شوط';}
 function sbSw(s){return sbManualSw()!==(sbHalfOn()&&sbHalfSwap(s));}
 function sbToggleSw(){try{localStorage.setItem('saff_el_sbsw',sbManualSw()?'0':'1');}catch(e){} sbUpdate();}
 function sbSetHalf(v){try{localStorage.setItem('saff_el_sbhalf',v?'1':'0');}catch(e){} toast(v?'الفريقين يتبدّلون مع كل '+sbHalfWord():'وقفنا التبديل التلقائي'); sbUpdate();}
+function sbToggleMore(){SB.more=!SB.more; sbUpdate();}
 function sbHTML(s){
   var sw=sbSw(s); SB.sw=sw; var sc=sbBig(s), ord=sw?['B','A']:['A','B'];
   var can=isCoach&&liveState(s)!=='ended';
-  var tm=function(t){return '<div class="sb-team '+t+'"><i></i><span>'+esc(s.teams[t].name)+'</span>'+(can?'<div class="sb-ctl"><button class="sb-plus" id="sbPlus'+t+'" aria-label="زيادة '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',1)">+</button><button class="sb-minus" id="sbMinus'+t+'" aria-label="إنقاص '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',-1)">−</button></div>':'')+'</div>';};
-  return '<div class="sb-top">'+sbTop(s)+'</div><div class="sb-main">'+tm(ord[0])+'<div class="sb-nums num n'+Math.min(6,String(sc.A).length+String(sc.B).length)+'">'+numsHTML(sw?{A:sc.B,B:sc.A}:sc)+'</div>'+tm(ord[1])+'</div>'+
+  var tm=function(t){return '<div class="sb-team '+t+'"><i></i>'+(can?'<div class="sb-ctl"><button class="sb-plus" id="sbPlus'+t+'" aria-label="زيادة '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',1)">+</button><button class="sb-minus" id="sbMinus'+t+'" aria-label="إنقاص '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',-1)">−</button></div>':'')+'</div>';};
+  var h='<div class="sb-corner"><button class="sb-ic" id="sbClose" aria-label="إغلاق" onclick="closeScoreBoard()">✕</button><button class="sb-ic'+(SB.more?' on':'')+'" id="sbMore" aria-label="خيارات" onclick="sbToggleMore()">⚙</button></div>'+
+    '<div class="sb-main">'+tm(ord[0])+'<div class="sb-nums num n'+Math.min(6,String(sc.A).length+String(sc.B).length)+'">'+numsHTML(sw?{A:sc.B,B:sc.A}:sc)+'</div>'+tm(ord[1])+'</div>';
+  if(SB.more) h+='<div class="sb-panel"><div class="sb-top">'+sbTop(s)+'</div>'+
+    '<div class="sb-leg">'+ord.map(function(t){return '<span><i class="'+t+'"></i>'+esc(s.teams[t].name)+'</span>';}).join('')+'</div>'+
     '<div class="sb-extra">'+sbExtra(s)+'</div>'+
-    '<div class="sb-bar"><button class="sb-x" id="sbClose" onclick="closeScoreBoard()">إغلاق ✕</button><button class="sb-x" id="sbSwap" onclick="sbToggleSw()">⇄ بدّل الجهتين</button>'+
+    '<div class="sb-bar"><button class="sb-x" id="sbSwap" onclick="sbToggleSw()">⇄ بدّل الجهتين</button>'+
     '<label><input type="checkbox" id="sbHalf" '+(sbHalfOn()?'checked ':'')+'onchange="sbSetHalf(this.checked)">يتبدّلون مع كل '+sbHalfWord()+'</label>'+
-    '<label><input type="checkbox" id="sbAuto" '+(sbAutoOn()?'checked ':'')+'onchange="sbSetAuto(this.checked)">يفتح تلقائياً لما أقلب الجوال</label></div>';
+    '<label><input type="checkbox" id="sbAuto" '+(sbAutoOn()?'checked ':'')+'onchange="sbSetAuto(this.checked)">يفتح تلقائياً لما أقلب الجوال</label></div></div>';
+  return h;
 }
 function sbUpdate(){
   var o=document.getElementById('sbOv'); if(!o||!SB.on)return;
@@ -2202,7 +2214,7 @@ function openScoreBoard(manual){
   try{ if(navigator.wakeLock&&navigator.wakeLock.request) navigator.wakeLock.request('screen').then(function(l){SB.wl=l;}).catch(function(){}); }catch(e){}
 }
 function closeScoreBoard(){
-  SB.on=false; var o=document.getElementById('sbOv'); if(o){o.classList.remove('show');o.removeAttribute('data-h');}
+  SB.on=false; SB.more=false; var o=document.getElementById('sbOv'); if(o){o.classList.remove('show');o.removeAttribute('data-h');}
   try{ if(SB.wl){SB.wl.release();SB.wl=null;} }catch(e){}
 }
 // الجوال لما ينقلب بالعرض (شاشة قصيرة) نفتح اللوحة، ولما يرجع طولي نسكّرها (إلا إذا فتحتها بالزر)
