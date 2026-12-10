@@ -97,6 +97,7 @@ function pdGolden(on){var s=openSession(); if(!s)return; var v=vbOf(s); v.gp=!!o
 if(SETS_SPORT){
 scoreOf=function(s){var w=vbWon(vbOf(s));return {A:w.A,B:w.B};};
 sbTop=function(s){var t=tmOf(s); return liveState(s)==='ended'?'انتهت المباراة 🏁':((t.run||t.acc>0)?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');};
+sbAdd=function(t,d){ if(SPORT==='padel')pdPoint(t,d); else vbPoint(t,d); };
 sbHalfWord=function(){return SPORT==='padel'?'جيم فردي':'سيت';};
 sbHalfSwap=function(s){var v=vbOf(s); if(SPORT==='padel'){var g=0;v.sets.forEach(function(x){g+=x.a+x.b;});return g%2===1;} return v.sets.filter(function(x){return x.done;}).length%2===1;};
 sbExtra=function(s){var v=vbOf(s),cur=vbCur(v),h='',pr=function(a,b){return numsHTML(SB.sw?{A:b,B:a}:{A:a,B:b});};

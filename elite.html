@@ -404,8 +404,13 @@ body.v2 .gh h2:has(.bh):before{display:none;}
 #sbOv .sb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;font-size:clamp(12px,3.6vh,15px);color:rgba(255,255,255,.75)}
 #sbOv .sb-bar label{display:flex;align-items:center;gap:8px}
 #sbOv .sb-bar input{width:20px;height:20px}
+body .toast{z-index:9100}
+#sbOv .sb-ctl{display:flex;align-items:center;gap:14px;margin-top:6px}
+#sbOv .sb-plus{width:clamp(56px,24vh,96px);height:clamp(56px,24vh,96px);border-radius:50%;border:none;background:#fff;color:#0a1220;font-size:clamp(32px,14vh,56px);font-weight:800;line-height:1;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:manipulation}
+#sbOv .sb-plus:active{transform:scale(.92)}
+#sbOv .sb-minus{width:clamp(38px,12vh,52px);height:clamp(38px,12vh,52px);border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(22px,7vh,30px);font-weight:700;line-height:1;padding:0;touch-action:manipulation}
 #sbOv .sb-x{border:none;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(13px,4vh,16px);font-weight:700;padding:8px 18px}
-@media (orientation:portrait){#sbOv .sb-main{gap:6px}#sbOv .sb-nums{font-size:min(22vw,110px)}#sbOv .sb-team{font-size:18px}#sbOv .sb-team i{width:70%;height:8px}}
+@media (orientation:portrait){#sbOv .sb-main{gap:6px}#sbOv .sb-nums{font-size:min(22vw,110px)}#sbOv .sb-team{font-size:18px}#sbOv .sb-team i{width:70%;height:8px}#sbOv .sb-ctl{flex-direction:column;gap:8px}#sbOv .sb-plus{width:64px;height:64px;font-size:36px}#sbOv .sb-minus{width:40px;height:40px}}
 
 .score .tm{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;font-weight:600;text-align:center;min-width:0;}
 .score .tm .dot{width:14px;height:14px;}
@@ -2146,11 +2151,20 @@ function scoreCard(s,meta){
 }
 
 /* ---------- لوحة النتيجة بالعرض: تفتح بزر ⛶ أو تلقائياً لما تقلب الجوال (والخيار تقدر توقفه) ---------- */
-var SB={on:false,manual:false,wl:null,sw:false};
+var SB={on:false,manual:false,wl:null,sw:false,undo:[]};
 function sbAutoOn(){try{return localStorage.getItem('saff_el_sbauto')!=='0';}catch(e){return true;}}
 function sbSetAuto(v){try{localStorage.setItem('saff_el_sbauto',v?'1':'0');}catch(e){} toast(v?'تفتح النتيجة تلقائياً لما تقلب الجوال':'وقفنا الفتح التلقائي');}
 function sbTop(s){var t=tmOf(s), end=liveState(s)==='ended'; return (end?'انتهت المباراة 🏁':tmLabel(t))+((t.run||t.acc>0||t.done)&&!end?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');}
 function sbExtra(s){return '';}
+// إضافة هدف/نقطة من لوحة النتيجة (للإدارة): الكورة هدف سريع بدون اسم الهدّاف، و«−» يلغي آخر هدف أضفته من هنا بس
+function sbAdd(t,d){
+  var s=openSession(); if(!s||!isCoach||liveState(s)==='ended')return;
+  if(d>0){ var rec={t:t,at:Date.now()}, tm=tmOf(s), k=uid('g'); if(tmActive(s)){rec.h=tm.half;rec.m=Math.floor(tmElapsed(tm)/60000)+1;}
+    SB.undo.push({t:t,k:k,sid:s.id}); putSync(s,{['sessions/'+s.id+'/goals/'+k]:rec}); toast('⚽ هدف لـ '+s.teams[t].name); return; }
+  for(var i=SB.undo.length-1;i>=0;i--){ var u=SB.undo[i]; if(u.t===t&&u.sid===s.id&&s.goals&&s.goals[u.k]){ SB.undo.splice(i,1); putSync(s,{['sessions/'+s.id+'/goals/'+u.k]:null}); toast('تراجعنا عن هدف '+s.teams[t].name); return; } }
+  toast('ما فيه هدف مضاف من هنا — احذفه من صفحة التمرين');
+}
+function sbTap(t,d){ sbAdd(t,d); try{navigator.vibrate&&navigator.vibrate(25);}catch(e){} }
 // تبديل جهتي الفريقين: يدوي (زر ⇄)، وتلقائي مع كل شوط (الشوط الثاني يتبدّلون). الاثنين يشتغلون مع بعض.
 function sbManualSw(){try{return localStorage.getItem('saff_el_sbsw')==='1';}catch(e){return false;}}
 function sbHalfOn(){try{return localStorage.getItem('saff_el_sbhalf')!=='0';}catch(e){return true;}}
@@ -2161,7 +2175,8 @@ function sbToggleSw(){try{localStorage.setItem('saff_el_sbsw',sbManualSw()?'0':'
 function sbSetHalf(v){try{localStorage.setItem('saff_el_sbhalf',v?'1':'0');}catch(e){} toast(v?'الفريقين يتبدّلون مع كل '+sbHalfWord():'وقفنا التبديل التلقائي'); sbUpdate();}
 function sbHTML(s){
   var sw=sbSw(s); SB.sw=sw; var sc=scoreOf(s), ord=sw?['B','A']:['A','B'];
-  var tm=function(t){return '<div class="sb-team '+t+'"><i></i><span>'+esc(s.teams[t].name)+'</span></div>';};
+  var can=isCoach&&liveState(s)!=='ended';
+  var tm=function(t){return '<div class="sb-team '+t+'"><i></i><span>'+esc(s.teams[t].name)+'</span>'+(can?'<div class="sb-ctl"><button class="sb-plus" id="sbPlus'+t+'" aria-label="زيادة '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',1)">+</button><button class="sb-minus" id="sbMinus'+t+'" aria-label="إنقاص '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',-1)">−</button></div>':'')+'</div>';};
   return '<div class="sb-top">'+sbTop(s)+'</div><div class="sb-main">'+tm(ord[0])+'<div class="sb-nums num">'+numsHTML(sw?{A:sc.B,B:sc.A}:sc)+'</div>'+tm(ord[1])+'</div>'+
     '<div class="sb-extra">'+sbExtra(s)+'</div>'+
     '<div class="sb-bar"><button class="sb-x" id="sbClose" onclick="closeScoreBoard()">إغلاق ✕</button><button class="sb-x" id="sbSwap" onclick="sbToggleSw()">⇄ بدّل الجهتين</button>'+

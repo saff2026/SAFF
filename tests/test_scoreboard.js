@@ -32,6 +32,32 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   ok(txt.includes('الأخضر')&&txt.includes('الأبيض'),'أسماء الفريقين ظاهرة');
   if(SPORTS) ok(/(20\s*–\s*25)/.test(txt)&&/(12\s*–\s*10)/.test(txt),'نتائج السيتات ظاهرة (السيت الحالي ومنتهي)');
   await page.screenshot({path:`${__dirname}/.work/sb-portrait-${APP}.png`});
+  // إضافة من اللوحة (الإدارة)
+  const sc=()=>page.evaluate(()=>JSON.stringify(scoreOf(openSession())));
+  const cur=()=>page.evaluate(()=>{var v=vbOf(openSession());var c=vbCur(v);return c?c.a+'-'+c.b:''});
+  ok(await page.$('#sbPlusA')!==null&&await page.$('#sbMinusB')!==null,'أزرار + و − ظاهرة للإدارة');
+  if(!SPORTS){
+    await page.click('#sbPlusA'); await page.waitForTimeout(200);
+    ok((await sc())==='{"A":3,"B":1}','زر + يضيف هدف لفريق أ — '+await sc());
+    ok((await page.evaluate(()=>Object.keys(openSession().goals).length))===4,'الهدف انحفظ في التمرين');
+    await page.click('#sbMinusB'); await page.waitForTimeout(200);
+    ok((await sc())==='{"A":3,"B":1}','− على فريق ما أضفت له من هنا ما يحذف هدف قديم');
+    await page.click('#sbMinusA'); await page.waitForTimeout(200);
+    ok((await sc())==='{"A":2,"B":1}','زر − يتراجع عن هدفي الأخير');
+    await page.click('#sbPlusB'); await page.waitForTimeout(200);
+    ok((await sc())==='{"A":2,"B":2}','زر + لفريق ب يضيف له');
+    await page.click('#sbMinusB'); await page.waitForTimeout(200);
+    ok((await sc())==='{"A":2,"B":1}','وتراجع عنه');
+  }else{
+    ok((await cur())==='10-12','السيت الحالي قبل الإضافة');
+    await page.click('#sbPlusA'); await page.waitForTimeout(200);
+    ok((await cur())==='11-12','زر + يضيف نقطة لفريق أ في السيت الحالي — '+await cur());
+    await page.click('#sbMinusA'); await page.waitForTimeout(200);
+    ok((await cur())==='10-12','زر − ينقص النقطة');
+  }
+  await page.evaluate(()=>{isCoach=false;render();}); await page.waitForTimeout(150);
+  ok(await page.$('#sbPlusA')===null,'اللاعب (بدون صلاحيات) ما يشوف أزرار الإضافة');
+  await page.evaluate(()=>{isCoach=true;render();}); await page.waitForTimeout(150);
   // تبديل الجهتين
   const first=()=>page.$eval('#sbOv .sb-team',e=>e.classList.contains('A')?'A':'B');
   const f0=await first();
