@@ -2344,11 +2344,18 @@ var SB={on:false,manual:false,wl:null,sw:false,undo:[]};
 function sbAutoOn(){try{return localStorage.getItem('saff_sp_sbauto')!=='0';}catch(e){return true;}}
 function sbSetAuto(v){try{localStorage.setItem('saff_sp_sbauto',v?'1':'0');}catch(e){} toast(v?'تفتح النتيجة تلقائياً لما تقلب الجوال':'وقفنا الفتح التلقائي');}
 function sbTop(s){var t=tmOf(s), end=liveState(s)==='ended'; return (end?'انتهت المباراة 🏁':tmLabel(t))+((t.run||t.acc>0||t.done)&&!end?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');}
-function sbExtra(s){return '';}
+// الرقم الكبير = نتيجة الشوط الحالي، ولما تنتهي المباراة = النتيجة النهائية. والمجموع ونتيجة الشوط الأول يطلعون صغار تحته
+function sbPair(a,b){return '<span class="sb-pair num">'+numsHTML(SB.sw?{A:b,B:a}:{A:a,B:b})+'</span>';}
+function sbBig(s){return (liveState(s)==='ended')?scoreOf(s):halfScore(s,tmOf(s).half);}
+function sbExtra(s){
+  var t=tmOf(s), end=liveState(s)==='ended', tot=scoreOf(s), h1=halfScore(s,1), h2=halfScore(s,2), h='';
+  if(t.half===2||end){ h+='<span class="sb-set"><small>الشوط الأول</small>'+sbPair(h1.A,h1.B)+'</span>'; if(end&&(h2.A||h2.B||t.half===2))h+='<span class="sb-set"><small>الشوط الثاني</small>'+sbPair(h2.A,h2.B)+'</span>'; if(!end)h+='<span class="sb-set cur"><small>المجموع</small>'+sbPair(tot.A,tot.B)+'</span>'; }
+  return h;
+}
 // إضافة هدف/نقطة من لوحة النتيجة (للإدارة): الكورة هدف سريع بدون اسم الهدّاف، و«−» يلغي آخر هدف أضفته من هنا بس
 function sbAdd(t,d){
   var s=openSession(); if(!s||!isCoach||liveState(s)==='ended')return;
-  if(d>0){ var rec={t:t,at:Date.now()}, tm=tmOf(s), k=uid('g'); if(tmActive(s)){rec.h=tm.half;rec.m=Math.floor(tmElapsed(tm)/60000)+1;}
+  if(d>0){ var rec={t:t,at:Date.now()}, tm=tmOf(s), k=uid('g'); rec.h=tm.half; if(tmActive(s))rec.m=Math.floor(tmElapsed(tm)/60000)+1; // الشوط دايماً، والدقيقة لو المؤقت شغّال
     SB.undo.push({t:t,k:k,sid:s.id}); putSync(s,{['sessions/'+s.id+'/goals/'+k]:rec}); toast('⚽ هدف لـ '+s.teams[t].name); return; }
   for(var i=SB.undo.length-1;i>=0;i--){ var u=SB.undo[i]; if(u.t===t&&u.sid===s.id&&s.goals&&s.goals[u.k]){ SB.undo.splice(i,1); putSync(s,{['sessions/'+s.id+'/goals/'+u.k]:null}); toast('تراجعنا عن هدف '+s.teams[t].name); return; } }
   toast('ما فيه هدف مضاف من هنا — احذفه من صفحة التمرين');
@@ -2363,7 +2370,7 @@ function sbSw(s){return sbManualSw()!==(sbHalfOn()&&sbHalfSwap(s));}
 function sbToggleSw(){try{localStorage.setItem('saff_sp_sbsw',sbManualSw()?'0':'1');}catch(e){} sbUpdate();}
 function sbSetHalf(v){try{localStorage.setItem('saff_sp_sbhalf',v?'1':'0');}catch(e){} toast(v?'الفريقين يتبدّلون مع كل '+sbHalfWord():'وقفنا التبديل التلقائي'); sbUpdate();}
 function sbHTML(s){
-  var sw=sbSw(s); SB.sw=sw; var sc=scoreOf(s), ord=sw?['B','A']:['A','B'];
+  var sw=sbSw(s); SB.sw=sw; var sc=sbBig(s), ord=sw?['B','A']:['A','B'];
   var can=isCoach&&liveState(s)!=='ended';
   var tm=function(t){return '<div class="sb-team '+t+'"><i></i><span>'+esc(s.teams[t].name)+'</span>'+(can?'<div class="sb-ctl"><button class="sb-plus" id="sbPlus'+t+'" aria-label="زيادة '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',1)">+</button><button class="sb-minus" id="sbMinus'+t+'" aria-label="إنقاص '+esc(s.teams[t].name)+'" onclick="sbTap(\''+t+'\',-1)">−</button></div>':'')+'</div>';};
   return '<div class="sb-top">'+sbTop(s)+'</div><div class="sb-main">'+tm(ord[0])+'<div class="sb-nums num">'+numsHTML(sw?{A:sc.B,B:sc.A}:sc)+'</div>'+tm(ord[1])+'</div>'+
@@ -4978,13 +4985,15 @@ function pdGolden(on){var s=openSession(); if(!s)return; var v=vbOf(s); v.gp=!!o
 
 if(SETS_SPORT){
 scoreOf=function(s){var w=vbWon(vbOf(s));return {A:w.A,B:w.B};};
-sbTop=function(s){var t=tmOf(s); return liveState(s)==='ended'?'انتهت المباراة 🏁':((t.run||t.acc>0)?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');};
 sbAdd=function(t,d){ if(SPORT==='padel')pdPoint(t,d); else vbPoint(t,d); };
 sbHalfWord=function(){return SPORT==='padel'?'جيم فردي':'سيت';};
 sbHalfSwap=function(s){var v=vbOf(s); if(SPORT==='padel'){var g=0;v.sets.forEach(function(x){g+=x.a+x.b;});return g%2===1;} return v.sets.filter(function(x){return x.done;}).length%2===1;};
-sbExtra=function(s){var v=vbOf(s),cur=vbCur(v),h='',pr=function(a,b){return numsHTML(SB.sw?{A:b,B:a}:{A:a,B:b});};
-  v.sets.forEach(function(x,i){h+='<span class="sb-set'+(x.done?'':' cur')+'"><small>'+(SPORT==='padel'?'سيت':'سيت')+' '+(i+1)+'</small><span class="sb-pair num">'+pr(x.a,x.b)+'</span></span>';});
-  if(SPORT==='padel'&&cur){var l=pdLabel(v,cur);h+='<span class="sb-set cur"><small>النقطة</small><span class="sb-pair num">'+pr(l.A,l.B)+'</span></span>';}
+sbBig=function(s){var v=vbOf(s),last=v.sets[v.sets.length-1]; if(liveState(s)==='ended'||!last)return scoreOf(s); return {A:last.a,B:last.b};};
+sbTop=function(s){var v=vbOf(s),t=tmOf(s),n=v.sets.length,end=liveState(s)==='ended'; if(end)return 'انتهت المباراة 🏁'; return (n?'السيت '+n:'')+((t.run||t.acc>0)?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');};
+sbExtra=function(s){var v=vbOf(s),cur=vbCur(v),h='',w=vbWon(v);
+  h+='<span class="sb-set cur"><small>السيتات</small>'+sbPair(w.A,w.B)+'</span>';
+  v.sets.forEach(function(x,i){h+='<span class="sb-set'+(x.done?'':' cur')+'"><small>سيت '+(i+1)+'</small>'+sbPair(x.a,x.b)+'</span>';});
+  if(SPORT==='padel'&&cur){var l=pdLabel(v,cur);h+='<span class="sb-set cur"><small>النقطة</small>'+sbPair(l.A,l.B)+'</span>';}
   return h;};
 tmActive=function(s){if(!s||s.matchEnd)return false;var t=tmOf(s);return vbOf(s).sets.length>0||t.run||t.acc>0;};
 h2HTML=function(){return '';};
