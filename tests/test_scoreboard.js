@@ -27,11 +27,27 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   await page.click('#sbOpen'); await page.waitForTimeout(200);
   ok(await open(),'الزر يفتح اللوحة');
   const nums=()=>page.$eval('#sbOv .sb-nums',e=>e.textContent.replace(/\s+/g,''));
-  ok((await nums())===(SPORTS?'1–0':'2–1'),'اللوحة تعرض النتيجة الصحيحة — '+await nums());
+  ok((await nums())===(SPORTS?'0–1':'2–1'),'اللوحة تعرض النتيجة الصحيحة (طائرة: بعد سيت يتبدّلون) — '+await nums());
   const txt=await page.$eval('#sbOv',e=>e.textContent);
   ok(txt.includes('الأخضر')&&txt.includes('الأبيض'),'أسماء الفريقين ظاهرة');
-  if(SPORTS) ok(/25\s*–\s*20/.test(txt)&&/10\s*–\s*12/.test(txt),'نتائج السيتات ظاهرة (السيت الحالي ومنتهي)');
+  if(SPORTS) ok(/(20\s*–\s*25)/.test(txt)&&/(12\s*–\s*10)/.test(txt),'نتائج السيتات ظاهرة (السيت الحالي ومنتهي)');
   await page.screenshot({path:`${__dirname}/.work/sb-portrait-${APP}.png`});
+  // تبديل الجهتين
+  const first=()=>page.$eval('#sbOv .sb-team',e=>e.classList.contains('A')?'A':'B');
+  const f0=await first();
+  await page.click('#sbSwap'); await page.waitForTimeout(100);
+  ok((await first())===(f0==='A'?'B':'A'),'زر ⇄ يبدّل جهة الفريقين');
+  ok((await nums())===(SPORTS?'1–0':'1–2'),'والأرقام تتبدّل معهم — '+await nums());
+  await page.click('#sbSwap'); await page.waitForTimeout(100);
+  ok((await first())===f0,'الضغط مرة ثانية يرجّعهم');
+  if(!SPORTS){
+    await page.evaluate(()=>{var s=openSession();put('sessions/'+s.id+'/timer',{half:2,run:false,st:0,acc:1000,done:false,halves:[60000]});}); await page.waitForTimeout(300);
+    ok((await first())==='B'&&(await nums())==='1–2','الشوط الثاني: الفريقين يتبدّلون تلقائياً');
+    await page.uncheck('#sbHalf'); await page.waitForTimeout(150);
+    ok((await first())==='A'&&(await nums())==='2–1','إيقاف التبديل التلقائي يرجّعهم');
+    await page.check('#sbHalf'); await page.waitForTimeout(100);
+    await page.evaluate(()=>{var s=openSession();put('sessions/'+s.id+'/timer',null);}); await page.waitForTimeout(200);
+  }
   await page.click('#sbClose'); ok(!(await open()),'زر الإغلاق يقفل اللوحة');
   // قلب الجوال: فتح تلقائي
   await land(); await page.waitForTimeout(300);

@@ -401,7 +401,7 @@ body.v2 .gh h2:has(.bh):before{display:none;}
 #sbOv .sb-pair{display:inline-flex;align-items:center;gap:6px;direction:rtl}
 #sbOv .sb-set.cur{background:rgba(255,255,255,.28);outline:2px solid rgba(255,255,255,.7)}
 #sbOv .sb-set small{opacity:.7;font-weight:600}
-#sbOv .sb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:clamp(12px,3.6vh,15px);color:rgba(255,255,255,.75)}
+#sbOv .sb-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;font-size:clamp(12px,3.6vh,15px);color:rgba(255,255,255,.75)}
 #sbOv .sb-bar label{display:flex;align-items:center;gap:8px}
 #sbOv .sb-bar input{width:20px;height:20px}
 #sbOv .sb-x{border:none;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:clamp(13px,4vh,16px);font-weight:700;padding:8px 18px}
@@ -2146,15 +2146,27 @@ function scoreCard(s,meta){
 }
 
 /* ---------- لوحة النتيجة بالعرض: تفتح بزر ⛶ أو تلقائياً لما تقلب الجوال (والخيار تقدر توقفه) ---------- */
-var SB={on:false,manual:false,wl:null};
+var SB={on:false,manual:false,wl:null,sw:false};
 function sbAutoOn(){try{return localStorage.getItem('saff_el_sbauto')!=='0';}catch(e){return true;}}
 function sbSetAuto(v){try{localStorage.setItem('saff_el_sbauto',v?'1':'0');}catch(e){} toast(v?'تفتح النتيجة تلقائياً لما تقلب الجوال':'وقفنا الفتح التلقائي');}
 function sbTop(s){var t=tmOf(s), end=liveState(s)==='ended'; return (end?'انتهت المباراة 🏁':tmLabel(t))+((t.run||t.acc>0||t.done)&&!end?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');}
 function sbExtra(s){return '';}
+// تبديل جهتي الفريقين: يدوي (زر ⇄)، وتلقائي مع كل شوط (الشوط الثاني يتبدّلون). الاثنين يشتغلون مع بعض.
+function sbManualSw(){try{return localStorage.getItem('saff_el_sbsw')==='1';}catch(e){return false;}}
+function sbHalfOn(){try{return localStorage.getItem('saff_el_sbhalf')!=='0';}catch(e){return true;}}
+function sbHalfSwap(s){return tmOf(s).half===2;}
+function sbHalfWord(){return 'شوط';}
+function sbSw(s){return sbManualSw()!==(sbHalfOn()&&sbHalfSwap(s));}
+function sbToggleSw(){try{localStorage.setItem('saff_el_sbsw',sbManualSw()?'0':'1');}catch(e){} sbUpdate();}
+function sbSetHalf(v){try{localStorage.setItem('saff_el_sbhalf',v?'1':'0');}catch(e){} toast(v?'الفريقين يتبدّلون مع كل '+sbHalfWord():'وقفنا التبديل التلقائي'); sbUpdate();}
 function sbHTML(s){
-  return '<div class="sb-top">'+sbTop(s)+'</div><div class="sb-main"><div class="sb-team A"><i></i><span>'+esc(s.teams.A.name)+'</span></div><div class="sb-nums num">'+numsHTML(scoreOf(s))+'</div><div class="sb-team B"><i></i><span>'+esc(s.teams.B.name)+'</span></div></div>'+
+  var sw=sbSw(s); SB.sw=sw; var sc=scoreOf(s), ord=sw?['B','A']:['A','B'];
+  var tm=function(t){return '<div class="sb-team '+t+'"><i></i><span>'+esc(s.teams[t].name)+'</span></div>';};
+  return '<div class="sb-top">'+sbTop(s)+'</div><div class="sb-main">'+tm(ord[0])+'<div class="sb-nums num">'+numsHTML(sw?{A:sc.B,B:sc.A}:sc)+'</div>'+tm(ord[1])+'</div>'+
     '<div class="sb-extra">'+sbExtra(s)+'</div>'+
-    '<div class="sb-bar"><label><input type="checkbox" id="sbAuto" '+(sbAutoOn()?'checked ':'')+'onchange="sbSetAuto(this.checked)">يفتح تلقائياً لما أقلب الجوال</label><button class="sb-x" id="sbClose" onclick="closeScoreBoard()">إغلاق ✕</button></div>';
+    '<div class="sb-bar"><button class="sb-x" id="sbClose" onclick="closeScoreBoard()">إغلاق ✕</button><button class="sb-x" id="sbSwap" onclick="sbToggleSw()">⇄ بدّل الجهتين</button>'+
+    '<label><input type="checkbox" id="sbHalf" '+(sbHalfOn()?'checked ':'')+'onchange="sbSetHalf(this.checked)">يتبدّلون مع كل '+sbHalfWord()+'</label>'+
+    '<label><input type="checkbox" id="sbAuto" '+(sbAutoOn()?'checked ':'')+'onchange="sbSetAuto(this.checked)">يفتح تلقائياً لما أقلب الجوال</label></div>';
 }
 function sbUpdate(){
   var o=document.getElementById('sbOv'); if(!o||!SB.on)return;

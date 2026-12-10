@@ -97,9 +97,11 @@ function pdGolden(on){var s=openSession(); if(!s)return; var v=vbOf(s); v.gp=!!o
 if(SETS_SPORT){
 scoreOf=function(s){var w=vbWon(vbOf(s));return {A:w.A,B:w.B};};
 sbTop=function(s){var t=tmOf(s); return liveState(s)==='ended'?'انتهت المباراة 🏁':((t.run||t.acc>0)?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');};
-sbExtra=function(s){var v=vbOf(s),cur=vbCur(v),h='';
-  v.sets.forEach(function(x,i){h+='<span class="sb-set'+(x.done?'':' cur')+'"><small>'+(SPORT==='padel'?'سيت':'سيت')+' '+(i+1)+'</small><span class="sb-pair num">'+numsHTML({A:x.a,B:x.b})+'</span></span>';});
-  if(SPORT==='padel'&&cur){var l=pdLabel(v,cur);h+='<span class="sb-set cur"><small>النقطة</small><span class="sb-pair num">'+numsHTML({A:l.A,B:l.B})+'</span></span>';}
+sbHalfWord=function(){return SPORT==='padel'?'جيم فردي':'سيت';};
+sbHalfSwap=function(s){var v=vbOf(s); if(SPORT==='padel'){var g=0;v.sets.forEach(function(x){g+=x.a+x.b;});return g%2===1;} return v.sets.filter(function(x){return x.done;}).length%2===1;};
+sbExtra=function(s){var v=vbOf(s),cur=vbCur(v),h='',pr=function(a,b){return numsHTML(SB.sw?{A:b,B:a}:{A:a,B:b});};
+  v.sets.forEach(function(x,i){h+='<span class="sb-set'+(x.done?'':' cur')+'"><small>'+(SPORT==='padel'?'سيت':'سيت')+' '+(i+1)+'</small><span class="sb-pair num">'+pr(x.a,x.b)+'</span></span>';});
+  if(SPORT==='padel'&&cur){var l=pdLabel(v,cur);h+='<span class="sb-set cur"><small>النقطة</small><span class="sb-pair num">'+pr(l.A,l.B)+'</span></span>';}
   return h;};
 tmActive=function(s){if(!s||s.matchEnd)return false;var t=tmOf(s);return vbOf(s).sets.length>0||t.run||t.acc>0;};
 h2HTML=function(){return '';};
