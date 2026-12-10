@@ -1,0 +1,66 @@
+// لوحة النتيجة بالعرض: زر ⛶ + فتح تلقائي لما ينقلب الجوال (والخيار يتوقف) — ساف/النخبة/تمريني (طائرة)
+const { chromium } = require('playwright');
+const APP = process.argv[2]||'training', THEME = process.argv[3]||'light';
+const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':'saff_tr_';
+(async()=>{
+  const browser=await chromium.launch();
+  const ok=(c,m)=>{ if(!c){ console.log('❌ FAIL: '+m); process.exitCode=1;} else console.log('✓ '+m); };
+  const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'ar',colorScheme:THEME});
+  const page=await ctx.newPage(); const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route(/gstatic\.com|googleapis\.com|cdn\.jsdelivr/,r=>r.abort());
+  await page.addInitScript(([p,sp])=>{ localStorage.setItem(p+'tour','1'); localStorage.setItem(p+'coach','1'); localStorage.setItem(p+'open','*'); if(sp)localStorage.setItem(p+'sport','volleyball'); },[PFX,SPORTS]);
+  await page.clock.setFixedTime(new Date('2026-12-10T21:00:00'));
+  await page.goto(`http://127.0.0.1:8765/${APP==='sports'?'sports':APP}.html?local`);
+  await page.waitForSelector('#pg-home.active');
+  const portrait=()=>page.setViewportSize({width:390,height:844}), land=()=>page.setViewportSize({width:844,height:390});
+  const open=()=>page.evaluate(()=>document.getElementById('sbOv').classList.contains('show'));
+  await page.evaluate((sp)=>{ isCoach=true; var m={};
+    ['a','b','c','d'].forEach(function(id,i){m['players/'+id]={name:'لاعب'+i,pos:sp?'OH':'ST',age:25,attrs:{pac:60,sho:60,pas:60,dri:60,def:60,phy:60,gk:25}};});
+    var ses={date:'2026-12-10',time:'20:00',status:'open',created:1,size:2,teams:{A:{name:'الأخضر'},B:{name:'الأبيض'}},att:{a:true,b:true,c:true,d:true}};
+    if(sp) ses.vb={best:3,sets:{s1:{a:25,b:20,done:true},s2:{a:10,b:12,done:false}}};
+    else ses.goals={g1:{t:'A',h:1,at:1},g2:{t:'A',h:1,at:2},g3:{t:'B',h:1,at:3}};
+    m['sessions/sx']=ses; putMany(m); render(); },SPORTS);
+  await page.waitForTimeout(300);
+  ok(await page.$('#sbOpen')!==null,'زر ⛶ ظاهر على بطاقة النتيجة الحية');
+  ok(!(await open()),'اللوحة مقفولة في الأول');
+  await page.click('#sbOpen'); await page.waitForTimeout(200);
+  ok(await open(),'الزر يفتح اللوحة');
+  const nums=()=>page.$eval('#sbOv .sb-nums',e=>e.textContent.replace(/\s+/g,''));
+  ok((await nums())===(SPORTS?'1–0':'2–1'),'اللوحة تعرض النتيجة الصحيحة — '+await nums());
+  const txt=await page.$eval('#sbOv',e=>e.textContent);
+  ok(txt.includes('الأخضر')&&txt.includes('الأبيض'),'أسماء الفريقين ظاهرة');
+  if(SPORTS) ok(/25\s*–\s*20/.test(txt)&&/10\s*–\s*12/.test(txt),'نتائج السيتات ظاهرة (السيت الحالي ومنتهي)');
+  await page.screenshot({path:`${__dirname}/.work/sb-portrait-${APP}.png`});
+  await page.click('#sbClose'); ok(!(await open()),'زر الإغلاق يقفل اللوحة');
+  // قلب الجوال: فتح تلقائي
+  await land(); await page.waitForTimeout(300);
+  ok(await open(),'قلب الجوال بالعرض يفتح اللوحة تلقائياً');
+  ok((await page.evaluate(()=>{var o=document.getElementById('sbOv').getBoundingClientRect();return o.width>=840&&o.height>=385;})),'اللوحة تملأ الشاشة بالعرض');
+  await page.screenshot({path:`${__dirname}/.work/sb-land-${APP}.png`});
+  // تحديث مباشر
+  await page.evaluate((sp)=>{ var s=openSession(); if(sp)put('sessions/'+s.id+'/vb/sets/s2',{a:25,b:12,done:true}); else put('sessions/'+s.id+'/goals/g9',{t:'B',h:1,at:9}); },SPORTS);
+  await page.waitForTimeout(300);
+  ok((await nums())===(SPORTS?'2–0':'2–2'),'النتيجة تتحدث مباشرة وهي مفتوحة — '+await nums());
+  await portrait(); await page.waitForTimeout(300);
+  ok(!(await open()),'الرجوع للطولي يقفل اللوحة المفتوحة تلقائياً');
+  // إيقاف الخيار
+  await page.evaluate(()=>{});
+  await land(); await page.waitForTimeout(250);
+  await page.check('#sbAuto'); // موجود وفعّال
+  await page.uncheck('#sbAuto'); await page.waitForTimeout(100);
+  ok(await page.evaluate((p)=>localStorage.getItem(p+'sbauto'),PFX)==='0','إيقاف الخيار يتحفظ في الجوال');
+  await portrait(); await page.waitForTimeout(250); await land(); await page.waitForTimeout(300);
+  ok(!(await open()),'مع إيقاف الخيار: قلب الجوال ما يفتح اللوحة');
+  // فتح باليد يبقى حتى لو ما قلبت
+  await portrait(); await page.waitForTimeout(200); await page.click('#sbOpen'); await land(); await page.waitForTimeout(200); await portrait(); await page.waitForTimeout(250);
+  ok(await open(),'اللي انفتح بالزر يبقى مفتوح بعد القلب');
+  await page.click('#sbClose');
+  // بدون مباراة جارية
+  await page.evaluate((sp)=>{ var s=openSession(); putMany({['sessions/'+s.id+'/status']:'done'}); },SPORTS);
+  await page.evaluate((p)=>localStorage.setItem(p+'sbauto','1'),PFX);
+  await land(); await page.waitForTimeout(300);
+  ok(!(await open()),'ما فيه مباراة جارية: ما تنفتح اللوحة');
+  ok(errors.length===0,'بدون أخطاء '+errors.slice(0,2).join(' | '));
+  await browser.close();
+})().catch(e=>{console.log('CRASH',e.message);process.exit(1);});
