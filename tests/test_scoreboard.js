@@ -27,7 +27,7 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   await page.click('#sbOpen'); await page.waitForTimeout(200);
   ok(await open(),'الزر يفتح اللوحة');
   const nums=()=>page.$eval('#sbOv .sb-nums',e=>e.textContent.replace(/\s+/g,''));
-  ok((await nums())===(SPORTS?'0–1':'2–1'),'اللوحة تعرض النتيجة الصحيحة (طائرة: بعد سيت يتبدّلون) — '+await nums());
+  ok((await nums())===(SPORTS?'12–10':'2–1'),'الرقم الكبير = نتيجة الشوط/السيت الحالي (طائرة: بعد سيت يتبدّلون) — '+await nums());
   const txt=await page.$eval('#sbOv',e=>e.textContent);
   ok(txt.includes('الأخضر')&&txt.includes('الأبيض'),'أسماء الفريقين ظاهرة');
   if(SPORTS) ok(/(20\s*–\s*25)/.test(txt)&&/(12\s*–\s*10)/.test(txt),'نتائج السيتات ظاهرة (السيت الحالي ومنتهي)');
@@ -40,6 +40,7 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
     await page.click('#sbPlusA'); await page.waitForTimeout(200);
     ok((await sc())==='{"A":3,"B":1}','زر + يضيف هدف لفريق أ — '+await sc());
     ok((await page.evaluate(()=>Object.keys(openSession().goals).length))===4,'الهدف انحفظ في التمرين');
+    ok(await page.evaluate(()=>{var u=SB.undo[SB.undo.length-1];return openSession().goals[u.k].h===1;}),'والهدف المضاف من اللوحة له شوط (1) حتى لو المؤقت واقف');
     await page.click('#sbMinusB'); await page.waitForTimeout(200);
     ok((await sc())==='{"A":3,"B":1}','− على فريق ما أضفت له من هنا ما يحذف هدف قديم');
     await page.click('#sbMinusA'); await page.waitForTimeout(200);
@@ -63,14 +64,22 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   const f0=await first();
   await page.click('#sbSwap'); await page.waitForTimeout(100);
   ok((await first())===(f0==='A'?'B':'A'),'زر ⇄ يبدّل جهة الفريقين');
-  ok((await nums())===(SPORTS?'1–0':'1–2'),'والأرقام تتبدّل معهم — '+await nums());
+  ok((await nums())===(SPORTS?'10–12':'1–2'),'والأرقام تتبدّل معهم — '+await nums());
   await page.click('#sbSwap'); await page.waitForTimeout(100);
   ok((await first())===f0,'الضغط مرة ثانية يرجّعهم');
   if(!SPORTS){
     await page.evaluate(()=>{var s=openSession();put('sessions/'+s.id+'/timer',{half:2,run:false,st:0,acc:1000,done:false,halves:[60000]});}); await page.waitForTimeout(300);
-    ok((await first())==='B'&&(await nums())==='1–2','الشوط الثاني: الفريقين يتبدّلون تلقائياً');
+    ok((await first())==='B','الشوط الثاني: الفريقين يتبدّلون تلقائياً');
+    ok((await nums())==='0–0','الشوط الثاني: الرقم الكبير = نتيجة الشوط (0–0) مو المجموع — '+await nums());
+    const t2=await page.$eval('#sbOv .sb-extra',e=>e.textContent.replace(/\s+/g,' '));
+    ok(t2.includes('الشوط الأول')&&t2.includes('المجموع'),'ونتيجة الشوط الأول والمجموع تطلع صغيرة تحت — '+t2);
+    await page.click('#sbPlusA'); await page.waitForTimeout(200);
+    ok((await nums())==='0–1'&&await page.evaluate(()=>{var u=SB.undo[SB.undo.length-1];return openSession().goals[u.k].h===2;}),'هدف الشوط الثاني يرفع الرقم الكبير ويتسجّل بشوط 2 — '+await nums());
+    ok(/1\s*–\s*3/.test(await page.$eval('#sbOv .sb-extra',e=>e.textContent)),'والمجموع (3–1) يتحدث');
+    await page.click('#sbMinusA'); await page.waitForTimeout(200);
+    ok((await nums())==='0–0','التراجع يرجّع نتيجة الشوط');
     await page.uncheck('#sbHalf'); await page.waitForTimeout(150);
-    ok((await first())==='A'&&(await nums())==='2–1','إيقاف التبديل التلقائي يرجّعهم');
+    ok((await first())==='A'&&(await nums())==='0–0','إيقاف التبديل التلقائي يرجّع الجهات');
     await page.check('#sbHalf'); await page.waitForTimeout(100);
     await page.evaluate(()=>{var s=openSession();put('sessions/'+s.id+'/timer',null);}); await page.waitForTimeout(200);
   }
@@ -83,7 +92,7 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   // تحديث مباشر
   await page.evaluate((sp)=>{ var s=openSession(); if(sp)put('sessions/'+s.id+'/vb/sets/s2',{a:25,b:12,done:true}); else put('sessions/'+s.id+'/goals/g9',{t:'B',h:1,at:9}); },SPORTS);
   await page.waitForTimeout(300);
-  ok((await nums())===(SPORTS?'2–0':'2–2'),'النتيجة تتحدث مباشرة وهي مفتوحة — '+await nums());
+  ok((await nums())===(SPORTS?'25–12':'2–2'),'النتيجة تتحدث مباشرة وهي مفتوحة — '+await nums());
   await portrait(); await page.waitForTimeout(300);
   ok(!(await open()),'الرجوع للطولي يقفل اللوحة المفتوحة تلقائياً');
   // إيقاف الخيار

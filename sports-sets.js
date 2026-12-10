@@ -96,13 +96,15 @@ function pdGolden(on){var s=openSession(); if(!s)return; var v=vbOf(s); v.gp=!!o
 
 if(SETS_SPORT){
 scoreOf=function(s){var w=vbWon(vbOf(s));return {A:w.A,B:w.B};};
-sbTop=function(s){var t=tmOf(s); return liveState(s)==='ended'?'انتهت المباراة 🏁':((t.run||t.acc>0)?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');};
 sbAdd=function(t,d){ if(SPORT==='padel')pdPoint(t,d); else vbPoint(t,d); };
 sbHalfWord=function(){return SPORT==='padel'?'جيم فردي':'سيت';};
 sbHalfSwap=function(s){var v=vbOf(s); if(SPORT==='padel'){var g=0;v.sets.forEach(function(x){g+=x.a+x.b;});return g%2===1;} return v.sets.filter(function(x){return x.done;}).length%2===1;};
-sbExtra=function(s){var v=vbOf(s),cur=vbCur(v),h='',pr=function(a,b){return numsHTML(SB.sw?{A:b,B:a}:{A:a,B:b});};
-  v.sets.forEach(function(x,i){h+='<span class="sb-set'+(x.done?'':' cur')+'"><small>'+(SPORT==='padel'?'سيت':'سيت')+' '+(i+1)+'</small><span class="sb-pair num">'+pr(x.a,x.b)+'</span></span>';});
-  if(SPORT==='padel'&&cur){var l=pdLabel(v,cur);h+='<span class="sb-set cur"><small>النقطة</small><span class="sb-pair num">'+pr(l.A,l.B)+'</span></span>';}
+sbBig=function(s){var v=vbOf(s),last=v.sets[v.sets.length-1]; if(liveState(s)==='ended'||!last)return scoreOf(s); return {A:last.a,B:last.b};};
+sbTop=function(s){var v=vbOf(s),t=tmOf(s),n=v.sets.length,end=liveState(s)==='ended'; if(end)return 'انتهت المباراة 🏁'; return (n?'السيت '+n:'')+((t.run||t.acc>0)?'<span class="sb-clock num" data-tm="'+s.id+'">'+tmFmt(tmElapsed(t))+'</span>':'');};
+sbExtra=function(s){var v=vbOf(s),cur=vbCur(v),h='',w=vbWon(v);
+  h+='<span class="sb-set cur"><small>السيتات</small>'+sbPair(w.A,w.B)+'</span>';
+  v.sets.forEach(function(x,i){h+='<span class="sb-set'+(x.done?'':' cur')+'"><small>سيت '+(i+1)+'</small>'+sbPair(x.a,x.b)+'</span>';});
+  if(SPORT==='padel'&&cur){var l=pdLabel(v,cur);h+='<span class="sb-set cur"><small>النقطة</small>'+sbPair(l.A,l.B)+'</span>';}
   return h;};
 tmActive=function(s){if(!s||s.matchEnd)return false;var t=tmOf(s);return vbOf(s).sets.length>0||t.run||t.acc>0;};
 h2HTML=function(){return '';};
