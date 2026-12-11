@@ -1553,11 +1553,14 @@ function potmWinner(ym){
   var c=potmCands(ym); if(c.length<2)return null; var n=potmTally(ym), best=c[0];
   c.forEach(function(id){if(n[id]>n[best])best=id;}); return best;
 }
-function potmWins(id,pub){var out=[], cur=ymOf(new Date()); for(var ym=POTM_FROM;ym<cur;ym=ymAdd(ym,1)){if(potmWinner(ym)===id&&(!pub||potmPublic(ym)))out.push(ym);} return out;}
+function potmWins(id,pub){var out=[], cur=ymOf(new Date()); for(var ym=POTM_FROM;ym<cur;ym=ymAdd(ym,1)){if(potmWinner(ym)===id&&!potmExpired(ym)&&(!pub||potmPublic(ym)))out.push(ym);} return out;}
 // النتيجة تنكشف للكل بعد يوم من نهاية أول تمرين بعد قفل التصويت (قبلها الإدارة بس — تنعلن في الملعب)
 function potmPubTs(ym){ var ct=potmCloseTs(ym), s=sessArr().filter(function(x){return startTs(x)>=ct;}).sort(function(a,b){return startTs(a)-startTs(b);})[0];
   if(!s||s.status!=='done')return Infinity; return (+s.finished||startTs(s))+86400000; }
 function potmPublic(ym){ return ym>=POTM_FROM&&Date.now()>=potmCloseTs(ym)&&Date.now()>=potmPubTs(ym); }
+// الفائز يبقى ظاهر أسبوع واحد بس بعد الجائزة (بعد إعلانها للكل)، وبعدها يختفي من كل مكان
+var POTM_KEEP=7*86400000;
+function potmExpired(ym){ var t=potmPubTs(ym); return t!==Infinity&&Date.now()>=t+POTM_KEEP; }
 // الفائز بلاعب الشهر ما يطلع للاعبين في التطبيق (ينعلن في الملعب) — مجلس الإدارة بس يشوفه
 function potmBadge(id){var n=potmWins(id,!isCoach).length; return n?'<span class="potm-b" title="لاعب الشهر">🏅'+(n>1?'<b class="num" dir="ltr">×'+n+'</b>':'')+'</span>':'';}
 function potmLine(x){var b=[]; if(x.rN)b.push('تقييم '+(Math.round(x.rSum/x.rN*10)/10)); if(x.goals)b.push(cnt(x.goals,'هدف')); if(x.assists)b.push(cnt(x.assists,'صناعة')); if(x.mvp)b.push('أفضل لاعب '+cnt(x.mvp,'مرة')); if(!b.length)b.push(cnt(x.apps,'تمرين')); return b.join(' · ');}
@@ -1573,7 +1576,7 @@ function potmHomeH(){
         (me?('<button class="btn sm'+(on?'':' tinted')+'" id="potm-'+id+'" onclick="potmVote(\''+ym+'\',\''+id+'\')">'+(on?ic('check','xs')+'صوتك':'صوّت')+'</button>'):'')+'</div>';});
     return h+'</div>';
   }
-  var w=potmWinner(ym); if(!w)return '';
+  var w=potmWinner(ym); if(!w||potmExpired(ym))return '';
   // اللاعبين: انتهى التصويت والنتيجة تنعلن في الملعب (تبقى البطاقة أسبوع بعد نهاية التصويت)
   var pub=potmPublic(ym);
   if(!isCoach&&!pub) return now-potmCloseTs(ym)>7*86400000?'':'<div class="card potm-card" id="potmClosed" style="margin-top:10px"><div class="cell ind">'+tile('#D4A93C','trophy')+'<div class="body"><div class="t">انتهى التصويت للاعب شهر '+ymName(ym)+'</div><div class="s">النتيجة ستُعلن في الملعب 🏟️'+(mine?' · شكراً على تصويتك':'')+'</div></div></div></div>';
@@ -4526,30 +4529,8 @@ function reopenSession(id){
 
 /* ---------- الأرشيف ---------- */
 function dateTile(ds){var d=parseD(ds);var mo='';try{mo=d.toLocaleDateString(AR_LOC,{month:'short'});}catch(e){}return '<div style="width:44px;text-align:center;flex:none"><div class="num" style="font-size:22px;font-weight:700;line-height:1">'+d.getDate()+'</div><div style="font-size:11px;color:var(--red);font-weight:600;margin-top:2px">'+mo+'</div></div>';}
-/* ---------- أرشيف لاعب الشهر: الفائز ونتائج التصويت لكل شهر ---------- */
-function potmArchMonths(){ var out=[], cur=ymOf(new Date()), now=Date.now();
-  for(var ym=POTM_FROM;ym<=cur;ym=ymAdd(ym,1)){ if(now<potmCloseTs(ym)||potmCands(ym).length<2||!potmWinner(ym))continue; if(isCoach||potmPublic(ym))out.push(ym); }
-  return out.reverse(); }
-function potmArchCell(){ var m=potmArchMonths(); if(!m.length)return '';
-  var w=potmWinner(m[0]);
-  return '<div class="card" style="margin-top:6px"><div class="cell tap" id="potmArchBtn" onclick="openPotmArchive()">'+tile('#D4A93C','trophy')+'<div class="body"><div class="t">لاعبين الشهر 🏅</div><div class="s">نتائج التصويت لكل شهر · آخرهم '+esc(shortName(w))+'</div></div>'+chev()+'</div></div>'; }
-function openPotmArchive(){
-  var h=mh('لاعبين الشهر');
-  potmArchMonths().forEach(function(ym){
-    var c=potmCands(ym), n=potmTally(ym), w=potmWinner(ym), tot=0; c.forEach(function(id){tot+=n[id]||0;});
-    var rows=c.slice().sort(function(a,b){return (n[b]||0)-(n[a]||0)||(a===w?-1:b===w?1:0);}), mx=Math.max.apply(null,rows.map(function(id){return n[id]||0;}).concat([1]));
-    var y=ym.slice(0,4), lock=isCoach&&!potmPublic(ym);
-    h+='<div class="gh"><h2>'+ymName(ym)+' '+y+'</h2></div><div class="card potm-arch" data-ym="'+ym+'">';
-    if(lock) h+='<div class="cell"><div class="body"><div class="s" style="color:#B8902C;font-weight:700">🔒 تشوفه الإدارة بس — يطلع للكل بعد يوم من نهاية أول تمرين بعد التصويت</div></div></div>';
-    h+='<div class="cell tap" onclick="openPlayer(\''+w+'\')">'+avatar(w,true)+'<div class="body"><div class="t">🏆 '+esc(pname(w))+'</div><div class="s">لاعب شهر '+ymName(ym)+' · '+cnt(n[w]||0,'صوت')+(tot?' من '+tot:'')+'</div></div></div>'+(POTM_CROWN[ym]?'<div class="cell" style="padding-top:0">'+potmCrownH(ym).replace('class="pw-ph"','style="width:100%;border-radius:12px;display:block"')+'</div>':'');
-    rows.forEach(function(id,i){ var v=n[id]||0;
-      h+='<div class="cell pa-row" data-id="'+id+'"><span class="num" style="width:18px;text-align:center;font-weight:800;color:'+(id===w?'#B8902C':'var(--label3)')+'">'+(i+1)+'</span>'+avatar(id)+'<div class="body"><div class="t" style="font-size:15px">'+esc(pname(id))+'</div><div style="height:6px;border-radius:3px;background:var(--fill);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(v/mx*100,v?6:0)+'%;border-radius:3px;background:'+(id===w?'#D4A93C':'var(--green)')+'"></i></div></div><b class="num" style="min-width:28px;text-align:center">'+v+'</b></div>'; });
-    h+='<div class="cell"><div class="body"><div class="s" style="text-align:center">صوّت '+cnt(tot,'لاعب')+'</div></div></div></div>';
-  });
-  openModal(h);
-}
 function renderArchive(el){
-  var ds=doneSessions(), h=largeTitle('الأرشيف','')+potmArchCell();
+  var ds=doneSessions(), h=largeTitle('الأرشيف','');
   if(!ds.length){el.innerHTML=h+emptyBox('archive','الأرشيف فارغ','بعد انتهاء أي تمرين يظهر هنا بنتيجته وتقييماته.');return;}
   h+='<div class="card" style="margin-top:6px">';
   ds.forEach(function(s){
