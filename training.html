@@ -627,7 +627,7 @@ body:has(#sbxBar) .page{padding-bottom:170px}
 .slider{display:flex;align-items:center;gap:12px;padding:9px 16px;}
 .slider+.slider{border-top:.5px solid var(--sep);}
 .slider span{width:66px;font-size:15px;}
-.slider input{flex:1;accent-color:var(--tint);}
+.slider input{flex:1;accent-color:var(--tint);touch-action:pan-y;}
 .slider b{width:28px;text-align:center;font-weight:700;}
 
 /* تنبيه بنمط iOS */
@@ -762,7 +762,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261211180732';
+var BUILD='20261212151911';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1553,12 +1553,12 @@ function potmWinner(ym){
   var c=potmCands(ym); if(c.length<2)return null; var n=potmTally(ym), best=c[0];
   c.forEach(function(id){if(n[id]>n[best])best=id;}); return best;
 }
-function potmWins(id,pub){var out=[], cur=ymOf(new Date()); for(var ym=POTM_FROM;ym<cur;ym=ymAdd(ym,1)){if(potmWinner(ym)===id&&!potmExpired(ym)&&(!pub||potmPublic(ym)))out.push(ym);} return out;}
+function potmWins(id,pub){var out=[], cur=ymOf(new Date()); for(var ym=POTM_FROM;ym<cur;ym=ymAdd(ym,1)){if(potmWinner(ym)===id&&(!pub||potmPublic(ym)))out.push(ym);} return out;}
 // النتيجة تنكشف للكل بعد يوم من نهاية أول تمرين بعد قفل التصويت (قبلها الإدارة بس — تنعلن في الملعب)
 function potmPubTs(ym){ var ct=potmCloseTs(ym), s=sessArr().filter(function(x){return startTs(x)>=ct;}).sort(function(a,b){return startTs(a)-startTs(b);})[0];
   if(!s||s.status!=='done')return Infinity; return (+s.finished||startTs(s))+86400000; }
 function potmPublic(ym){ return ym>=POTM_FROM&&Date.now()>=potmCloseTs(ym)&&Date.now()>=potmPubTs(ym); }
-// الفائز يبقى ظاهر أسبوع واحد بس بعد الجائزة (بعد إعلانها للكل)، وبعدها يختفي من كل مكان
+// بطاقة الفائز في الرئيسية تبقى أسبوع واحد بس بعد الجائزة (بعد إعلانها للكل) ثم تختفي. الوسام وملف اللاعب والأرشيف ما تتأثر.
 var POTM_KEEP=7*86400000;
 function potmExpired(ym){ var t=potmPubTs(ym); return t!==Infinity&&Date.now()>=t+POTM_KEEP; }
 // الفائز بلاعب الشهر ما يطلع للاعبين في التطبيق (ينعلن في الملعب) — مجلس الإدارة بس يشوفه
@@ -2431,7 +2431,7 @@ function openPlayerForm(id){
   h+='<div class="foot" id="f_gkNote" style="margin-top:6px;display:none">الحارس يلعب حارس فقط، والتوزيع ما يحطه في الملعب.</div>';
   h+='<span class="lbl" id="f_neverLbl">ما يلعب فيها أبداً</span><div class="chips" id="f_never"></div><div class="foot" id="f_neverFoot" style="margin-top:6px">التوزيع التلقائي ما يحطه في هذي المراكز.</div>';
   h+='<span class="lbl">الطاقات</span><div class="card" id="f_attrs">'+FK.map(function(a){
-      return '<div class="slider" data-a="'+a+'"><span>'+ATTR[a]+'</span><input type="range" min="20" max="99" value="'+p.attrs[a]+'" id="f_'+a+'" oninput="pf.p.attrs.'+a+'=+this.value;document.getElementById(\'fv_'+a+'\').textContent=this.value;pfOvr()"><b class="num" id="fv_'+a+'">'+p.attrs[a]+'</b></div>';
+      return '<div class="slider" data-a="'+a+'"><span>'+ATTR[a]+'</span><input type="range" min="20" max="99" value="'+p.attrs[a]+'" id="f_'+a+'" oninput="pf.p.attrs.'+a+'=+this.value;document.getElementById(\'fv_'+a+'\').textContent=this.value;pfOvrLive()"><b class="num" id="fv_'+a+'">'+p.attrs[a]+'</b></div>';
     }).join('')+'</div><div class="foot" id="f_note"></div>';
   h+='<div class="card" style="margin-top:14px"><div class="cell"><div class="body"><div class="t">التقييم العام</div><div class="s">في مركزه الأساسي</div></div><b class="num" id="f_ovr" style="font-size:28px;color:var(--tint)">'+ovr(p)+'</b></div></div>';
   h+='<div class="m-foot">'+(id?'<button class="btn danger" onclick="deletePlayer(\''+id+'\')">حذف</button>':'')+'<button class="btn" id="f_save" onclick="savePlayer()">حفظ</button></div>';
@@ -2634,6 +2634,9 @@ function pfNever(){
   el.innerHTML=POS_ORDER.filter(function(k){return pr.indexOf(k)<0;}).map(function(k){return '<span class="chip never'+(nv[k]?' on':'')+'" data-k="'+k+'" onclick="pf.p.never=pf.p.never||{};pf.p.never[\''+k+'\']=!pf.p.never[\''+k+'\'];pfNever();pfOvr()">'+(nv[k]?ic('x','xs'):'')+POS[k].ar+'</span>';}).join('');
 }
 function pfOvr(){var e=document.getElementById('f_ovr'); if(e)e.textContent=ovr(pf.p); pfVis();}
+// أثناء سحب المؤشر: نحدّث التقييم بس (مرة لكل إطار). ترتيب المؤشرات ما يتغير مع الطاقات فما نلمسه، وإلا يتقطّع السحب.
+var pfLiveRaf=0;
+function pfOvrLive(){ if(pfLiveRaf)return; pfLiveRaf=requestAnimationFrame(function(){pfLiveRaf=0; var e=document.getElementById('f_ovr'); if(e&&pf&&pf.p)e.textContent=ovr(pf.p);}); }
 function savePlayer(){
   var p=pf.p;
   p.name=document.getElementById('f_name').value.trim().replace(/\s+/g,' ');
@@ -4529,8 +4532,30 @@ function reopenSession(id){
 
 /* ---------- الأرشيف ---------- */
 function dateTile(ds){var d=parseD(ds);var mo='';try{mo=d.toLocaleDateString(AR_LOC,{month:'short'});}catch(e){}return '<div style="width:44px;text-align:center;flex:none"><div class="num" style="font-size:22px;font-weight:700;line-height:1">'+d.getDate()+'</div><div style="font-size:11px;color:var(--red);font-weight:600;margin-top:2px">'+mo+'</div></div>';}
+/* ---------- أرشيف لاعب الشهر: الفائز ونتائج التصويت لكل شهر ---------- */
+function potmArchMonths(){ var out=[], cur=ymOf(new Date()), now=Date.now();
+  for(var ym=POTM_FROM;ym<=cur;ym=ymAdd(ym,1)){ if(now<potmCloseTs(ym)||potmCands(ym).length<2||!potmWinner(ym))continue; if(isCoach||potmPublic(ym))out.push(ym); }
+  return out.reverse(); }
+function potmArchCell(){ var m=potmArchMonths(); if(!m.length)return '';
+  var w=potmWinner(m[0]);
+  return '<div class="card" style="margin-top:6px"><div class="cell tap" id="potmArchBtn" onclick="openPotmArchive()">'+tile('#D4A93C','trophy')+'<div class="body"><div class="t">لاعبين الشهر 🏅</div><div class="s">نتائج التصويت لكل شهر · آخرهم '+esc(shortName(w))+'</div></div>'+chev()+'</div></div>'; }
+function openPotmArchive(){
+  var h=mh('لاعبين الشهر');
+  potmArchMonths().forEach(function(ym){
+    var c=potmCands(ym), n=potmTally(ym), w=potmWinner(ym), tot=0; c.forEach(function(id){tot+=n[id]||0;});
+    var rows=c.slice().sort(function(a,b){return (n[b]||0)-(n[a]||0)||(a===w?-1:b===w?1:0);}), mx=Math.max.apply(null,rows.map(function(id){return n[id]||0;}).concat([1]));
+    var y=ym.slice(0,4), lock=isCoach&&!potmPublic(ym);
+    h+='<div class="gh"><h2>'+ymName(ym)+' '+y+'</h2></div><div class="card potm-arch" data-ym="'+ym+'">';
+    if(lock) h+='<div class="cell"><div class="body"><div class="s" style="color:#B8902C;font-weight:700">🔒 تشوفه الإدارة بس — يطلع للكل بعد يوم من نهاية أول تمرين بعد التصويت</div></div></div>';
+    h+='<div class="cell tap" onclick="openPlayer(\''+w+'\')">'+avatar(w,true)+'<div class="body"><div class="t">🏆 '+esc(pname(w))+'</div><div class="s">لاعب شهر '+ymName(ym)+' · '+cnt(n[w]||0,'صوت')+(tot?' من '+tot:'')+'</div></div></div>'+(POTM_CROWN[ym]?'<div class="cell" style="padding-top:0">'+potmCrownH(ym).replace('class="pw-ph"','style="width:100%;border-radius:12px;display:block"')+'</div>':'');
+    rows.forEach(function(id,i){ var v=n[id]||0;
+      h+='<div class="cell pa-row" data-id="'+id+'"><span class="num" style="width:18px;text-align:center;font-weight:800;color:'+(id===w?'#B8902C':'var(--label3)')+'">'+(i+1)+'</span>'+avatar(id)+'<div class="body"><div class="t" style="font-size:15px">'+esc(pname(id))+'</div><div style="height:6px;border-radius:3px;background:var(--fill);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.max(v/mx*100,v?6:0)+'%;border-radius:3px;background:'+(id===w?'#D4A93C':'var(--green)')+'"></i></div></div><b class="num" style="min-width:28px;text-align:center">'+v+'</b></div>'; });
+    h+='<div class="cell"><div class="body"><div class="s" style="text-align:center">صوّت '+cnt(tot,'لاعب')+'</div></div></div></div>';
+  });
+  openModal(h);
+}
 function renderArchive(el){
-  var ds=doneSessions(), h=largeTitle('الأرشيف','');
+  var ds=doneSessions(), h=largeTitle('الأرشيف','')+potmArchCell();
   if(!ds.length){el.innerHTML=h+emptyBox('archive','الأرشيف فارغ','بعد انتهاء أي تمرين يظهر هنا بنتيجته وتقييماته.');return;}
   h+='<div class="card" style="margin-top:6px">';
   ds.forEach(function(s){
