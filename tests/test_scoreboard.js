@@ -1,4 +1,4 @@
-// لوحة النتيجة بالعرض: زر ⛶ + فتح تلقائي لما ينقلب الجوال (والخيار يتوقف) — ساف/النخبة/تمريني (طائرة)
+// لوحة النتيجة بالعرض: فتح تلقائي لما ينقلب الجوال (والخيار يتوقف) — ساف/النخبة/تمريني (طائرة)
 const { chromium } = require('playwright');
 const APP = process.argv[2]||'training', THEME = process.argv[3]||'light';
 const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':'saff_tr_';
@@ -22,9 +22,11 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
     else ses.goals={g1:{t:'A',h:1,at:1},g2:{t:'A',h:1,at:2},g3:{t:'B',h:1,at:3}};
     m['sessions/sx']=ses; putMany(m); render(); },SPORTS);
   await page.waitForTimeout(300);
-  ok(await page.$('#sbOpen')!==null,'زر ⛶ ظاهر على بطاقة النتيجة الحية');
+  ok(await page.$('#sbOpen')===null&&await page.$('.sb-btn')===null,'ما فيه زر ⛶ على بطاقة النتيجة');
+  const cen=await page.evaluate(()=>{var c=document.querySelector('.score[data-sid]'),m=c.querySelector(':scope>div:not(.tm)'),a=c.getBoundingClientRect(),b=m.getBoundingClientRect();return Math.abs((a.left+a.right)/2-(b.left+b.right)/2);});
+  ok(cen<=1.5,'الرقم في نص البطاقة (فرق '+cen.toFixed(1)+'px)');
   ok(!(await open()),'اللوحة مقفولة في الأول');
-  await page.click('#sbOpen'); await page.waitForTimeout(200);
+  await page.evaluate(()=>openScoreBoard(true)); await page.waitForTimeout(200);
   ok(await open(),'الزر يفتح اللوحة');
   const more=async(on)=>{ const cur=await page.evaluate(()=>SB.more); if(cur!==on){ await page.click('#sbMore'); await page.waitForTimeout(120);} };
   const nums=()=>page.$eval('#sbOv .sb-nums',e=>e.textContent.replace(/\s+/g,''));
@@ -115,7 +117,7 @@ const SPORTS = APP==='sports', PFX = APP==='elite'?'saff_el_':SPORTS?'saff_sp_':
   await portrait(); await page.waitForTimeout(250); await land(); await page.waitForTimeout(300);
   ok(!(await open()),'مع إيقاف الخيار: قلب الجوال ما يفتح اللوحة');
   // فتح باليد يبقى حتى لو ما قلبت
-  await portrait(); await page.waitForTimeout(200); await page.click('#sbOpen'); await land(); await page.waitForTimeout(200); await portrait(); await page.waitForTimeout(250);
+  await portrait(); await page.waitForTimeout(200); await page.evaluate(()=>openScoreBoard(true)); await land(); await page.waitForTimeout(200); await portrait(); await page.waitForTimeout(250);
   ok(await open(),'اللي انفتح بالزر يبقى مفتوح بعد القلب');
   await page.click('#sbClose');
   // بدون مباراة جارية
