@@ -433,6 +433,9 @@ body .toast{z-index:9100}
 .stepper button:active{background:var(--fill);}
 .stepper .sp{width:.5px;height:18px;background:var(--sep);}
 .rv{min-width:40px;text-align:center;font-size:17px;font-weight:700;}
+.rvin{width:58px;min-width:0;height:34px;border:none;border-radius:9px;background:var(--fill);color:var(--label);font-family:inherit;padding:0;margin:0;direction:ltr;-webkit-appearance:none;appearance:none;flex:none;}
+.rvin::placeholder{color:var(--label3);opacity:1;}
+.rvin:focus{outline:2px solid var(--tint);outline-offset:0;}
 .rb{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:26px;padding:0 8px;border-radius:13px;font-size:14px;font-weight:700;}
 .r-hi{background:rgba(52,199,89,.15);color:var(--green);} .r-mid{background:rgba(255,149,0,.14);color:var(--orange);} .r-lo{background:var(--red-soft);color:var(--red);} .r-no{background:var(--fill);color:var(--label2);}
 
@@ -2954,8 +2957,8 @@ function renderSession0(el){
     if(parts.length){
       var order=parts.slice().sort(function(a,b){var ta=teamOf(s,a),tb=teamOf(s,b);return ((ta?ta.t:'C')+pname(a)).localeCompare((tb?tb.t:'C')+pname(b),'ar');});
       h+='<div class="card">'+order.map(function(id){var r=s.ratings[id],tm=teamOf(s,id);
-        return '<div class="cell rrow"><span class="dot '+(tm?tm.t:'N')+'"></span><div class="body"><div class="t">'+esc(pname(id))+'</div></div><span class="rv num">'+(typeof r==='number'?r:'—')+'</span><div class="stepper"><button onclick="rate(\''+id+'\',-0.5)" aria-label="إنقاص">−</button><span class="sp"></span><button onclick="rate(\''+id+'\',0.5)" aria-label="زيادة">+</button></div></div>';}).join('')+
-        '</div><div class="foot">التقييم من 10. أول ضغطة تبدأ من 5، وكل ضغطة نصف درجة. يُحفظ تلقائياً.</div>'+
+        return '<div class="cell rrow"><span class="dot '+(tm?tm.t:'N')+'"></span><div class="body"><div class="t">'+esc(pname(id))+'</div></div><input class="rv rvin num" id="rin-'+id+'" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="تقييم '+esc(pname(id))+'" placeholder="—" value="'+(typeof r==='number'?r:'')+'" onfocus="this.select()" onkeydown="if(event.key===\'Enter\')this.blur()" onchange="rateSet(\''+id+'\',this)"><div class="stepper"><button onclick="rate(\''+id+'\',-0.5)" aria-label="إنقاص">−</button><span class="sp"></span><button onclick="rate(\''+id+'\',0.5)" aria-label="زيادة">+</button></div></div>';}).join('')+
+        '</div><div class="foot">التقييم من 10. اكتب الرقم مباشرة (مثل 7.3)، أو استخدم الأزرار: أول ضغطة تبدأ من 5، وكل ضغطة نصف درجة. يُحفظ تلقائياً.</div>'+
         (s.ratingsPub?'<div class="rpub on" id="rpubNote">✓ تم تسليم التقييم — يظهر للاعبين على التشكيلة، وأي تعديل يظهر لهم مباشرة</div>':'<div class="rpub" id="rpubNote">التقييمات مخفية عن اللاعبين حتى تضغط «تسليم التقييم» أو تنهي التمرين.</div>');
     }else h+=emptyBox('people','القائمة فارغة','أضف اللاعبين لقائمة التمرين أولاً.');
 
@@ -4642,6 +4645,17 @@ function rate(pid,d){
   var s=openSession(); if(!s)return;
   var r=s.ratings[pid]; r=(typeof r==='number')?clamp(r+d,1,10):5;
   putSync(s,{['sessions/'+s.id+'/ratings/'+pid]:r});
+}
+// يكتب التقييم رقم مباشرة (1 إلى 10). يقبل الأرقام العربية والفاصلة، والفاضي يمسح التقييم.
+function rateSet(pid,el){
+  var s=openSession(); if(!s)return;
+  var cur=s.ratings[pid], back=function(){el.value=(typeof cur==='number')?cur:'';};
+  var t=String(el.value||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}).replace(/[٫,،]/g,'.').trim();
+  if(t===''){ if(typeof cur==='number')putSync(s,{['sessions/'+s.id+'/ratings/'+pid]:null}); return; }
+  var v=Number(t);
+  if(!isFinite(v)||v<1||v>10){ toast('⚠️ اكتب رقم من 1 إلى 10'); back(); return; }
+  v=Math.round(v*10)/10; if(v===cur){back();return;}
+  putSync(s,{['sessions/'+s.id+'/ratings/'+pid]:v});
 }
 function delVote(v){var s=openSession(); if(!s||!s.votes[v])return; askConfirm('مسح صوت <b>'+esc(pname(v))+'</b> (صوّت لـ '+esc(pname(s.votes[v]))+')؟ يقدر يصوّت من جديد ما دام التصويت مفتوح.',function(){put('sessions/'+s.id+'/votes/'+v,null);toast('تم مسح الصوت');},'حذف');}
 function clearVotes(){var s=openSession(); if(!s)return; var n=Object.keys(s.votes||{}).length; if(!n)return; askConfirm('مسح كل التصويت ('+cnt(n,'صوت',0,'b class="num"')+') لهذا التمرين؟ لا يمكن التراجع.',function(){put('sessions/'+s.id+'/votes',null);toast('تم مسح كل التصويت');},'حذف');}
