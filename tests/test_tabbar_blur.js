@@ -1,0 +1,31 @@
+// بعد ما تتسكّر لوحة المفاتيح/القائمة: الشريط السفلي يبقى بأسفل الشاشة والصفحة ترجع لمكانها بدون أخطاء
+const { chromium } = require('playwright');
+const APP = process.argv[2]||'training';
+const PFX = APP==='elite'?'saff_el_':'saff_tr_';
+(async()=>{
+  const browser=await chromium.launch();
+  const ok=(c,m)=>{ if(!c){ console.log('❌ FAIL: '+m); process.exitCode=1;} else console.log('✓ '+m); };
+  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'ar'});
+  const page=await ctx.newPage(); const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route(/gstatic\.com|googleapis\.com|cdn\.jsdelivr/,r=>r.abort());
+  await page.addInitScript(p=>{ localStorage.setItem(p+'tour','1'); localStorage.setItem(p+'coach','1'); localStorage.setItem(p+'open','*'); },PFX);
+  await page.clock.setFixedTime(new Date('2026-12-10T21:00:00'));
+  await page.goto(`http://127.0.0.1:8765/${APP}.html?local`);
+  await page.waitForSelector('#pg-home.active');
+  await page.evaluate(()=>{ isCoach=true; var m={};
+    ['a','b','c'].forEach(function(id,i){m['players/'+id]={name:'لاعب'+i,pos:'ST',age:25,attrs:{pac:60,sho:60,pas:60,dri:60,def:60,phy:60,gk:25}};});
+    m['sessions/sx']={date:'2026-12-10',time:'20:00',status:'open',created:1,size:2,teams:{A:{name:'الأخضر'},B:{name:'الأبيض'}},att:{a:true,b:true,c:true}};
+    putMany(m); render(); go('session'); });
+  await page.waitForSelector('#rin-a');
+  await page.evaluate(()=>window.scrollTo(0,300)); await page.waitForTimeout(150);
+  const y0=await page.evaluate(()=>window.pageYOffset);
+  await page.evaluate(()=>document.getElementById('rin-a').focus({preventScroll:true})); await page.waitForTimeout(100); await page.evaluate(()=>document.getElementById('rin-a').blur());
+  await page.waitForTimeout(400);
+  const r=await page.evaluate(()=>{var b=document.querySelector('.tabbar').getBoundingClientRect();return {gap:innerHeight-b.bottom,y:window.pageYOffset,disp:getComputedStyle(document.querySelector('.tabbar')).display};});
+  ok(r.gap>=0&&r.gap<=16,'الشريط بأسفل الشاشة (المسافة '+r.gap.toFixed(1)+'px)');
+  ok(Math.abs(r.y-y0)<=1,'الصفحة رجعت لمكانها ('+y0+' ← '+r.y+')');
+  ok(r.disp!=='none','الشريط ظاهر');
+  ok(errors.length===0,'بدون أخطاء '+errors.slice(0,2).join(' | '));
+  await browser.close();
+})().catch(e=>{console.log('CRASH',e.message);process.exit(1);});

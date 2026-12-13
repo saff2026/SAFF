@@ -46,4 +46,9 @@ for app in training elite; do case "$1" in ""|$app)
   o=$(timeout 100 node tests/test_rate_input.js $app 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
   echo "rate-input $app ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1;; esac
 done
+# الشريط السفلي بعد إغلاق لوحة المفاتيح/القائمة
+for app in training elite; do case "$1" in ""|$app)
+  o=$(timeout 100 node tests/test_tabbar_blur.js $app 2>&1); n=$(echo "$o"|grep -c '^✓'); f=$(echo "$o"|grep -c 'FAIL\|CRASH')
+  echo "tabbar-blur $app ok=$n fail=$f"; echo "$o"|grep 'FAIL\|CRASH'|head -3; [ "$f" -gt 0 ] && fail=1;; esac
+done
 exit $fail

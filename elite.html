@@ -4465,6 +4465,24 @@ function rateSet(pid,el){
   v=Math.round(v*10)/10; if(v===cur){back();return;}
   putSync(s,{['sessions/'+s.id+'/ratings/'+pid]:v});
 }
+// آيفون: بعد ما تتسكّر لوحة المفاتيح أو قائمة الاختيار ينعلق الشريط السفلي في نص الشاشة. نحرّك الصفحة بمقدار بكسل ونرجعها ونعيد رسم الشريط عشان يرجع مكانه.
+(function(){
+  var tmr=0;
+  function fixBar(){
+    clearTimeout(tmr);
+    tmr=setTimeout(function(){
+      var y=window.pageYOffset||0;
+      window.scrollTo(0,y>0?y-1:1); window.scrollTo(0,y);
+      var b=document.querySelector('.tabbar'); if(b){b.style.display='none'; void b.offsetHeight; b.style.display='';}
+    },150);
+  }
+  document.addEventListener('focusout',function(e){
+    var n=e.target&&e.target.tagName; if(n==='INPUT'||n==='SELECT'||n==='TEXTAREA')fixBar();
+  });
+  if(window.visualViewport) window.visualViewport.addEventListener('resize',function(){
+    if(window.visualViewport.height>=window.innerHeight-1)fixBar();
+  });
+})();
 function delVote(v){var s=openSession(); if(!s||!s.votes[v])return; askConfirm('مسح صوت <b>'+esc(pname(v))+'</b> (صوّت لـ '+esc(pname(s.votes[v]))+')؟ يقدر يصوّت من جديد ما دام التصويت مفتوح.',function(){put('sessions/'+s.id+'/votes/'+v,null);toast('تم مسح الصوت');},'حذف');}
 function clearVotes(){var s=openSession(); if(!s)return; var n=Object.keys(s.votes||{}).length; if(!n)return; askConfirm('مسح كل التصويت ('+cnt(n,'صوت',0,'b class="num"')+') لهذا التمرين؟ لا يمكن التراجع.',function(){put('sessions/'+s.id+'/votes',null);toast('تم مسح كل التصويت');},'حذف');}
 function setMvp(pid){var s=openSession(); if(!s)return; var up=putSync(s,{['sessions/'+s.id+'/mvp']:pid||null}); if(pid)toast(up?'⭐ اعتمدت '+pname(pid)+' أفضل لاعب وتحدّثت الطاقات':'⭐ اعتمدت '+pname(pid)+' أفضل لاعب — سلّم التقييم عشان تتحدث الطاقات');}
