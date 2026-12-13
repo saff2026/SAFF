@@ -7,7 +7,7 @@ const KEY = APP==='elite'?'saff_el_coach':'saff_tr_coach';
   const browser=await chromium.launch();
   const ok=(c,m)=>{ if(!c){ console.log('❌ FAIL: '+m); process.exitCode=1;} else console.log('✓ '+m); };
   // التمرين خلص 7 ديسمبر 22:00 → الجائزة تنعلن للكل 8 ديسمبر 22:00 → بطاقة الرئيسية تختفي 15 ديسمبر 22:00
-  const cases=[['2026-12-09T12:00:00','يوم 9 (داخل الأسبوع)',true],['2026-12-14T12:00:00','يوم 14 (آخر أيام الأسبوع)',true],['2026-12-16T12:00:00','يوم 16 (بعد الأسبوع)',false]];
+  const cases=[['2026-12-09T12:00:00','يوم 9 (داخل الأسبوع)',true],['2026-12-14T12:00:00','يوم 14 (آخر يوم بالأسبوع)',true],['2026-12-14T20:01:00','يوم 14 بعد بداية التمرين التالي',false],['2026-12-16T12:00:00','يوم 16 (بعد الأسبوع)',false]];
   for(const coach of [false,true]) for(const [when,label,shown] of cases){
     const who=(coach?'الإدارة':'لاعب')+' '+label;
     const ctx=await browser.newContext({viewport:{width:390,height:844},locale:'ar',colorScheme:THEME});

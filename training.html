@@ -1565,7 +1565,9 @@ function potmPubTs(ym){ var ct=potmCloseTs(ym), s=sessArr().filter(function(x){r
 function potmPublic(ym){ return ym>=POTM_FROM&&Date.now()>=potmCloseTs(ym)&&Date.now()>=potmPubTs(ym); }
 // بطاقة الفائز في الرئيسية تبقى أسبوع واحد بس بعد الجائزة (بعد إعلانها للكل) ثم تختفي. الوسام وملف اللاعب والأرشيف ما تتأثر.
 var POTM_KEEP=7*86400000;
-function potmExpired(ym){ var t=potmPubTs(ym); return t!==Infinity&&Date.now()>=t+POTM_KEEP; }
+// تختفي بعد أسبوع من «يوم الجائزة» = بداية أول تمرين بعد قفل التصويت (ما تعتمد على متى انضغط «إنهاء التمرين»).
+function potmExpired(ym){ var ct=potmCloseTs(ym), s=sessArr().filter(function(x){return startTs(x)>=ct;}).sort(function(a,b){return startTs(a)-startTs(b);})[0];
+  var t=s?startTs(s):ct+POTM_KEEP; return Date.now()>=t+POTM_KEEP; }
 // الفائز بلاعب الشهر ما يطلع للاعبين في التطبيق (ينعلن في الملعب) — مجلس الإدارة بس يشوفه
 function potmBadge(id){var n=potmWins(id,!isCoach).length; return n?'<span class="potm-b" title="لاعب الشهر">🏅'+(n>1?'<b class="num" dir="ltr">×'+n+'</b>':'')+'</span>':'';}
 function potmLine(x){var b=[]; if(x.rN)b.push('تقييم '+(Math.round(x.rSum/x.rN*10)/10)); if(x.goals)b.push(cnt(x.goals,'هدف')); if(x.assists)b.push(cnt(x.assists,'صناعة')); if(x.mvp)b.push('أفضل لاعب '+cnt(x.mvp,'مرة')); if(!b.length)b.push(cnt(x.apps,'تمرين')); return b.join(' · ');}
