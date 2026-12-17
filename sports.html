@@ -5140,6 +5140,7 @@ timerHTML=function(s){
   var clock='<div class="vbp-clock"><div class="tm-clock num" '+(ended?'':'data-tm="'+s.id+'" ')+'style="font-size:40px;margin:4px 0">'+tmFmt(clockMs)+'</div>'+
     (ended?'':'<div class="vbp-tbtn">'+(tt.run?'<button class="btn gray sm" id="tmPause" onclick="tmPause()">⏸ إيقاف مؤقت</button>':'<button class="btn sm" id="tmStart" onclick="tmStart()">▶ '+(clockMs>0?'استئناف':'ابدأ الوقت')+'</button>')+(clockMs>0?'<button class="btn gray sm" id="tmReset" onclick="tmReset()">تصفير</button>':'')+'</div>')+'</div>';
   var h='<div class="card" id="tmCard"'+teamVars(s)+'><div class="vbp-top"><span class="vbp-lbl">وقت المباراة</span>'+clock+title+'<small>السيتات: '+w.A+' – '+w.B+' · '+(v.best===1?'المباراة سيت واحد':'المباراة أفضل من '+v.best)+'</small></div><div class="vbp">'+col('A',ca)+col('B',cb)+'</div>'+(pl&&pl.note?'<div class="pd-note" id="pdNote">'+pl.note+'</div>':'')+'<div class="vbp-foot">';
+  if(SPORT==='volleyball') h+='<button class="btn block" id="sbOpen" style="flex:1 1 100%" onclick="openScoreBoard(true)">⛶ شاشة النتيجة بأرقام كبيرة</button>'; // تفتح لوحة النتيجة الكبيرة (تسجيل النقاط منها أيضاً) بدون ما تقلب الجوال
   if(ended) h+='<button class="btn gray sm" id="undoEnd" onclick="undoEndMatch()">'+ic('undo','s')+'رجّع المباراة</button>';
   else{
     var opts=SPORT==='padel'?[[1,'سيت واحد'],[3,'أفضل من 3']]:[[3,'أفضل من 3'],[5,'أفضل من 5']];
