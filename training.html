@@ -767,7 +767,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261213225052';
+var BUILD='20261219212406';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -2310,16 +2310,6 @@ function renderHome(el){
     h+='<div class="card cell tap" style="display:block;padding:0" onclick="openSessionDetail(\''+last.id+'\')">'+scoreCard(last,niceDate(last.date))+'</div>';
   }
 
-  var top=function(key,lbl,unit,color,icon,filled){
-    var arr=vals(st).filter(function(x){return x[key]>0&&P(x.id);}).sort(function(a,b){return b[key]-a[key];});
-    if(!arr.length)return '';
-    var best=arr.filter(function(x){return x[key]===arr[0][key];}); // تعادل: كل المتصدرين تحت بعض
-    return best.map(function(x){
-      return '<div class="cell tap ind toprow" data-top="'+key+'" onclick="openPlayer(\''+x.id+'\')"><span class="av-wrap">'+avatar(x.id,true)+'<span class="mini" style="background:'+color+'">'+(filled?icF(icon,'xs'):ic(icon,'xs'))+'</span></span>'+'<div class="body"><div class="t">'+esc(pname(x.id))+'</div><div class="s">'+lbl+(best.length>1?' · مشترك':'')+'</div></div><span class="valcol"><b class="num">'+x[key]+'</b><span>'+nounFor(x[key],unit)+'</span></span></div>';
-    }).join('');
-  };
-  var tops=top('goals','الهدّاف','هدف','var(--tint)','ball')+top('assists','المايسترو','صناعة','#0A84FF','assist')+top('mvp','أكثر من نال أفضل لاعب','مرة','#D4A93C','star',true);
-  if(tops) h+=gh('أبرز اللاعبين',lnk('عرض الكل','go(\'stats\')'))+'<div class="card">'+tops+'</div>';
 
   var lastU=updSessions()[0];
   if(lastU){
