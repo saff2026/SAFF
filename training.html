@@ -634,6 +634,7 @@ body:has(#sbxBar) .page{padding-bottom:170px}
 .slider span{width:66px;font-size:15px;}
 .slider input{flex:1;accent-color:var(--tint);touch-action:pan-y;}
 .slider b{width:28px;text-align:center;font-weight:700;}
+.slider b.tapnum{cursor:pointer;border-radius:8px;background:var(--fill);padding:3px 0;width:38px;}
 
 /* تنبيه بنمط iOS */
 .alert-bg{align-items:center;}
@@ -767,7 +768,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261219212406';
+var BUILD='20261221173130';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -2428,7 +2429,7 @@ function openPlayerForm(id){
   h+='<div class="foot" id="f_gkNote" style="margin-top:6px;display:none">الحارس يلعب حارس فقط، والتوزيع ما يحطه في الملعب.</div>';
   h+='<span class="lbl" id="f_neverLbl">ما يلعب فيها أبداً</span><div class="chips" id="f_never"></div><div class="foot" id="f_neverFoot" style="margin-top:6px">التوزيع التلقائي ما يحطه في هذي المراكز.</div>';
   h+='<span class="lbl">الطاقات</span><div class="card" id="f_attrs">'+FK.map(function(a){
-      return '<div class="slider" data-a="'+a+'"><span>'+ATTR[a]+'</span><input type="range" min="20" max="99" value="'+p.attrs[a]+'" id="f_'+a+'" oninput="pf.p.attrs.'+a+'=+this.value;document.getElementById(\'fv_'+a+'\').textContent=this.value;pfOvrLive()"><b class="num" id="fv_'+a+'">'+p.attrs[a]+'</b></div>';
+      return '<div class="slider" data-a="'+a+'"><span>'+ATTR[a]+'</span><input type="range" min="20" max="99" value="'+p.attrs[a]+'" id="f_'+a+'" oninput="pf.p.attrs.'+a+'=+this.value;document.getElementById(\'fv_'+a+'\').textContent=this.value;pfOvrLive()"><b class="num tapnum" id="fv_'+a+'" role="button" tabindex="0" title="اضغط واكتب الرقم" onclick="pfTypeAttr(\''+a+'\')">'+p.attrs[a]+'</b></div>';
     }).join('')+'</div><div class="foot" id="f_note"></div>';
   h+='<div class="card" style="margin-top:14px"><div class="cell"><div class="body"><div class="t">التقييم العام</div><div class="s">في مركزه الأساسي</div></div><b class="num" id="f_ovr" style="font-size:28px;color:var(--tint)">'+ovr(p)+'</b></div></div>';
   h+='<div class="m-foot">'+(id?'<button class="btn danger" onclick="deletePlayer(\''+id+'\')">حذف</button>':'')+'<button class="btn" id="f_save" onclick="savePlayer()">حفظ</button></div>';
@@ -2633,6 +2634,22 @@ function pfNever(){
 function pfOvr(){var e=document.getElementById('f_ovr'); if(e)e.textContent=ovr(pf.p); pfVis();}
 // أثناء سحب المؤشر: نحدّث التقييم بس (مرة لكل إطار). ترتيب المؤشرات ما يتغير مع الطاقات فما نلمسه، وإلا يتقطّع السحب.
 var pfLiveRaf=0;
+// اضغط على رقم الطاقة واكتبه مباشرة (من 20 إلى 99) بدل ما تسحب المؤشر
+function pfTypeAttr(a){
+  var b=document.getElementById('fv_'+a), sl=document.getElementById('f_'+a); if(!b||!sl||!pf||b.querySelector('input'))return;
+  var old=sl.value, inp=document.createElement('input'); inp.type='text'; inp.setAttribute('inputmode','numeric'); inp.setAttribute('enterkeyhint','done'); inp.className='field num'; inp.id='fi_'+a; inp.value=old; inp.maxLength=3; inp.autocomplete='off';
+  inp.style.cssText='width:56px;height:34px;padding:0 4px;text-align:center;font-size:17px;font-weight:700';
+  b.textContent=''; b.appendChild(inp); inp.focus(); inp.select();
+  var done=false, fin=function(save){
+    if(done)return; done=true; var v=NaN;
+    if(save){ var t=String(inp.value||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}).trim(); if(/^\d+$/.test(t))v=parseInt(t,10); }
+    if(isNaN(v)){ if(save&&String(inp.value||'').trim()!=='')toast('اكتب رقم من 20 إلى 99'); v=+old; }
+    else if(v<20||v>99){ toast('الرقم لازم يكون من 20 إلى 99'); v=Math.min(99,Math.max(20,v)); }
+    sl.value=v; pf.p.attrs[a]=v; b.textContent=v; pfOvrLive();
+  };
+  inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();e.stopPropagation();fin(true);} else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(false);} });
+  inp.addEventListener('blur',function(){fin(true);});
+}
 function pfOvrLive(){ if(pfLiveRaf)return; pfLiveRaf=requestAnimationFrame(function(){pfLiveRaf=0; var e=document.getElementById('f_ovr'); if(e&&pf&&pf.p)e.textContent=ovr(pf.p);}); }
 function savePlayer(){
   var p=pf.p;
