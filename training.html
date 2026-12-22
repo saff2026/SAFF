@@ -797,7 +797,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261222185728';
+var BUILD='20261222191420';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -3202,9 +3202,14 @@ function geoErrMsg(e){
   if(e&&e.code===1) return '<b>ما سمحت للتطبيق يعرف موقعك</b><br>في الآيفون: الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← مواقع Safari ← «أثناء الاستخدام»، ثم ارجع واضغط «سجّل حضورك».';
   return '<b>ما قدرنا نحدد موقعك</b><br>تأكد إن خدمات الموقع شغّالة وحاول مرة ثانية.';
 }
-function simHomeH(s){
-  var me=myId(); if(isCoach||!s||!me||!s.att[me]||(s.absent||{})[me]||Date.now()>=startTs(s))return '';
-  return '<div class="card" style="margin-top:10px"><div class="cell tap ind" id="simHome" onclick="openSim(\''+me+'\')">'+tile('#5856D6','ball')+'<div class="body"><div class="t">جرّب وشوف</div><div class="s">لو سجّلت وصنعت وجبت تقييم عالي، وش يتغيّر في طاقاتك؟</div></div>'+chev()+'</div></div>';
+function simHomeH(s){ // للكل: المسجّل وغير المسجّل والزائر ومجلس الإدارة (اللي ما سجّل دخول يختار لاعب من قائمة)
+  if(!s||Date.now()>=startTs(s)||!playersArr().length)return '';
+  var me=!isCoach&&myId();
+  return '<div class="card" style="margin-top:10px"><div class="cell tap ind" id="simHome" onclick="'+(me?'openSim(\''+me+'\')':'openSimPick()')+'">'+tile('#5856D6','ball')+'<div class="body"><div class="t">جرّب وشوف</div><div class="s">'+(me?'لو سجّلت وصنعت وجبت تقييم عالي، وش يتغيّر في طاقاتك؟':'اختر لاعب وجرّب: لو سجّل وصنع وجاب تقييم عالي، وش يتغيّر في طاقاته؟')+'</div></div>'+chev()+'</div></div>';
+}
+function openSimPick(){
+  var ps=playersArr().slice().sort(function(a,b){return a.name.localeCompare(b.name,'ar');});
+  openModal(mh('جرّب وشوف')+'<div class="foot" style="margin:0 4px 10px">اختر اللاعب اللي تبغى تجرّب له.</div><div class="card" id="simPick">'+ps.map(function(p){return '<div class="cell tap ind" data-id="'+p.id+'" onclick="openSim(\''+p.id+'\')">'+avatar(p.id)+'<div class="body"><div class="t">'+esc(p.name)+'</div><div class="s">'+POS[p.pos].ar+'</div></div>'+chev()+'</div>';}).join('')+'</div>');
 }
 function selfCheckin(sid){
   var s=S.sessions[sid], me=myId(); if(!s||!me){askMe();return;}
