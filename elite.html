@@ -736,6 +736,16 @@ body.v2 .pcard:has(.ovr.t-bronze){background:linear-gradient(180deg,rgba(196,131
 .pcard.inform .trend.up{color:#F3D98A}
 .pcard.inform .pc-photo{box-shadow:0 0 0 2px #0d0d10,0 0 0 4px #E2B550!important}
 .pcard.inform .pc-photo{background:#2b2a24!important;color:#F3D98A!important}.pcard.inform .stars{color:#F3D98A}.pcard.inform .stars .off{color:rgba(255,255,255,.28);opacity:1}
+.totm-win{margin-top:10px;padding:16px 8px 8px;background:radial-gradient(120% 70% at 85% 0%,rgba(64,196,255,.22),transparent 60%),linear-gradient(160deg,#0C2C4A,#061320);color:#fff;border:1.5px solid rgba(90,200,250,.55);box-shadow:0 12px 28px -12px rgba(20,120,200,.6)}
+.totm-win .totm-k{text-align:center;font-size:15px;font-weight:800;color:#8FDCFF}.totm-win .totm-s{text-align:center;font-size:12px;color:rgba(255,255,255,.7);margin:4px 10px 8px}
+.totm-win .cell{background:transparent}.totm-win .cell+.cell{border-top:.5px solid rgba(255,255,255,.14)}.totm-win .t{color:#fff}.totm-win .s{color:rgba(255,255,255,.7)}
+.totm-win .avatar{background:rgba(255,255,255,.16)!important;color:#fff!important}
+.totm-r{font-size:17px;font-weight:800;color:#0C2C4A;background:linear-gradient(145deg,#D9F3FF,#6CCBFF 55%,#2A8CC9);border-radius:10px;padding:3px 9px;min-width:44px;text-align:center}
+.pcard.totm{background:radial-gradient(120% 60% at 85% 0%,rgba(64,196,255,.30),transparent 60%),linear-gradient(160deg,#0C2C4A 0%,#06121F 60%,#0A2236 100%)!important;border:1.5px solid rgba(90,200,250,.75);box-shadow:0 12px 28px -10px rgba(20,120,200,.55),inset 0 1px 0 rgba(180,230,255,.2);color:#fff}
+.pcard.totm .pc-name{color:#fff}.pcard.totm .pc-meta,.pcard.totm .pc-stars{color:rgba(170,225,255,.9)!important}.pcard.totm .at .r span{color:rgba(255,255,255,.7)}.pcard.totm .at b{color:#9FE0FF}
+.pcard.totm .bar{background:rgba(255,255,255,.12)}.pcard.totm .ovr{background:linear-gradient(145deg,#D9F3FF,#6CCBFF 55%,#2A8CC9)!important;color:#05243d}
+.pcard.totm .pc-photo{box-shadow:0 0 0 2px #06121F,0 0 0 4px #6CCBFF!important;background:#10304d!important;color:#9FE0FF!important}.pcard.totm .stars{color:#9FE0FF}.pcard.totm .stars .off{color:rgba(255,255,255,.28);opacity:1}.pcard.totm .pc-top{margin-top:6px}
+.totm-tag{position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#2A8CC9,#D9F3FF,#2A8CC9);color:#05243d;font-size:10.5px;font-weight:900;padding:2px 10px;border-radius:0 0 9px 9px;z-index:1;white-space:nowrap}
 .if-tag{position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#9C7419,#F3D98A,#9C7419);color:#1a1300;font-size:10.5px;font-weight:900;padding:2px 10px;border-radius:0 0 9px 9px;letter-spacing:.3px;z-index:1;white-space:nowrap}
 .pcard.inform .pc-top{margin-top:6px}
 @media (prefers-reduced-motion: no-preference){
@@ -768,7 +778,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261221173130';
+var BUILD='20261222090322';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1572,6 +1582,33 @@ function potmExpired(ym){ var ct=potmCloseTs(ym), s=sessArr().filter(function(x)
 // الفائز بلاعب الشهر ما يطلع للاعبين في التطبيق (ينعلن في الملعب) — مجلس الإدارة بس يشوفه
 function potmBadge(id){var n=potmWins(id,!isCoach).length; return n?'<span class="potm-b" title="لاعب الشهر">🏅'+(n>1?'<b class="num" dir="ltr">×'+n+'</b>':'')+'</span>':'';}
 function potmLine(x){var b=[]; if(x.rN)b.push('تقييم '+(Math.round(x.rSum/x.rN*10)/10)); if(x.goals)b.push(cnt(x.goals,'هدف')); if(x.assists)b.push(cnt(x.assists,'صناعة')); if(x.mvp)b.push('أفضل لاعب '+cnt(x.mvp,'مرة')); if(!b.length)b.push(cnt(x.apps,'تمرين')); return b.join(' · ');}
+/* ---------- فريق الشهر: الأعلى تقييماً في كل مركز ممن حضروا 75% من تمارين الشهر (غير لاعب الشهر) ---------- */
+var TOTM_FROM='2026-12', TOTM_NEED=0.75, TOTM_MIN=3;
+function totmDone(ym){return sessArr().filter(function(s){return String(s.date||'').slice(0,7)===ym;});}
+// نافذة الظهور: من قفل آخر تمرين في الشهر (كل تمارين الشهر مقفلة وما يجي بعده تمرين أسبوعي داخل نفس الشهر، أو دخل الشهر الجديد) إلى بداية التمرين اللي بعده
+function totmWin(ym){
+  var L=totmDone(ym); if(!L.length||L.some(function(s){return s.status!=='done';}))return null;
+  var last=L.slice().sort(function(a,b){return startTs(b)-startTs(a);})[0], fin=+last.finished||startTs(last), n1=ymAdd(ym,1);
+  var nmTs=new Date(+n1.slice(0,4),+n1.slice(5,7)-1,1).getTime(), isLast=ymOf(new Date(startTs(last)+7*86400000))!==ym;
+  var from=isLast?fin:nmTs; if(!isLast&&Date.now()<nmTs)return null;
+  var nx=sessArr().filter(function(x){return startTs(x)>startTs(last);}).sort(function(a,b){return startTs(a)-startTs(b);})[0];
+  return {from:from,to:nx?startTs(nx):from+7*86400000};
+}
+function totmYm(){ var cur=ymOf(new Date()), now=Date.now(), L=[cur,ymAdd(cur,-1)]; for(var i=0;i<L.length;i++){var ym=L[i]; if(ym<TOTM_FROM)continue; var w=totmWin(ym); if(w&&now>=w.from&&now<w.to)return ym;} return null; }
+function totmTeam(ym){
+  var n=totmDone(ym).length; if(!n)return []; var need=Math.ceil(n*TOTM_NEED-1e-9), st=monthStats(ym), best={};
+  var better=function(a,b){return (a.avg-b.avg)||(a.mvp-b.mvp)||((a.goals+a.assists)-(b.goals+b.assists))||(a.apps-b.apps)||(pname(b.id).localeCompare(pname(a.id),'ar'));};
+  vals(st).forEach(function(x){var p=P(x.id); if(!p||p.hidden||x.apps<need||!x.rN||!POS[p.pos])return; x.avg=x.rSum/x.rN; if(!best[p.pos]||better(x,best[p.pos])>0)best[p.pos]=x;});
+  return POS_ORDER.filter(function(k){return best[k];}).map(function(k){var x=best[k]; return {pos:k,id:x.id,avg:x.avg,apps:x.apps,n:n};});
+}
+var _totm={s:null,t:0,ym:null,ids:{}};
+function totmSet(){ if(_totm.s!==S||Date.now()-_totm.t>30000){ _totm.s=S; _totm.t=Date.now(); _totm.ym=totmYm(); _totm.ids={}; if(_totm.ym){var T=totmTeam(_totm.ym); if(T.length>=TOTM_MIN)T.forEach(function(x){_totm.ids[x.id]=1;});} } return _totm.ids; }
+function isTotm(id){return !!totmSet()[id];}
+function totmHomeH(){
+  var ym=totmYm(); if(!ym)return ''; var T=totmTeam(ym); if(T.length<TOTM_MIN)return '';
+  return '<div class="card totm-win" id="totmHome"><div class="totm-k">⭐ فريق شهر '+ymName(ym)+'</div><div class="totm-s">الأعلى تقييماً في كل مركز، ممن حضروا 75٪ من تمارين الشهر فأكثر</div>'+
+    T.map(function(x){return '<div class="cell ind tap totm-row" data-id="'+x.id+'" onclick="openPlayer(\''+x.id+'\')">'+avatar(x.id,true)+'<div class="body"><div class="t">'+esc(pname(x.id))+'</div><div class="s">'+POS[x.pos].ar+' · حضر '+x.apps+' من '+x.n+'</div></div><span class="totm-r num">'+x.avg.toFixed(1)+'</span></div>';}).join('')+'</div>';
+}
 function potmHomeH(){
   var ym=potmCurYm(), now=Date.now(); if(ym<POTM_FROM)return '';
   var c=potmCands(ym); if(c.length<2)return '';
@@ -2094,8 +2131,8 @@ function isJoker(p){return FEAT_JOKER&&!!(p&&p.joker);}
 function jokerBadge(big){return '<span class="joker'+(big?' big':'')+'" title="الجوكر: يلعب في مراكز كثيرة">🃏 الجوكر</span>';}
 function cardHTML(p){
   var o=ovr(p), tr=lastTrend(p.id), inf=tr>0; // زاد تقييمه في آخر تمرين: بطاقة «في الفورمة» سوداء وذهبية
-  var bd=isBday(p);
-  return '<div class="pcard'+(bd?' bday':inf?' inform':'')+'" onclick="openPlayer(\''+p.id+'\')">'+(bd?'<div class="bd-tag">🎂 يوم ميلاده</div><div class="bd-conf" aria-hidden="true">🎈</div>':inf?'<div class="if-tag">في الفورمة ▲</div>':'')+
+  var bd=isBday(p), tm=!bd&&isTotm(p.id);
+  return '<div class="pcard'+(bd?' bday':tm?' totm':inf?' inform':'')+'" onclick="openPlayer(\''+p.id+'\')">'+(bd?'<div class="bd-tag">🎂 يوم ميلاده</div><div class="bd-conf" aria-hidden="true">🎈</div>':tm?'<div class="totm-tag">⭐ فريق الشهر</div>':inf?'<div class="if-tag">في الفورمة ▲</div>':'')+
     '<div class="pc-top">'+(isJoker(p)?'<div class="pc-ph">'+photoHTML(p,'pc-photo')+'<div class="pc-joker">'+jokerBadge()+'</div></div>':photoHTML(p,'pc-photo'))+
     '<div><div class="ovr '+tier(o)+'"><b class="num">'+o+'</b></div>'+
     (tr?'<div class="trend '+(tr>0?'up':'dn')+'">'+(tr>0?'▲ ':'▼ ')+Math.abs(tr)+'</div>':'')+'</div></div>'+
@@ -2304,7 +2341,7 @@ function renderHome(el){
     h+='<div class="card"><div class="empty"><div class="ei">'+ic('ball')+'</div><b>لا يوجد تمرين قادم</b>'+(isCoach?'<button class="btn sm" style="margin-top:12px" onclick="go(\'session\')">'+ic('plus','xs')+'إنشاء تمرين</button>':'سيظهر هنا عندما يُنشئ مجلس الإدارة تمريناً')+'</div></div>';
   }
 
-  h+=bdayHomeH(); h+=kittyMeH(); h+=kittyOpenH(); h+=potmHomeH(); h+=pushCardH(); h+=crowdCardH(); h+=injHomeH();
+  h+=bdayHomeH(); h+=kittyMeH(); h+=kittyOpenH(); h+=potmHomeH(); h+=totmHomeH(); h+=pushCardH(); h+=crowdCardH(); h+=injHomeH();
   if(ds.length){
     var last=ds[0], m=mvpOf(last);
     h+=gh('التمرين السابق',lnk('التفاصيل','openSessionDetail(\''+last.id+'\')'));
