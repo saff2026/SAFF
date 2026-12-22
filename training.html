@@ -285,6 +285,7 @@ body.v2 .gh h2:has(.bh):before{display:none;}
 .pcard.bday{background:radial-gradient(120% 60% at 85% 0%,rgba(255,105,180,.28),transparent 60%),linear-gradient(160deg,#3a1030 0%,#1a0a1f 55%,#2a1608 100%)!important;border:1.5px solid rgba(255,140,200,.8);color:#fff}
 .pcard.bday .pc-name,.pcard.bday .pc-meta,.pcard.bday .pc-stars,.pcard.bday .at .r span,.pcard.bday .at .r b{color:#fff!important}
 .pcard.bday .bar{background:rgba(255,255,255,.14)}.pcard.bday .pc-meta,.pcard.bday .pc-stars{color:rgba(255,200,230,.9)!important}
+.pcard.bday{padding-top:32px}
 .bd-tag{position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#E0559A,#FFC2E0,#E0559A);color:#3a0020;font-size:10.5px;font-weight:900;padding:2px 10px;border-radius:0 0 9px 9px;z-index:1;white-space:nowrap}
 .bd-conf{position:absolute;top:-10px;inset-inline-start:-6px;font-size:24px;z-index:2;transform:rotate(-12deg)}
 .bd-prof{margin:8px auto 4px;padding:8px 16px;border-radius:14px;background:linear-gradient(90deg,rgba(224,85,154,.16),rgba(255,194,224,.22));border:1px solid rgba(224,85,154,.45);font-weight:800;font-size:15px;width:max-content;max-width:100%;text-align:center}
@@ -740,14 +741,20 @@ body.v2 .pcard:has(.ovr.t-bronze){background:linear-gradient(180deg,rgba(196,131
 .totm-win .totm-k{text-align:center;font-size:15px;font-weight:800;color:#8FDCFF}.totm-win .totm-s{text-align:center;font-size:12px;color:rgba(255,255,255,.7);margin:4px 10px 8px}
 .totm-win .cell{background:transparent}.totm-win .cell+.cell{border-top:.5px solid rgba(255,255,255,.14)}.totm-win .t{color:#fff}.totm-win .s{color:rgba(255,255,255,.7)}
 .totm-win .avatar{background:rgba(255,255,255,.16)!important;color:#fff!important}
+.totm-win .totm-pitch{margin:4px 4px 8px;aspect-ratio:64/100;background:repeating-linear-gradient(180deg,#14507F 0 10%,#114672 10% 20%)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.totm-win .totm-pitch .ln{border-color:rgba(255,255,255,.4)}
+.totm-win .totm-pitch .mid,.totm-win .totm-pitch .circ{display:none}
+.totm-tok{width:100px}.totm-tok .sh{width:42px;height:42px;border:2px solid #D9F3FF!important;background:#10304d!important;color:#9FE0FF!important}
+.totm-tok .ov{background:linear-gradient(145deg,#D9F3FF,#6CCBFF 55%,#2A8CC9);color:#05243d;left:auto;right:-14px;top:-8px}
+.totm-tok .nm{max-width:96px;font-size:11px}.totm-tok .ps{margin-top:2px;font-size:10px}
 .totm-r{font-size:17px;font-weight:800;color:#0C2C4A;background:linear-gradient(145deg,#D9F3FF,#6CCBFF 55%,#2A8CC9);border-radius:10px;padding:3px 9px;min-width:44px;text-align:center}
 .pcard.totm{background:radial-gradient(120% 60% at 85% 0%,rgba(64,196,255,.30),transparent 60%),linear-gradient(160deg,#0C2C4A 0%,#06121F 60%,#0A2236 100%)!important;border:1.5px solid rgba(90,200,250,.75);box-shadow:0 12px 28px -10px rgba(20,120,200,.55),inset 0 1px 0 rgba(180,230,255,.2);color:#fff}
 .pcard.totm .pc-name{color:#fff}.pcard.totm .pc-meta,.pcard.totm .pc-stars{color:rgba(170,225,255,.9)!important}.pcard.totm .at .r span{color:rgba(255,255,255,.7)}.pcard.totm .at b{color:#9FE0FF}
 .pcard.totm .bar{background:rgba(255,255,255,.12)}.pcard.totm .ovr{background:linear-gradient(145deg,#D9F3FF,#6CCBFF 55%,#2A8CC9)!important;color:#05243d}
-.pcard.totm .pc-photo{box-shadow:0 0 0 2px #06121F,0 0 0 4px #6CCBFF!important;background:#10304d!important;color:#9FE0FF!important}.pcard.totm .stars{color:#9FE0FF}.pcard.totm .stars .off{color:rgba(255,255,255,.28);opacity:1}.pcard.totm .pc-top{margin-top:6px}
+.pcard.totm .pc-photo{box-shadow:0 0 0 2px #06121F,0 0 0 4px #6CCBFF!important;background:#10304d!important;color:#9FE0FF!important}.pcard.totm .stars{color:#9FE0FF}.pcard.totm .stars .off{color:rgba(255,255,255,.28);opacity:1}.pcard.totm{padding-top:32px}
 .totm-tag{position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#2A8CC9,#D9F3FF,#2A8CC9);color:#05243d;font-size:10.5px;font-weight:900;padding:2px 10px;border-radius:0 0 9px 9px;z-index:1;white-space:nowrap}
 .if-tag{position:absolute;top:0;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#9C7419,#F3D98A,#9C7419);color:#1a1300;font-size:10.5px;font-weight:900;padding:2px 10px;border-radius:0 0 9px 9px;letter-spacing:.3px;z-index:1;white-space:nowrap}
-.pcard.inform .pc-top{margin-top:6px}
+.pcard.inform{padding-top:32px}
 @media (prefers-reduced-motion: no-preference){
   .page.anim .card,.page.anim .pcard,.page.anim .gh,.page.anim .sesslbl{animation:fxRise .5s cubic-bezier(.2,.8,.2,1) both}
   .nums.bump{animation:fxBump .9s cubic-bezier(.2,.8,.2,1)}
@@ -778,7 +785,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261222092033';
+var BUILD='20261222100326';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1605,17 +1612,17 @@ function totmTeam(ym){
       var o=(by[id]=by[id]||{})[k]=(by[id]||{})[k]||{n:0,rSum:0,rN:0}; o.n++; var r=s.ratings[id]; if(typeof r==='number'){o.rSum+=r;o.rN++;}});
   });
   var cands=[];
-  vals(st).forEach(function(x){var p=P(x.id); if(!p||p.hidden||x.apps<need||!by[x.id])return;
+  vals(st).forEach(function(x){var p=P(x.id); if(!p||p.hidden||x.apps<need||!x.rN||!by[x.id])return; // التقييم = متوسط تقييماته في الشهر كامل (مو بس في المركز)
     var ks=Object.keys(by[x.id]), main=ks.sort(function(a,b){return (by[x.id][b].n-by[x.id][a].n)||((a===p.pos?0:1)-(b===p.pos?0:1));})[0];
-    ks.forEach(function(k){var o=by[x.id][k]; if(!o.rN||!(o.n>=2||k===main))return; // ينافس على كل مركز لعب فيه مرتين فأكثر، ومركزه الأكثر دايماً
-      cands.push({id:x.id,pos:k,n:o.n,avg:o.rSum/o.rN,apps:x.apps,mvp:x.mvp,ga:x.goals+x.assists});});});
+    ks.forEach(function(k){var o=by[x.id][k]; if(!(o.n>=2||k===main))return; // ينافس على كل مركز لعب فيه مرتين فأكثر، ومركزه الأكثر دايماً
+      cands.push({id:x.id,pos:k,n:o.n,avg:x.rSum/x.rN,apps:x.apps,mvp:x.mvp,ga:x.goals+x.assists});});});
   var better=function(a,b){return (a.avg-b.avg)||(a.n-b.n)||(a.mvp-b.mvp)||(a.ga-b.ga)||(a.apps-b.apps)||(pname(b.id).localeCompare(pname(a.id),'ar'));};
-  // كل لاعب يدخل مركز واحد بس: لو تصدّر أكثر من مركز ياخذ اللي لعب فيه أكثر، والمركز الثاني يروح للي بعده
+  // كل لاعب يدخل مركز واحد بس: لو تصدّر أكثر من مركز ياخذ اللي لعب فيه أكثر، ولو تساوى ياخذ اللي فرقه عن اللي بعده أكبر، والمركز الثاني يروح للي بعده
   var asg={}, used={};
   for(var it=0;it<12;it++){
-    var win={}; POS_ORDER.forEach(function(k){if(asg[k])return; var b=null; cands.forEach(function(c){if(c.pos!==k||used[c.id])return; if(!b||better(c,b)>0)b=c;}); if(b)win[k]=b;});
+    var win={}; POS_ORDER.forEach(function(k){if(asg[k])return; var b=null, b2=null; cands.forEach(function(c){if(c.pos!==k||used[c.id])return; if(!b||better(c,b)>0){b2=b;b=c;}else if(!b2||better(c,b2)>0)b2=c;}); if(b){b.mg=b.avg-(b2?b2.avg:0); win[k]=b;}});
     var by2={}; Object.keys(win).forEach(function(k){(by2[win[k].id]=by2[win[k].id]||[]).push(win[k]);});
-    var any=false; Object.keys(by2).forEach(function(id){var a=by2[id].sort(function(x,y){return (y.n-x.n)||(y.avg-x.avg);})[0]; asg[a.pos]=a; used[id]=1; any=true;});
+    var any=false; Object.keys(by2).forEach(function(id){var a=by2[id].sort(function(x,y){return (y.n-x.n)||(y.mg-x.mg);})[0]; asg[a.pos]=a; used[id]=1; any=true;});
     if(!any)break;
   }
   return POS_ORDER.filter(function(k){return asg[k];}).map(function(k){var c=asg[k]; return {pos:k,id:c.id,avg:c.avg,apps:c.apps,n:n,at:c.n};});
@@ -1623,10 +1630,15 @@ function totmTeam(ym){
 var _totm={s:null,t:0,ym:null,ids:{}};
 function totmSet(){ if(_totm.s!==S||Date.now()-_totm.t>30000){ _totm.s=S; _totm.t=Date.now(); _totm.ym=totmYm(); _totm.ids={}; if(_totm.ym){var T=totmTeam(_totm.ym); if(T.length>=TOTM_MIN)T.forEach(function(x){_totm.ids[x.id]=1;});} } return _totm.ids; }
 function isTotm(id){return !!totmSet()[id];}
+var TOTM_XY={GK:[50,85],CB:[50,67],LB:[17,67],RB:[83,67],CM:[50,48],LW:[17,28],RW:[83,28],ST:[50,9]};
+function totmPitchH(T){
+  return '<div class="pitch totm-pitch" style="--teamA:#2A8CC9;--teamAfg:#fff"><div class="ln frame"></div><div class="ln mid"></div><div class="ln circ"></div><div class="ln boxT"></div><div class="ln boxB"></div>'+
+    T.map(function(x){var p=P(x.id), xy=TOTM_XY[x.pos]||[50,50], face=photoSrc(p)?'<img src="'+photoSrc(p)+'" alt="">':esc(p.name.trim().charAt(0));
+      return '<div class="tok A click totm-tok" data-id="'+x.id+'" data-pos="'+x.pos+'" style="top:'+xy[1]+'%;left:'+xy[0]+'%" onclick="openPlayer(\''+x.id+'\')"><div class="sh">'+face+'<span class="ov num">'+x.avg.toFixed(1)+'</span></div><div class="nm">'+esc(shortName(x.id))+'</div><div class="ps">'+POS[x.pos].ar+'</div></div>';}).join('')+'</div>';
+}
 function totmHomeH(){
   var ym=totmYm(); if(!ym)return ''; var T=totmTeam(ym); if(T.length<TOTM_MIN)return '';
-  return '<div class="card totm-win" id="totmHome"><div class="totm-k">⭐ فريق شهر '+ymName(ym)+'</div><div class="totm-s">الأعلى تقييماً في كل مركز، ممن حضروا 75٪ من تمارين الشهر فأكثر</div>'+
-    T.map(function(x){return '<div class="cell ind tap totm-row" data-id="'+x.id+'" onclick="openPlayer(\''+x.id+'\')">'+avatar(x.id,true)+'<div class="body"><div class="t">'+esc(pname(x.id))+'</div><div class="s">'+POS[x.pos].ar+' · حضر '+x.apps+' من '+x.n+(x.at<x.apps?' · لعب فيه '+x.at+' من '+x.apps:'')+'</div></div><span class="totm-r num">'+x.avg.toFixed(1)+'</span></div>';}).join('')+'</div>';
+  return '<div class="card totm-win" id="totmHome"><div class="totm-k">⭐ فريق شهر '+ymName(ym)+'</div><div class="totm-s">الأعلى تقييماً في كل مركز، ممن حضروا 75٪ من تمارين الشهر فأكثر · الرقم متوسط تقييمه في الشهر</div>'+totmPitchH(T)+'</div>';
 }
 function potmHomeH(){
   var ym=potmCurYm(), now=Date.now(); if(ym<POTM_FROM)return '';
