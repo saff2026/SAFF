@@ -747,7 +747,6 @@ body.v2 .pcard:has(.ovr.t-bronze){background:linear-gradient(180deg,rgba(196,131
 .totm-tok{width:100px}.totm-tok .sh{width:42px;height:42px;border:2px solid #D9F3FF!important;background:#10304d!important;color:#9FE0FF!important}
 .totm-tok .ov{background:linear-gradient(145deg,#D9F3FF,#6CCBFF 55%,#2A8CC9);color:#05243d;left:auto;right:-14px;top:-8px}
 .totm-tok .nm{max-width:96px;font-size:11px}.totm-tok .ps{margin-top:2px;font-size:10px}
-.sim-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
 .sim-res{padding:16px 14px 12px;text-align:center}
 .sim-big{display:flex;align-items:center;justify-content:center;gap:16px;direction:ltr;font-size:42px;font-weight:800;line-height:1.1}
 .sim-big i{font-style:normal;font-size:22px;color:var(--label2)}
@@ -797,7 +796,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261222191420';
+var BUILD='20261222194743';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -2771,7 +2770,7 @@ function openPlayerInner(id){
   if(p.hidden) h+='<div class="rpub" id="profHidden" style="margin:8px 0">🙈 هذا اللاعب مخفي، وما يطلع لأحد</div>';
   if(isCoach) h+='<div style="text-align:center;margin:2px 0 4px"><button class="lnk" id="profHide" style="background:none;border:none;color:'+(p.hidden?'var(--tint)':'var(--label2)')+';font-size:15px;font-weight:700;cursor:pointer" onclick="setHidden(\''+id+'\','+(p.hidden?'false':'true')+')">'+(p.hidden?'👁️ إظهار اللاعب':'🙈 إخفاء اللاعب')+'</button></div>';
   if(!p.hidden) h+='<div style="text-align:center;margin:2px 0 6px"><button class="lnk" id="profCmp" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openCompare(\''+id+'\')">⚖️ قارنه مع لاعب ثاني</button></div>';
-  if(!p.hidden&&openSession()) h+='<div style="text-align:center;margin:2px 0 6px"><button class="lnk" id="profSim" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openSim(\''+id+'\')">🎮 جرّب وشوف: وش يتغيّر في طاقاته؟</button></div>';
+  if(!p.hidden&&openSession()) h+='<div style="text-align:center;margin:2px 0 6px"><button class="lnk" id="profSim" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openSim(\''+id+'\')">🎮 جرّب وشوف: وش يتغيّر في '+(myId()===id?'طاقاتك':'طاقاته')+'؟</button></div>';
   var ij=injOf(id); if(ij) h+='<div class="inj-prof" id="profInj"'+(isCoach?' onclick="openInjForm(\''+id+'\')" style="cursor:pointer"':'')+'><span class="ip-i">🩹</span><div><b>مصاب: '+esc(ij.type||'إصابة')+'</b><span>المدة '+durTxt(ij.days)+' · العودة المتوقعة '+niceDate(ij.back)+'</span></div><span class="inj-left '+injLeftCls(ij)+'">'+injLeftTxt(ij)+'</span></div>';
   else if(isCoach) h+='<div style="text-align:center;margin:4px 0 8px"><button class="lnk" id="profInjAdd" style="background:none;border:none;color:var(--red);font-size:15px;font-weight:700;cursor:pointer" onclick="IF=null;openInjForm();IF.id=\''+id+'\';injFormInner()">🩹 تسجيل إصابة</button></div>';
   if(isBday(p)) h+='<div class="bd-prof" id="profBday">🎉 عيد ميلاد سعيد يا '+esc(p.name.split(' ')[0])+'! 🎂</div>';
@@ -2819,12 +2818,11 @@ function simCtx(id){
   if(tm){ sMy=teamStrength(os,tm.t)||avg; sOp=teamStrength(os,tm.t==='A'?'B':'A')||avg; }
   return {avgR0:rn?rs/rn:6.2, evAvg0:en?es/en:.25, avg:avg, n:Math.max(parts.length,8), apps:st.apps, sMy:sMy, sOp:sOp};
 }
-function simPresetVals(k){
-  var rN=clamp(Math.round(SIM.ctx.avgR0*2)/2,5,8);
-  return k==='star'?{g:2,a:1,r:9,mvp:true,res:'W',diff:2,late:false}:k==='poor'?{g:0,a:0,r:5,mvp:false,res:'L',diff:1,late:false}:{g:0,a:0,r:rN,mvp:false,res:'D',diff:1,late:false};
+function simStart(){ // القيم الأولية: تمرين عادي (تقييم بمتوسط الناس، بدون أهداف، تعادل)
+  return {g:0,a:0,r:clamp(Math.round(SIM.ctx.avgR0*2)/2,5,8),mvp:false,res:'D',diff:1,late:false};
 }
 function openSim(id){
-  if(!P(id))return; SIM={id:id,ctx:simCtx(id)}; Object.assign(SIM,simPresetVals('n'));
+  if(!P(id))return; SIM={id:id,ctx:simCtx(id)}; Object.assign(SIM,simStart());
   openModal(''); simInner();
   modalRefresh=function(){ if(!P(SIM.id)){closeModal();return;} SIM.ctx=simCtx(SIM.id); simInner(); };
 }
@@ -2839,21 +2837,19 @@ function simStep(k,d){
   var lim={g:[0,8,1],a:[0,8,1],r:[1,10,.5],diff:[1,3,1]}[k]; SIM[k]=Math.round(clamp(SIM[k]+d*lim[2],lim[0],lim[1])*10)/10; simInner();
 }
 function simSet(k,v){ SIM[k]=v; simInner(); }
-function simPreset(k){ Object.assign(SIM,simPresetVals(k)); simInner(); }
 function simInner(){
   var p=P(SIM.id), R=simCalc(), o=R.c.ovrB, o2=R.c.ovrA, d=o2-o, dO=Math.round(R.dO*10)/10;
   var sg=function(v){return v>0?'+'+v.toFixed(1):v<0?'−'+Math.abs(v).toFixed(1):'0';};
   var h=mh('جرّب وشوف');
   h+='<div class="card"><div class="cell">'+avatar(SIM.id)+'<div class="body"><div class="t">'+esc(p.name)+'</div><div class="s">'+POS[p.pos].ar+' · التمرين القادم</div></div></div></div>';
-  h+='<div class="foot" style="margin:8px 4px 0">اختر وش يسوي في التمرين، ونقولك تقريباً وش يتغيّر في طاقاته. ما يتحفظ شيء، تجربة فقط.</div>';
-  h+='<div class="sim-chips"><span class="chip" id="simP_n" onclick="simPreset(\'n\')">تمرين عادي</span><span class="chip" id="simP_star" onclick="simPreset(\'star\')">⭐ نجم المباراة</span><span class="chip" id="simP_poor" onclick="simPreset(\'poor\')">تمرين ضعيف</span></div>';
+  h+='<div class="foot" style="margin:8px 4px 0">اختر وش بتسوي في التمرين، ونقولك تقريباً وش يتغيّر في طاقاتك. ما يتحفظ شيء، تجربة فقط.</div>';
   var stp=function(k,t,v){return '<div class="cell"><div class="body"><div class="t">'+t+'</div></div><div class="stepper sim-stp"><button onclick="simStep(\''+k+'\',-1)" aria-label="إنقاص">−</button><span class="sp"></span><span class="sv num" id="simV_'+k+'">'+v+'</span><span class="sp"></span><button onclick="simStep(\''+k+'\',1)" aria-label="زيادة">+</button></div></div>';};
   var seg=function(k,t,opts,cls){return '<div class="cell"><div class="body"><div class="t">'+t+'</div></div><div class="seg sim-seg '+(cls||'')+'">'+opts.map(function(x){return '<button id="simS_'+k+'_'+x[0]+'" class="'+(SIM[k]===x[0]?'on':'')+'" onclick="simSet(\''+k+'\','+(typeof x[0]==='boolean'?x[0]:'\''+x[0]+'\'')+')">'+x[1]+'</button>';}).join('')+'</div></div>';};
-  h+='<div class="card" style="margin-top:10px">'+stp('g','الأهداف',SIM.g)+stp('a','الصناعات',SIM.a)+stp('r','التقييم',SIM.r)+seg('mvp','أفضل لاعب',[[false,'لا'],[true,'نعم']],'s2')+seg('res','نتيجة فريقه',[['L','خسر'],['D','تعادل'],['W','فاز']])+(SIM.res!=='D'?stp('diff','فارق النتيجة',SIM.diff):'')+seg('late','متأخر',[[false,'لا'],[true,'نعم']],'s2')+'</div>';
+  h+='<div class="card" style="margin-top:10px">'+stp('g','الأهداف',SIM.g)+stp('a','الصناعات',SIM.a)+stp('r','التقييم',SIM.r)+seg('mvp','أفضل لاعب',[[false,'لا'],[true,'نعم']],'s2')+seg('res','نتيجة فريقك',[['L','خسر'],['D','تعادل'],['W','فاز']])+(SIM.res!=='D'?stp('diff','فارق النتيجة',SIM.diff):'')+seg('late','تأخرت عن التمرين',[[false,'لا'],[true,'نعم']],'s2')+'</div>';
   // النتيجة
   var keys=Object.keys(R.sh).sort(function(x,y){return Math.abs(R.sh[y])-Math.abs(R.sh[x]);});
   h+=gh('وش يصير')+'<div class="card sim-res" id="simRes"><div class="sim-big"><b class="num">'+o+'</b><i>→</i><b class="num '+(d>0?'up':d<0?'dn':'')+'" id="simOvr">'+o2+'</b></div>'+
-    '<div class="sim-sub '+(dO>0?'up':dO<0?'dn':'')+'" id="simSub">'+(dO>0?'ترتفع طاقاته':dO<0?'تنزل طاقاته':'ما يتغيّر شيء تقريباً')+(dO?' بحوالي <span class="num ltr">'+sg(dO)+'</span>':'')+'</div>'+
+    '<div class="sim-sub '+(dO>0?'up':dO<0?'dn':'')+'" id="simSub">'+(dO>0?'ترتفع طاقاتك':dO<0?'تنزل طاقاتك':'ما يتغيّر شيء تقريباً')+(dO?' بحوالي <span class="num ltr">'+sg(dO)+'</span>':'')+'</div>'+
     '<div class="sim-grid">'+keys.map(function(k){var sh=Math.round(R.sh[k]*10)/10, b=p.attrs[k], a2=R.after[k];
       return '<div class="sim-t" data-k="'+k+'"><span class="l">'+(ATTR[k]||k)+'</span><b class="num">'+b+' → '+a2+'</b><span class="dl num '+(sh>0?'up':sh<0?'dn':'muted')+'">'+(sh===0?'—':sg(sh))+'</span></div>';}).join('')+'</div></div>';
   h+='<div class="foot" style="margin:8px 4px 0">الأرقام تقريبية: تعتمد على تقييمات بقية اللاعبين ونتيجة التمرين الفعلية. الكسور (مثل +0.4) تتجمّع وتظهر لاحقاً كرقم كامل.</div>';
