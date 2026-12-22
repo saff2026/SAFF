@@ -758,6 +758,13 @@ body.v2 .pcard:has(.ovr.t-bronze){background:linear-gradient(180deg,rgba(196,131
 .sim-t .dl{font-size:13px;font-weight:800;direction:ltr}
 .sim-stp .sv{min-width:52px;text-align:center;font-weight:800;font-size:17px}
 .sim-seg{width:210px;flex:none}.sim-seg.s2{width:130px}
+.sim-hero{margin-top:12px;display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:linear-gradient(135deg,#5856D6,#8E5CF7);color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(88,86,214,.28)}
+.sim-hero .sh-ic{font-size:34px;line-height:1;flex:none}
+.sim-hero .sh-b{flex:1;min-width:0}
+.sim-hero .sh-t{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sim-hero .sh-new{background:#FFD60A;color:#3a2e00;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+.sim-hero .sh-s{font-size:13px;opacity:.92;margin-top:3px;line-height:1.5}
+.sim-hero .sh-go{flex:none;background:#fff;color:#4a48c4;font-weight:800;font-size:14px;padding:8px 14px;border-radius:999px}
 .totm-r{font-size:17px;font-weight:800;color:#0C2C4A;background:linear-gradient(145deg,#D9F3FF,#6CCBFF 55%,#2A8CC9);border-radius:10px;padding:3px 9px;min-width:44px;text-align:center}
 .pcard.totm{background:radial-gradient(120% 60% at 85% 0%,rgba(64,196,255,.30),transparent 60%),linear-gradient(160deg,#0C2C4A 0%,#06121F 60%,#0A2236 100%)!important;border:1.5px solid rgba(90,200,250,.75);box-shadow:0 12px 28px -10px rgba(20,120,200,.55),inset 0 1px 0 rgba(180,230,255,.2);color:#fff}
 .pcard.totm .pc-name{color:#fff}.pcard.totm .pc-meta,.pcard.totm .pc-stars{color:rgba(170,225,255,.9)!important}.pcard.totm .at .r span{color:rgba(255,255,255,.7)}.pcard.totm .at b{color:#9FE0FF}
@@ -796,7 +803,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261222194743';
+var BUILD='20261222210708';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1224,10 +1231,29 @@ function autoMvp(s){
   return best;
 }
 function meOptions(sel){return '<option value="">— اختر اسمك —</option>'+playersArr().sort(function(a,b){return a.name.localeCompare(b.name,'ar');}).map(function(p){return '<option value="'+p.id+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');}
+/* ---------- إعلان «جديد»: كل ميزة جديدة تنضاف هنا، فيشوفها كل مستخدم مرة وحدة أول ما يفتح التطبيق ---------- */
+var NEWS=[
+  {id:'sim1',ic:'🔮',t:'جديد: توقّع طاقاتك',h:'وش يصير لطاقاتك؟',s:'جرّب بنفسك: لو سجّلت وصنعت وجبت تقييم عالي، كم بترتفع طاقاتك؟',
+   rows:[['🎯','اختر وش بتسوي','أهداف، صناعات، تقييمك، ونتيجة فريقك'],['📊','شوف وش يتغيّر','تقييمك العام وكل طاقة، قبل وبعد'],['🧪','تجربة فقط','ما يتحفظ شيء، وطاقاتك الحقيقية ما تتغيّر']],
+   go:'جرّبها الحين',act:'simOpenMine()'}
+];
+function newsSeen(){ try{return JSON.parse(lsGet('saff_tr_news')||'[]');}catch(e){return [];} }
+function newsPending(){ var sn=newsSeen(); return NEWS.filter(function(n){return sn.indexOf(n.id)<0;}); }
+function newsSeenAll(){ lsSet('saff_tr_news',JSON.stringify(NEWS.map(function(n){return n.id;}))); }
+function openNews(){
+  var n=newsPending()[0]; if(!n)return;
+  lsSet('saff_tr_news',JSON.stringify(newsSeen().concat([n.id])));
+  var row=function(r){return '<div class="ci-row"><div class="ci-ic">'+r[0]+'</div><div><b>'+r[1]+'</b><span>'+r[2]+'</span></div></div>';};
+  openModal(mh(n.t)+'<div id="newsBox"><div style="text-align:center;margin:2px 0 14px"><div style="font-size:44px;line-height:1">'+n.ic+'</div><div style="font-size:19px;font-weight:800;margin:10px 0 4px">'+n.h+'</div><div class="small muted">'+n.s+'</div></div>'+n.rows.map(row).join('')+
+    '</div><div class="m-foot"><button class="btn gray" id="newsLater" onclick="closeModal();newsAfter()">لاحقاً</button><button class="btn" id="newsGo" onclick="closeModal();'+n.act+'">'+n.go+'</button></div>');
+}
+function newsAfter(){ if(newsPending().length){ setTimeout(openNews,300); return; } crowdIntroAfter(); }
+function simOpenMine(){ var me=!isCoach&&myId(); if(me)openSim(me); else openSimPick(); }
 var askedMe=false;
 function maybeAskMe(){
   if(askedMe)return; askedMe=true;
   if(!isCoach&&playersArr().length&&!lsGet('saff_tr_tour')){ setTimeout(function(){openTour(true);},300); return; } // أول زيارة: جولة سريعة ثم اختيار الاسم
+  if(playersArr().length&&newsPending().length){ setTimeout(openNews,300); return; } // إعلان الميزات الجديدة
   if(needCrowdIntro()){ setTimeout(openCrowdIntro,300); return; } // تعريف بتقييم الزملاء: مرة وحدة لكل جوال
   if(isCoach||!playersArr().length||myId()||meSkipped())return;
   setTimeout(function(){askMe();},300);
@@ -1294,7 +1320,7 @@ function tourPlace(){
   var ax=Math.max(26,Math.min(W-26,r.left+r.width/2)); bub.style.setProperty('--ax',(ax-12)+'px');
 }
 function tourDone(){
-  lsSet('saff_tr_tour','1'); var o=document.getElementById('tourOv'); if(o){o.className='';o.innerHTML='';}
+  lsSet('saff_tr_tour','1'); newsSeenAll(); var o=document.getElementById('tourOv'); if(o){o.className='';o.innerHTML='';}
   window.removeEventListener('resize',tourPlace); window.removeEventListener('scroll',tourPlace,true);
   if(tourFirst&&needCrowdIntro()){ setTimeout(openCrowdIntro,350); return; }
   if(tourFirst&&!isCoach&&playersArr().length&&!myId()&&!meSkipped()) setTimeout(function(){askMe();},350);
@@ -2051,7 +2077,7 @@ function computeStats(all){ // all: مع المخفيين (لصفحة اللاع
 */
 var GOAL_W={GK:1.0,CB:.8,RB:.7,LB:.7,CM:.55,RW:.45,LW:.45,ST:.35};
 function eloRes(my,op,sMy,sOp){var S=my>op?1:my<op?0:.5, Ew=1/(1+Math.pow(10,(sOp-sMy)/20)); return (S-Ew)*.8*(1+Math.min(Math.abs(my-op),3)*.15);}
-// نواة حساب التغيير للاعب واحد: يستعملها تحديث ما بعد التمرين والمحاكاة («جرّب وشوف») بنفس المعادلات بالضبط
+// نواة حساب التغيير للاعب واحد: يستعملها تحديث ما بعد التمرين والمحاكاة («توقّع طاقاتك») بنفس المعادلات بالضبط
 function changeCore(p,x){
   var o=ovr(p), r=x.r, g=x.g, a=x.a;
   var exp=clamp(x.avgR+(o-x.avg)/8,3,9.5);
@@ -2770,7 +2796,7 @@ function openPlayerInner(id){
   if(p.hidden) h+='<div class="rpub" id="profHidden" style="margin:8px 0">🙈 هذا اللاعب مخفي، وما يطلع لأحد</div>';
   if(isCoach) h+='<div style="text-align:center;margin:2px 0 4px"><button class="lnk" id="profHide" style="background:none;border:none;color:'+(p.hidden?'var(--tint)':'var(--label2)')+';font-size:15px;font-weight:700;cursor:pointer" onclick="setHidden(\''+id+'\','+(p.hidden?'false':'true')+')">'+(p.hidden?'👁️ إظهار اللاعب':'🙈 إخفاء اللاعب')+'</button></div>';
   if(!p.hidden) h+='<div style="text-align:center;margin:2px 0 6px"><button class="lnk" id="profCmp" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openCompare(\''+id+'\')">⚖️ قارنه مع لاعب ثاني</button></div>';
-  if(!p.hidden&&openSession()) h+='<div style="text-align:center;margin:2px 0 6px"><button class="lnk" id="profSim" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openSim(\''+id+'\')">🎮 جرّب وشوف: وش يتغيّر في '+(myId()===id?'طاقاتك':'طاقاته')+'؟</button></div>';
+  if(!p.hidden&&openSession()) h+='<div style="text-align:center;margin:2px 0 6px"><button class="lnk" id="profSim" style="background:none;border:none;color:var(--tint);font-size:15px;font-weight:700;cursor:pointer" onclick="openSim(\''+id+'\')">🔮 '+(myId()===id?'توقّع طاقاتك':'توقّع طاقاته')+'</button></div>';
   var ij=injOf(id); if(ij) h+='<div class="inj-prof" id="profInj"'+(isCoach?' onclick="openInjForm(\''+id+'\')" style="cursor:pointer"':'')+'><span class="ip-i">🩹</span><div><b>مصاب: '+esc(ij.type||'إصابة')+'</b><span>المدة '+durTxt(ij.days)+' · العودة المتوقعة '+niceDate(ij.back)+'</span></div><span class="inj-left '+injLeftCls(ij)+'">'+injLeftTxt(ij)+'</span></div>';
   else if(isCoach) h+='<div style="text-align:center;margin:4px 0 8px"><button class="lnk" id="profInjAdd" style="background:none;border:none;color:var(--red);font-size:15px;font-weight:700;cursor:pointer" onclick="IF=null;openInjForm();IF.id=\''+id+'\';injFormInner()">🩹 تسجيل إصابة</button></div>';
   if(isBday(p)) h+='<div class="bd-prof" id="profBday">🎉 عيد ميلاد سعيد يا '+esc(p.name.split(' ')[0])+'! 🎂</div>';
@@ -2801,7 +2827,7 @@ function openPlayerInner(id){
   }else h+='<div class="card"><div class="cell"><div class="body"><div class="s">لا توجد تقييمات بعد.</div></div></div></div>';
   setModal(h);
 }
-/* ---------- جرّب وشوف: محاكاة التمرين القادم ----------
+/* ---------- توقّع طاقاتك: محاكاة التمرين القادم ----------
    نفس معادلات تحديث الطاقات الفعلية (changeCore) لكن بمدخلات يختارها اللاعب: أهداف، صناعات، تقييم، أفضل لاعب، نتيجة الفريق، التأخير.
    ما يحفظ شيء في قاعدة البيانات، والنتيجة تقريبية لأن تقييمات بقية اللاعبين ما انحسبت بعد. */
 var SIM=null;
@@ -2822,7 +2848,7 @@ function simStart(){ // القيم الأولية: تمرين عادي (تقيي
   return {g:0,a:0,r:clamp(Math.round(SIM.ctx.avgR0*2)/2,5,8),mvp:false,res:'D',diff:1,late:false};
 }
 function openSim(id){
-  if(!P(id))return; SIM={id:id,ctx:simCtx(id)}; Object.assign(SIM,simStart());
+  if(!P(id))return; lsSet('saff_tr_simseen','1'); SIM={id:id,ctx:simCtx(id)}; Object.assign(SIM,simStart());
   openModal(''); simInner();
   modalRefresh=function(){ if(!P(SIM.id)){closeModal();return;} SIM.ctx=simCtx(SIM.id); simInner(); };
 }
@@ -2840,7 +2866,7 @@ function simSet(k,v){ SIM[k]=v; simInner(); }
 function simInner(){
   var p=P(SIM.id), R=simCalc(), o=R.c.ovrB, o2=R.c.ovrA, d=o2-o, dO=Math.round(R.dO*10)/10;
   var sg=function(v){return v>0?'+'+v.toFixed(1):v<0?'−'+Math.abs(v).toFixed(1):'0';};
-  var h=mh('جرّب وشوف');
+  var h=mh('توقّع طاقاتك');
   h+='<div class="card"><div class="cell">'+avatar(SIM.id)+'<div class="body"><div class="t">'+esc(p.name)+'</div><div class="s">'+POS[p.pos].ar+' · التمرين القادم</div></div></div></div>';
   h+='<div class="foot" style="margin:8px 4px 0">اختر وش بتسوي في التمرين، ونقولك تقريباً وش يتغيّر في طاقاتك. ما يتحفظ شيء، تجربة فقط.</div>';
   var stp=function(k,t,v){return '<div class="cell"><div class="body"><div class="t">'+t+'</div></div><div class="stepper sim-stp"><button onclick="simStep(\''+k+'\',-1)" aria-label="إنقاص">−</button><span class="sp"></span><span class="sv num" id="simV_'+k+'">'+v+'</span><span class="sp"></span><button onclick="simStep(\''+k+'\',1)" aria-label="زيادة">+</button></div></div>';};
@@ -3198,14 +3224,14 @@ function geoErrMsg(e){
   if(e&&e.code===1) return '<b>ما سمحت للتطبيق يعرف موقعك</b><br>في الآيفون: الإعدادات ← الخصوصية والأمان ← خدمات الموقع ← مواقع Safari ← «أثناء الاستخدام»، ثم ارجع واضغط «سجّل حضورك».';
   return '<b>ما قدرنا نحدد موقعك</b><br>تأكد إن خدمات الموقع شغّالة وحاول مرة ثانية.';
 }
-function simHomeH(s){ // للكل: المسجّل وغير المسجّل والزائر ومجلس الإدارة (اللي ما سجّل دخول يختار لاعب من قائمة)
+function simHomeH(s){ // بطاقة بارزة للكل: المسجّل وغير المسجّل والزائر ومجلس الإدارة (اللي ما سجّل دخول يختار لاعب من قائمة)
   if(!s||Date.now()>=startTs(s)||!playersArr().length)return '';
-  var me=!isCoach&&myId();
-  return '<div class="card" style="margin-top:10px"><div class="cell tap ind" id="simHome" onclick="'+(me?'openSim(\''+me+'\')':'openSimPick()')+'">'+tile('#5856D6','ball')+'<div class="body"><div class="t">جرّب وشوف</div><div class="s">'+(me?'لو سجّلت وصنعت وجبت تقييم عالي، وش يتغيّر في طاقاتك؟':'اختر لاعب وجرّب: لو سجّل وصنع وجاب تقييم عالي، وش يتغيّر في طاقاته؟')+'</div></div>'+chev()+'</div></div>';
+  var me=!isCoach&&myId(), isNew=!lsGet('saff_tr_simseen');
+  return '<div class="sim-hero" id="simHome" onclick="simOpenMine()"><div class="sh-ic">🔮</div><div class="sh-b"><div class="sh-t">توقّع طاقاتك'+(isNew?'<span class="sh-new">جديد</span>':'')+'</div><div class="sh-s">'+(me?'لو سجّلت وصنعت وجبت تقييم عالي، كم بترتفع طاقاتك؟':'اختر لاعب وشوف وش يتغيّر في طاقاته لو سجّل وصنع')+'</div></div><span class="sh-go">جرّبها</span></div>';
 }
 function openSimPick(){
   var ps=playersArr().slice().sort(function(a,b){return a.name.localeCompare(b.name,'ar');});
-  openModal(mh('جرّب وشوف')+'<div class="foot" style="margin:0 4px 10px">اختر اللاعب اللي تبغى تجرّب له.</div><div class="card" id="simPick">'+ps.map(function(p){return '<div class="cell tap ind" data-id="'+p.id+'" onclick="openSim(\''+p.id+'\')">'+avatar(p.id)+'<div class="body"><div class="t">'+esc(p.name)+'</div><div class="s">'+POS[p.pos].ar+'</div></div>'+chev()+'</div>';}).join('')+'</div>');
+  openModal(mh('توقّع طاقاتك')+'<div class="foot" style="margin:0 4px 10px">اختر اللاعب اللي تبغى تتوقّع طاقاته.</div><div class="card" id="simPick">'+ps.map(function(p){return '<div class="cell tap ind" data-id="'+p.id+'" onclick="openSim(\''+p.id+'\')">'+avatar(p.id)+'<div class="body"><div class="t">'+esc(p.name)+'</div><div class="s">'+POS[p.pos].ar+'</div></div>'+chev()+'</div>';}).join('')+'</div>');
 }
 function selfCheckin(sid){
   var s=S.sessions[sid], me=myId(); if(!s||!me){askMe();return;}
