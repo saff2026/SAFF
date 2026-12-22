@@ -778,7 +778,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261222090322';
+var BUILD='20261222092033';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1596,10 +1596,29 @@ function totmWin(ym){
 }
 function totmYm(){ var cur=ymOf(new Date()), now=Date.now(), L=[cur,ymAdd(cur,-1)]; for(var i=0;i<L.length;i++){var ym=L[i]; if(ym<TOTM_FROM)continue; var w=totmWin(ym); if(w&&now>=w.from&&now<w.to)return ym;} return null; }
 function totmTeam(ym){
-  var n=totmDone(ym).length; if(!n)return []; var need=Math.ceil(n*TOTM_NEED-1e-9), st=monthStats(ym), best={};
-  var better=function(a,b){return (a.avg-b.avg)||(a.mvp-b.mvp)||((a.goals+a.assists)-(b.goals+b.assists))||(a.apps-b.apps)||(pname(b.id).localeCompare(pname(a.id),'ar'));};
-  vals(st).forEach(function(x){var p=P(x.id); if(!p||p.hidden||x.apps<need||!x.rN||!POS[p.pos])return; x.avg=x.rSum/x.rN; if(!best[p.pos]||better(x,best[p.pos])>0)best[p.pos]=x;});
-  return POS_ORDER.filter(function(k){return best[k];}).map(function(k){var x=best[k]; return {pos:k,id:x.id,avg:x.avg,apps:x.apps,n:n};});
+  var L=totmDone(ym).filter(function(s){return s.status==='done';}), n=L.length; if(!n)return [];
+  var need=Math.ceil(n*TOTM_NEED-1e-9), st=monthStats(ym), by={};
+  // المركز اللي لعب فيه اللاعب في كل تمرين: مكانه في التشكيلة، وإلا مركزه المحدد لهذا التمرين، وإلا مركزه الأساسي
+  L.forEach(function(s){
+    var sp={}; try{['A','B'].forEach(function(t){slotsOf(s,t).forEach(function(x){var id=s.teams[t].slots[x.id]; if(id)sp[id]=x.pos;});});}catch(e){}
+    participants(s).forEach(function(id){var p=P(id); if(!p)return; var k=sp[id]||sessPosOf(s,id)||p.pos; if(!POS[k])return;
+      var o=(by[id]=by[id]||{})[k]=(by[id]||{})[k]||{n:0,rSum:0,rN:0}; o.n++; var r=s.ratings[id]; if(typeof r==='number'){o.rSum+=r;o.rN++;}});
+  });
+  var cands=[];
+  vals(st).forEach(function(x){var p=P(x.id); if(!p||p.hidden||x.apps<need||!by[x.id])return;
+    var ks=Object.keys(by[x.id]), main=ks.sort(function(a,b){return (by[x.id][b].n-by[x.id][a].n)||((a===p.pos?0:1)-(b===p.pos?0:1));})[0];
+    ks.forEach(function(k){var o=by[x.id][k]; if(!o.rN||!(o.n>=2||k===main))return; // ينافس على كل مركز لعب فيه مرتين فأكثر، ومركزه الأكثر دايماً
+      cands.push({id:x.id,pos:k,n:o.n,avg:o.rSum/o.rN,apps:x.apps,mvp:x.mvp,ga:x.goals+x.assists});});});
+  var better=function(a,b){return (a.avg-b.avg)||(a.n-b.n)||(a.mvp-b.mvp)||(a.ga-b.ga)||(a.apps-b.apps)||(pname(b.id).localeCompare(pname(a.id),'ar'));};
+  // كل لاعب يدخل مركز واحد بس: لو تصدّر أكثر من مركز ياخذ اللي لعب فيه أكثر، والمركز الثاني يروح للي بعده
+  var asg={}, used={};
+  for(var it=0;it<12;it++){
+    var win={}; POS_ORDER.forEach(function(k){if(asg[k])return; var b=null; cands.forEach(function(c){if(c.pos!==k||used[c.id])return; if(!b||better(c,b)>0)b=c;}); if(b)win[k]=b;});
+    var by2={}; Object.keys(win).forEach(function(k){(by2[win[k].id]=by2[win[k].id]||[]).push(win[k]);});
+    var any=false; Object.keys(by2).forEach(function(id){var a=by2[id].sort(function(x,y){return (y.n-x.n)||(y.avg-x.avg);})[0]; asg[a.pos]=a; used[id]=1; any=true;});
+    if(!any)break;
+  }
+  return POS_ORDER.filter(function(k){return asg[k];}).map(function(k){var c=asg[k]; return {pos:k,id:c.id,avg:c.avg,apps:c.apps,n:n,at:c.n};});
 }
 var _totm={s:null,t:0,ym:null,ids:{}};
 function totmSet(){ if(_totm.s!==S||Date.now()-_totm.t>30000){ _totm.s=S; _totm.t=Date.now(); _totm.ym=totmYm(); _totm.ids={}; if(_totm.ym){var T=totmTeam(_totm.ym); if(T.length>=TOTM_MIN)T.forEach(function(x){_totm.ids[x.id]=1;});} } return _totm.ids; }
@@ -1607,7 +1626,7 @@ function isTotm(id){return !!totmSet()[id];}
 function totmHomeH(){
   var ym=totmYm(); if(!ym)return ''; var T=totmTeam(ym); if(T.length<TOTM_MIN)return '';
   return '<div class="card totm-win" id="totmHome"><div class="totm-k">⭐ فريق شهر '+ymName(ym)+'</div><div class="totm-s">الأعلى تقييماً في كل مركز، ممن حضروا 75٪ من تمارين الشهر فأكثر</div>'+
-    T.map(function(x){return '<div class="cell ind tap totm-row" data-id="'+x.id+'" onclick="openPlayer(\''+x.id+'\')">'+avatar(x.id,true)+'<div class="body"><div class="t">'+esc(pname(x.id))+'</div><div class="s">'+POS[x.pos].ar+' · حضر '+x.apps+' من '+x.n+'</div></div><span class="totm-r num">'+x.avg.toFixed(1)+'</span></div>';}).join('')+'</div>';
+    T.map(function(x){return '<div class="cell ind tap totm-row" data-id="'+x.id+'" onclick="openPlayer(\''+x.id+'\')">'+avatar(x.id,true)+'<div class="body"><div class="t">'+esc(pname(x.id))+'</div><div class="s">'+POS[x.pos].ar+' · حضر '+x.apps+' من '+x.n+(x.at<x.apps?' · لعب فيه '+x.at+' من '+x.apps:'')+'</div></div><span class="totm-r num">'+x.avg.toFixed(1)+'</span></div>';}).join('')+'</div>';
 }
 function potmHomeH(){
   var ym=potmCurYm(), now=Date.now(); if(ym<POTM_FROM)return '';
