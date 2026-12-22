@@ -300,8 +300,13 @@ const fs=require('fs');
   await page.click('[data-t=home]'); await shot('13-home');
   ok(!(await page.isVisible('#pg-home .mvp')),'home has no best-player card');
   ok(await page.$eval('#pg-home',e=>e.textContent.includes('لاعبون في الفورمة')),'home shows most improved from last training');
+  // «توقّع طاقاتك» (المحاكاة) وإعلان «جديد»
+  const simT=await page.evaluate(()=>{ const id=Object.keys(S.players).find(i=>!S.players[i].hidden&&S.players[i].pos!=='GK'); SIM={id:id,ctx:simCtx(id)}; Object.assign(SIM,simStart()); const a=simCalc().dO; Object.assign(SIM,{g:2,a:1,r:9,mvp:true,res:'W',diff:2}); const b=simCalc().dO; Object.assign(SIM,simStart(),{r:4,res:'L'}); const c=simCalc().dO; const sg=sessionChanges; return {a:a,b:b,c:c,fn:typeof changeCore==='function'}; });
+  ok(simT.fn&&simT.b>simT.a&&simT.c<simT.a,'simulation: stronger performance raises, weak one lowers ('+simT.c.toFixed(2)+' < '+simT.a.toFixed(2)+' < '+simT.b.toFixed(2)+')');
+  const nw=await page.evaluate(()=>{ const p0=NEWS.length>0; localStorage.removeItem(LS_KEY.indexOf('elite')>=0||document.title.indexOf('نخبة')>=0?'saff_el_news':'saff_tr_news'); const before=newsPending().length; newsSeenAll(); return {p0:p0,before:before,after:newsPending().length}; });
+  ok(nw.p0&&nw.before>=1&&nw.after===0,'whats-new announcement: pending until seen, then none');
   // reload persistence
-  if(MODE==='local'){ await page.evaluate(()=>{localStorage.setItem('saff_tr_crowdintro','1');localStorage.setItem('saff_el_crowdintro','1');}); await page.reload(); await page.waitForSelector('#pg-home.active'); ok((await page.evaluate(()=>Object.keys(S.players).length))===roster.length,'data persists after reload'); }
+  if(MODE==='local'){ await page.evaluate(()=>{localStorage.setItem('saff_tr_crowdintro','1');localStorage.setItem('saff_el_crowdintro','1');newsSeenAll();}); await page.reload(); await page.waitForSelector('#pg-home.active'); ok((await page.evaluate(()=>Object.keys(S.players).length))===roster.length,'data persists after reload'); }
   await page.click('[data-t=home]'); await page.waitForTimeout(300);
   ok(await page.$eval('#pg-home',e=>e.textContent.includes('التمرين السابق')&&!!e.querySelector('.score .nums')),'home shows previous training with score');
   // viewer mode
