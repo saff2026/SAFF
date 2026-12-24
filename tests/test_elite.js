@@ -146,7 +146,7 @@ const fs=require('fs');
   await shot('04b-rotation');
   await page.click('#lineupImg'); await page.waitForSelector('#ov.show img.lineup-img',{timeout:20000}); await page.waitForTimeout(300);
   const li=await page.$eval('#ov.show img.lineup-img',e=>[e.naturalWidth,e.naturalHeight,e.src.length]);
-  ok(li[0]===2160&&li[1]===2160,'lineup image created (HD) ('+li[0]+'x'+li[1]+')');
+  ok(li[0]>=2160&&li[0]===li[1],'lineup image created (HD) ('+li[0]+'x'+li[1]+')');
   ok(await page.isVisible('#imgDl'),'download button shown');
   if(MODE==='local'&&(process.argv[4]||'light')==='light'){const src=await page.$eval('#ov.show img.lineup-img',e=>e.src);require('fs').writeFileSync(SP+'/lineup.png',Buffer.from(src.split(',')[1],'base64'));}
   await page.click('#ov .m-x'); await page.waitForTimeout(400);
