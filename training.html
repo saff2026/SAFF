@@ -803,7 +803,7 @@ body.v2 .mvp .medal{box-shadow:0 8px 18px -8px rgba(212,169,60,.8);}
 </style>
 <script>
 /* تحديث تلقائي: إذا نزلت نسخة أحدث من الموقع يعيد تحميل الصفحة (يتجاوز النسخ المخزّنة في الجوال) */
-var BUILD='20261224063048';
+var BUILD='20261226090206';
 (function(){
   function check(){
     if(BUILD==='dev'||!window.fetch)return;
@@ -1233,6 +1233,9 @@ function autoMvp(s){
 function meOptions(sel){return '<option value="">— اختر اسمك —</option>'+playersArr().sort(function(a,b){return a.name.localeCompare(b.name,'ar');}).map(function(p){return '<option value="'+p.id+'"'+(sel===p.id?' selected':'')+'>'+esc(p.name)+'</option>';}).join('');}
 /* ---------- إعلان «جديد»: كل ميزة جديدة تنضاف هنا، فيشوفها كل مستخدم مرة وحدة أول ما يفتح التطبيق ---------- */
 var NEWS=[
+  {id:'totm2',ic:'⭐',t:'جديد: أرشيف فريق الشهر',h:'فريق كل شهر يبقى عندك',s:'شوف تشكيلة فريق الشهر لأي شهر مضى، وارسل صورتها للقروب.',
+   rows:[['🗂️','الأرشيف','من تبويب الأرشيف: فريق كل شهر بتشكيلته'],['📤','صورة للمشاركة','صورة جاهزة بالوجوه والأسماء والتقييمات'],['🏅','نفس القاعدة','حضور 75٪ فأكثر وأعلى تقييم في كل مركز']],
+   go:'شوف الأرشيف',act:'openTotmArchive()'},
   {id:'sim1',ic:'🔮',t:'جديد: توقّع طاقاتك',h:'وش يصير لطاقاتك؟',s:'جرّب بنفسك: لو سجّلت وصنعت وجبت تقييم عالي، كم بترتفع طاقاتك؟',
    rows:[['🎯','اختر وش بتسوي','أهداف، صناعات، تقييمك، ونتيجة فريقك'],['📊','شوف وش يتغيّر','تقييمك العام وكل طاقة، قبل وبعد'],['🧪','تجربة فقط','ما يتحفظ شيء، وطاقاتك الحقيقية ما تتغيّر']],
    go:'جرّبها الحين',act:'simOpenMine()'}
@@ -1675,7 +1678,71 @@ function totmPitchH(T){
 }
 function totmHomeH(){
   var ym=totmYm(); if(!ym)return ''; var T=totmTeam(ym); if(T.length<TOTM_MIN)return '';
-  return '<div class="card totm-win" id="totmHome"><div class="totm-k">⭐ فريق شهر '+ymName(ym)+'</div><div class="totm-s">الأعلى تقييماً في كل مركز، ممن حضروا 75٪ من تمارين الشهر فأكثر · الرقم متوسط تقييمه في الشهر</div>'+totmPitchH(T)+'</div>';
+  return '<div class="card totm-win" id="totmHome"><div class="totm-k">⭐ فريق شهر '+ymName(ym)+'</div><div class="totm-s">الأعلى تقييماً في كل مركز، ممن حضروا 75٪ من تمارين الشهر فأكثر · الرقم متوسط تقييمه في الشهر</div>'+totmPitchH(T)+totmShareBtn(ym)+'</div>';
+}
+/* ---------- أرشيف فريق الشهر + صورة المشاركة ---------- */
+function totmArchMonths(){ var out=[], cur=ymOf(new Date()), now=Date.now();
+  for(var ym=TOTM_FROM;ym<=cur;ym=ymAdd(ym,1)){ var w=totmWin(ym); if(!w||now<w.from)continue; if(totmTeam(ym).length>=TOTM_MIN)out.push(ym); }
+  return out.reverse(); }
+function totmArchCell(){ var m=totmArchMonths(); if(!m.length)return '';
+  return '<div class="card" style="margin-top:6px"><div class="cell tap" id="totmArchBtn" onclick="openTotmArchive()">'+tile('#2A8CC9','trophy')+'<div class="body"><div class="t">فريق الشهر ⭐</div><div class="s">تشكيلة كل شهر · آخرها '+ymName(m[0])+'</div></div>'+chev()+'</div></div>'; }
+function totmShareBtn(ym){ return '<div style="padding:2px 12px 14px"><button class="btn totm-shbtn" style="width:100%;background:rgba(255,255,255,.16);color:#fff" onclick="totmShare(\''+ym+'\')">📤 صورة للمشاركة</button></div>'; }
+function openTotmArchive(){
+  var h=mh('فريق الشهر'), L=totmArchMonths();
+  if(!L.length) h+='<div class="foot" style="text-align:center;padding:28px 12px">ما فيه فريق شهر بعد. يطلع بعد آخر تمرين في كل شهر.</div>';
+  L.forEach(function(ym){ var T=totmTeam(ym);
+    h+='<div class="gh"><h2>'+ymName(ym)+' '+ym.slice(0,4)+'</h2></div><div class="card totm-win" data-ym="'+ym+'"><div class="totm-s">الأعلى تقييماً في كل مركز · الرقم متوسط تقييمه في الشهر</div>'+totmPitchH(T)+totmShareBtn(ym)+'</div>'; });
+  openModal(h);
+}
+function totmShare(ym){
+  var T=totmTeam(ym); if(T.length<TOTM_MIN)return;
+  toast('جارِ تجهيز الصورة…');
+  var nav=document.querySelector('.nav'), srcEl=nav&&nav.querySelector('picture source'), lgEl=nav&&nav.querySelector('.logo'), lg=(srcEl&&srcEl.getAttribute('srcset'))||(lgEl&&lgEl.getAttribute('src')), ids=T.map(function(x){return x.id;});
+  var fontP=(document.fonts&&document.fonts.load)?Promise.all(['900 90px Tajawal','800 34px Tajawal','700 24px Tajawal'].map(function(f){return document.fonts.load(f).catch(function(){});})):Promise.resolve();
+  Promise.all([fontP,loadImg(lg)].concat(ids.map(function(id){return loadImg(photoSrc(P(id)));}))).then(function(r){
+    var ph={}; ids.forEach(function(id,i){ph[id]=r[i+2];}); var url;
+    try{ url=drawTotm(ym,T,r[1],ph); }catch(e){console.error(e);toast('⚠️ تعذّر تجهيز الصورة');return;}
+    showShareImg(url,'team-of-month-'+ym+'.png','فريق شهر '+ymName(ym));
+  });
+}
+function drawTotm(ym,T,logo,ph){
+  var W=1080, H=1440, SC=imgSc(W,H), cv=document.createElement('canvas'); cv.width=W*SC; cv.height=H*SC; var c=cv.getContext('2d'); c.imageSmoothingQuality='high'; c.scale(SC,SC); c.direction='rtl'; c.textBaseline='middle';
+  var HF='"Changa",'+IMG_FONT, F=function(w,z,ff){return w+' '+z+'px '+(ff||IMG_FONT);};
+  var txt=function(t,x,y,font,color,align){c.font=font;c.fillStyle=color;c.textAlign=align||'center';c.fillText(t,x,y);};
+  var g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#0F3B63'); g.addColorStop(.5,'#0A2744'); g.addColorStop(1,'#050F1B'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  var rg=c.createRadialGradient(W*.85,0,20,W*.85,0,W*.95); rg.addColorStop(0,'rgba(64,196,255,.32)'); rg.addColorStop(1,'rgba(64,196,255,0)'); c.fillStyle=rg; c.fillRect(0,0,W,H);
+  // رأس الصورة: الشعار واسم التطبيق
+  var appEl=document.querySelector('.nav .org'), app=(appEl&&appEl.textContent.trim())||document.title, lx=W-60;
+  if(logo){ var lh=62, lw=logo.naturalWidth*lh/logo.naturalHeight; c.drawImage(logo,lx-lw,46,lw,lh); lx=lx-lw-18; }
+  txt(app,lx,77,F(800,30,HF),'#fff','right');
+  // العنوان
+  c.save(); c.shadowColor='rgba(64,196,255,.55)'; c.shadowBlur=30; txt('فريق شهر '+ymName(ym),W/2,205,F(900,78,HF),'#fff'); c.restore();
+  txt(ym.slice(0,4)+'  ·  الأعلى تقييماً في كل مركز',W/2,272,F(700,26,HF),'#8FDCFF');
+  // الملعب
+  var PT=318, PH=1020, px=60, pw=W-120;
+  c.save(); rrect(c,px,PT,pw,PH,28); c.clip();
+  for(var i=0;i<10;i++){ c.fillStyle=i%2?'#114672':'#14507F'; c.fillRect(px,PT+i*PH/10,pw,PH/10+1); }
+  c.restore();
+  c.strokeStyle='rgba(255,255,255,.4)'; c.lineWidth=2.5; rrect(c,px+16,PT+16,pw-32,PH-32,18); c.stroke();
+  c.beginPath(); c.moveTo(px+16,PT+PH/2); c.lineTo(px+pw-16,PT+PH/2); c.stroke();
+  c.beginPath(); c.arc(W/2,PT+PH/2,96,0,Math.PI*2); c.stroke();
+  [[PT+16,1],[PT+PH-16,-1]].forEach(function(o){ var y0=o[0], d=o[1]; c.strokeRect(W/2-180,d>0?y0:y0-150,360,150); });
+  // اللاعبون
+  var R=52, y0=PT+86, y1=PT+PH-132;
+  T.forEach(function(x){ var xy=TOTM_XY[x.pos]||[50,50], cx=px+pw*xy[0]/100, cy=y0+(xy[1]-9)/(85-9)*(y1-y0), im=ph[x.id], p=P(x.id);
+    c.save(); c.shadowColor='rgba(0,0,0,.45)'; c.shadowBlur=18; c.shadowOffsetY=6; c.beginPath(); c.arc(cx,cy,R+5,0,Math.PI*2); c.fillStyle='#D9F3FF'; c.fill(); c.restore();
+    c.save(); c.beginPath(); c.arc(cx,cy,R,0,Math.PI*2); c.clip();
+    if(im){var sc=Math.max(2*R/im.naturalWidth,2*R/im.naturalHeight),iw=im.naturalWidth*sc,ih=im.naturalHeight*sc; c.drawImage(im,cx-iw/2,cy-ih/2,iw,ih);}
+    else{ c.fillStyle='#10304d'; c.fillRect(cx-R,cy-R,2*R,2*R); txt(p?pname(x.id).trim().charAt(0):'؟',cx,cy+3,F(800,40),'#9FE0FF'); }
+    c.restore();
+    // رقم التقييم
+    var bx=cx+R*.8, by=cy-R*.8, bg=c.createLinearGradient(bx-26,by-26,bx+26,by+26); bg.addColorStop(0,'#D9F3FF'); bg.addColorStop(.55,'#6CCBFF'); bg.addColorStop(1,'#2A8CC9');
+    c.beginPath(); c.arc(bx,by,27,0,Math.PI*2); c.fillStyle=bg; c.fill(); c.lineWidth=3; c.strokeStyle='#0A2744'; c.stroke();
+    c.save(); c.direction='ltr'; txt(x.avg.toFixed(1),bx,by+1,F(800,25),'#05243d'); c.restore();
+    c.font=F(800,27); txt(fitTxt(c,p?shortName(x.id):'—',210),cx,cy+R+27,F(800,27),'#fff');
+    txt(POS[x.pos].ar,cx,cy+R+62,F(700,20),'#9FE0FF'); });
+  txt('ممن حضروا 75٪ من تمارين الشهر فأكثر  ·  الرقم متوسط التقييم في الشهر',W/2,H-52,F(700,22),'rgba(255,255,255,.72)');
+  return cv.toDataURL('image/png');
 }
 function potmHomeH(){
   var ym=potmCurYm(), now=Date.now(); if(ym<POTM_FROM)return '';
@@ -4794,7 +4861,7 @@ function openPotmArchive(){
   openModal(h);
 }
 function renderArchive(el){
-  var ds=doneSessions(), h=largeTitle('الأرشيف','')+potmArchCell();
+  var ds=doneSessions(), h=largeTitle('الأرشيف','')+potmArchCell()+totmArchCell();
   if(!ds.length){el.innerHTML=h+emptyBox('archive','الأرشيف فارغ','بعد انتهاء أي تمرين يظهر هنا بنتيجته وتقييماته.');return;}
   h+='<div class="card" style="margin-top:6px">';
   ds.forEach(function(s){
