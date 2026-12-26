@@ -150,6 +150,8 @@ const fs=require('fs');
   if(MODE==='local'&&(process.argv[4]||'light')==='light'){const src=await page.$eval('#ov.show img.lineup-img',e=>e.src);require('fs').writeFileSync(SP+'/lineup.png',Buffer.from(src.split(',')[1],'base64'));}
   await page.click('#ov .m-x'); await page.waitForTimeout(400);
   await shot('04-lineup');
+  const tm=await page.evaluate(async()=>{const T=[{pos:'ST',id:Object.keys(S.players)[0],avg:8.1,apps:3,n:4,at:3}]; const u=drawTotm('2026-12',T,null,{}); const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;}); return [im.naturalWidth,im.naturalHeight,typeof totmArchMonths==='function'&&Array.isArray(totmArchMonths())];});
+  ok(tm[0]>=2160&&tm[1]>tm[0]&&tm[2],'team-of-month share image + archive list work ('+tm.join('x')+')');
   // swap via slot picker
   const before=await page.evaluate(()=>{const s=openSession();return [s.teams.A.slots.s6,s.teams.B.slots.s6];});
   await page.locator('.tok.A').nth(6).click();
